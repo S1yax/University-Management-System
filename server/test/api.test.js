@@ -15,11 +15,12 @@ const BAGDAT = '24B031666';
 // Free hours in ses-8 for the accuracy tests (Saniya and Bagdat already have hours 1 and 2 in the seed)
 const AIGERIM = '24B031405'; // BIS201, no check-ins in ses-8
 const DIAS = '24B031122';    // BIS201, only hour 1 in ses-8
+const ELYA = '25B032145';    // BIS201, hours 1 and 2 in ses-8 (hour 3 is free)
 
 let qa;
 const usernames = {
   [MUBARAK]: 'm_nurlybay', [AMIR]: 'a_zholdassali', [DANIYAR]: 'd_serik',
-  [SANIYA]: 's_niyazkhan', [BAGDAT]: 'a_bagdat', [AIGERIM]: 'a_kanat', [DIAS]: 'd_tleubay',
+  [SANIYA]: 's_niyazkhan', [BAGDAT]: 'a_bagdat', [AIGERIM]: 'a_kanat', [DIAS]: 'd_tleubay', [ELYA]: 'e_yugai',
 };
 before(async () => { qa = await fixture(); });
 after(async () => { await qa?.close(); });
@@ -164,6 +165,35 @@ test('A22 accuracy that is not a number is rejected', async () => {
   const r = await post('/checkin', { sessionId: 'ses-8', studentId: SANIYA, ...HALL_301, time: '2026-11-02 18:20', accuracy: 'abc' });
   assert.equal(r.code, 400);
   assert.equal(r.body.status, 'BAD_REQUEST');
+});
+
+// Campus network check: CAMPUS_SUBNETS is read on every request, so a test can set it and put it back.
+const withCampusSubnets = async (subnets, run) => {
+  const before = process.env.CAMPUS_SUBNETS;
+  process.env.CAMPUS_SUBNETS = subnets;
+  try { return await run(); } finally {
+    if (before === undefined) delete process.env.CAMPUS_SUBNETS; else process.env.CAMPUS_SUBNETS = before;
+  }
+};
+
+test('A24 GPS inside but the request is not from the campus network: MANUAL_REVIEW with a flag', async () => {
+  const r = await withCampusSubnets('10.20.0.0/16', () =>
+    post('/checkin', { sessionId: 'ses-8', studentId: DIAS, ...HALL_301, time: '2026-11-02 18:20', accuracy: 8 }));
+  assert.equal(r.code, 201);
+  assert.equal(r.body.status, 'MANUAL_REVIEW_SUBMITTED');
+  assert.equal(r.body.networkFlag, 'OFF_CAMPUS_NETWORK');
+  assert.equal(r.body.record.verification_status, 'MANUAL_REVIEW');
+  assert.match(r.body.record.rejection_reason, /outside the campus network/);
+});
+
+// A far student is rejected by distance whatever the network, because the flag only applies "inside".
+// There is no free hour left in ses-8 for a separate database test of that case.
+test('A25 GPS inside and the request is from the campus network: PRESENT, no flag', async () => {
+  const r = await withCampusSubnets('127.0.0.0/8, ::1', () =>
+    post('/checkin', { sessionId: 'ses-8', studentId: ELYA, ...HALL_301, time: '2026-11-02 18:20', accuracy: 8 }));
+  assert.equal(r.code, 201);
+  assert.equal(r.body.status, 'SUCCESS_PRESENT');
+  assert.equal(r.body.networkFlag, undefined);
 });
 
 test('A16 records list has the check-ins made above', async () => {

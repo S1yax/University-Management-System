@@ -26,3 +26,16 @@ Install dependencies with `npm ci`, configure `.env` from `.env.example`, run `n
 | `PATCH /api/profile` and `PATCH /api/notifications/:id` | Current account only |
 
 `npm test` runs behavior tests against a temporary schema populated with synthetic seed records. The configured DB connection needs permission to create a schema. Use a direct connection or the session pooler. Each test fixture cleans up only the schema that it created. Use a separate database when testing schema or privilege changes outside the provided test fixtures.
+
+## Check-in signals
+
+`POST /api/checkin` decides by itself from the data it receives; the browser's `weakSignal` flag is used only when no `accuracy` is sent.
+
+| Signal | Result |
+| --- | --- |
+| `accuracy` over 100 m and the accuracy circle reaches the campus radius | `MANUAL_REVIEW_SUBMITTED` |
+| `accuracy` under 1 m (for example 0, a fake-GPS sign) and inside the radius | `MANUAL_REVIEW_SUBMITTED` with a "Suspicious GPS accuracy" reason |
+| Farther than the radius | `REJECTED_RADIUS`, whatever the accuracy |
+| GPS inside the radius, but the request is not from `CAMPUS_SUBNETS` | `MANUAL_REVIEW_SUBMITTED` with `networkFlag: "OFF_CAMPUS_NETWORK"`; never a rejection |
+
+`CAMPUS_SUBNETS` is a comma-separated list of IPv4 networks (CIDR) or single addresses, for example `10.20.0.0/16,192.168.50.0/24`. Empty or missing switches the network check off. Students on mobile data inside the campus are also flagged when it is on, so ask the university network team for the real campus ranges first. `TRUST_PROXY=1` is needed only behind one reverse proxy; otherwise `req.ip` is the connection address and `X-Forwarded-For` is ignored.

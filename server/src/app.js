@@ -15,6 +15,7 @@ import express from 'express';
 import cors from 'cors';
 import { pool, PG } from './db.js';
 import { distanceMeters, judgeAccuracy } from './geo.js';
+import { isCampusIp, parseSubnets } from './network.js';
 import { courses } from './routes/courses.js';
 import { attestation } from './routes/attestation.js';
 import { authenticate, auth, roles, ownStudent, assignedSession, audit } from './auth.js';
@@ -33,6 +34,10 @@ export const app = express();
 const origins = (process.env.CORS_ORIGIN || 'http://localhost:5173').split(',').map((o) => o.trim());
 app.use(cors({ origin: origins.includes('*') && process.env.NODE_ENV !== 'production' ? true : origins.filter((origin) => origin !== '*') }));
 app.disable('x-powered-by');
+// TRUST_PROXY=1 when the server is behind one reverse proxy: then req.ip is the real client address
+// (needed for the campus network check). Leave it unset otherwise: X-Forwarded-For can be forged.
+const proxyHops = Number(process.env.TRUST_PROXY);
+if (Number.isInteger(proxyHops) && proxyHops > 0) app.set('trust proxy', proxyHops);
 app.use(express.json({ limit: '32kb' }));
 app.use('/api', (_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 
@@ -66,6 +71,8 @@ app.use(admin);
 //   - weak (over 100 m) and the accuracy circle reaches the campus radius -> MANUAL_REVIEW
 //   - too perfect (under 1 m, e.g. 0: fake GPS) and inside the radius -> MANUAL_REVIEW with a warning
 //   - too perfect and outside the radius -> REJECTED (distance)
+// Campus network: when CAMPUS_SUBNETS is set (e.g. 10.20.0.0/16,192.168.50.0/24) and the GPS says
+// "inside" but the request came from another network -> MANUAL_REVIEW with a note (never a rejection).
 // weakSignal = true (only used when no accuracy is sent): GPS is weak inside the building,
 // the student asks the teacher to check by hand. The check-in is saved as MANUAL_REVIEW
 // (like isDrift on the website).
@@ -139,15 +146,20 @@ app.post('/api/checkin', roles('STUDENT'), ownStudent, route(async (req, res) =>
   // The accuracy sent by the browser decides; the weakSignal flag is used only without accuracy
   const verdict = judgeAccuracy(accuracy, distance, lesson.allowed_campus_radius_m);
   const suspicious = verdict === 'SUSPICIOUS' && inside;
-  const review = verdict === 'UNKNOWN' ? weakSignal === true : verdict === 'WEAK_NEAR' || suspicious;
+  const gpsReview = verdict === 'UNKNOWN' ? weakSignal === true : verdict === 'WEAK_NEAR' || suspicious;
+  // Second signal: GPS says "inside", but the request did not come from the campus network.
+  // Only flagged when CAMPUS_SUBNETS is set; it never rejects, the teacher decides.
+  const networkFlag = inside && isCampusIp(req.ip, parseSubnets(process.env.CAMPUS_SUBNETS)) === false;
+  const review = gpsReview || networkFlag;
   const status = review ? 'MANUAL_REVIEW' : inside ? 'PRESENT' : 'REJECTED';
-  const reason = suspicious
-    ? `Suspicious GPS accuracy (${accuracy} m): possible fake GPS, the teacher must check`
-    : review
-      ? verdict === 'WEAK_NEAR'
-        ? `Weak GPS accuracy (${accuracy} m): manual review`
-        : 'Indoor GPS drift: the student asked for a manual review'
-      : inside ? null : `Distance ${distance}m exceeded allowed radius ${lesson.allowed_campus_radius_m}m`;
+  const reasons = [];
+  if (suspicious) reasons.push(`Suspicious GPS accuracy (${accuracy} m): possible fake GPS, the teacher must check`);
+  else if (gpsReview) reasons.push(verdict === 'WEAK_NEAR'
+    ? `Weak GPS accuracy (${accuracy} m): manual review`
+    : 'Indoor GPS drift: the student asked for a manual review');
+  if (networkFlag) reasons.push('The request came from outside the campus network');
+  if (!review && !inside) reasons.push(`Distance ${distance}m exceeded allowed radius ${lesson.allowed_campus_radius_m}m`);
+  const reason = reasons.length ? reasons.join('; ') : null;
 
   // 4. One check-in per hour: the database rule uq_session_student_hour decides
   try {
@@ -170,9 +182,10 @@ app.post('/api/checkin', roles('STUDENT'), ownStudent, route(async (req, res) =>
     return reply(res, 201,
       review ? 'MANUAL_REVIEW_SUBMITTED' : inside ? 'SUCCESS_PRESENT' : 'REJECTED_RADIUS',
       suspicious ? `Suspicious GPS accuracy: the check-in for hour ${lesson.hour_slot} was sent to the teacher for review.`
+        : networkFlag && !gpsReview ? `The request did not come from the campus network: the check-in for hour ${lesson.hour_slot} was sent to the teacher for review.`
         : review ? `Manual review for hour ${lesson.hour_slot} sent to the teacher.`
         : inside ? `Checked in for hour ${lesson.hour_slot}.` : reason,
-      { hourSlot: lesson.hour_slot, distanceM: distance, record: saved.rows[0] });
+      { hourSlot: lesson.hour_slot, distanceM: distance, record: saved.rows[0], ...(networkFlag ? { networkFlag: 'OFF_CAMPUS_NETWORK' } : {}) });
   } catch (err) {
     if (err.code === PG.UNIQUE) {
       return reply(res, 409, 'ALREADY_CHECKED_IN',
