@@ -12,10 +12,10 @@ export const USERS: User[] = [
     studentId: '24B031926',
     major: 'Information Systems',
     year: 3,
-    gpa: 3.92,
-    creditsEnrolled: 19,
+    gpa: 2.81,
+    creditsEnrolled: 18,
     department: 'School of Information Technology and Engineering',
-    phone: '+7 701 555 1926',
+    phone: '+7 747 200 7309',
   },
   {
     id: 'u-2',
