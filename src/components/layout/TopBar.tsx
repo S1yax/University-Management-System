@@ -21,7 +21,7 @@ interface TopBarProps {
 }
 
 export const TopBar: React.FC<TopBarProps> = ({ onToggleMobileSidebar, pageTitle }) => {
-  const { currentUser, logout, language, setLanguage, setActivePath, t, notifications: notificationsList, mutate } = useApp();
+  const { tr, localize, locale, currentUser, logout, language, setLanguage, setActivePath, t, notifications: notificationsList, mutate } = useApp();
   const [showUserDropdown, setShowUserDropdown] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
 
@@ -96,7 +96,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onToggleMobileSidebar, pageTitle
           type="button"
           onClick={onToggleMobileSidebar}
           className="md:hidden p-2 text-slate-600 hover:text-[#0B3D91] hover:bg-[#F5F8FD] rounded-lg transition-colors"
-          aria-label="Toggle navigation menu"
+          aria-label={tr("Toggle navigation menu")}
         >
           <Menu className="w-5 h-5" />
         </button>
@@ -105,7 +105,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onToggleMobileSidebar, pageTitle
             {pageTitle}
           </h1>
           <p className="hidden sm:block text-[11px] text-slate-500 font-medium">
-            KBTU UMS • Academic Year 2026–2027
+            {tr("KBTU UMS • Academic Year 2026–2027")}
           </p>
         </div>
       </div>
@@ -120,6 +120,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onToggleMobileSidebar, pageTitle
               key={lang}
               type="button"
               onClick={() => setLanguage(lang)}
+              aria-pressed={language === lang}
               className={`px-2 py-0.5 rounded-full transition-all ${
                 language === lang
                   ? 'bg-[#0B3D91] text-white shadow-xs'
@@ -137,7 +138,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onToggleMobileSidebar, pageTitle
             type="button"
             onClick={() => setShowNotifications(!showNotifications)}
             className="relative p-2 text-slate-600 hover:text-[#0B3D91] hover:bg-[#E8F0FE]/60 rounded-xl transition-colors"
-            aria-label="View notifications"
+            aria-label={tr("View notifications")}
           >
             <Bell className="w-5 h-5" />
             {unreadCount > 0 && (
@@ -158,7 +159,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onToggleMobileSidebar, pageTitle
                   }
                   className="text-[11px] font-semibold text-[#0B3D91] hover:underline"
                 >
-                  Mark all as read
+                  {tr("Mark all as read")}
                 </button>
               </div>
 
@@ -171,14 +172,14 @@ export const TopBar: React.FC<TopBarProps> = ({ onToggleMobileSidebar, pageTitle
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <span className="font-bold text-[#0F1F3D]">{notif.subject}</span>
-                      <span className="text-[10px] text-slate-400 shrink-0">{notif.date}</span>
+                      <span className="font-bold text-[#0F1F3D]">{notif.demo ? localize(notif.subject) : notif.subject}</span>
+                      <span className="text-[10px] text-slate-400 shrink-0">{new Date(notif.date).toLocaleString(locale)}</span>
                     </div>
                     <p className="text-slate-600 mt-1 line-clamp-2 leading-relaxed">
-                      {notif.content}
+                      {notif.demo ? localize(notif.content) : notif.content}
                     </p>
                     <span className="inline-block mt-1.5 text-[10px] font-medium text-[#0B3D91]">
-                      {notif.sender}{notif.demo ? ' · Demo message' : ''}
+                      {notif.demo ? localize(notif.sender) + ' · ' + tr('Demo message') : notif.sender}
                     </span>
                   </div>
                 ))}
@@ -225,7 +226,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onToggleMobileSidebar, pageTitle
                 <div>{getRoleBadge(currentUser?.role)}</div>
                 {currentUser?.studentId && (
                   <p className="text-[11px] text-slate-500 mt-1.5">
-                    ID: <span className="font-semibold text-[#0F1F3D]">{currentUser.studentId}</span>
+                    {tr("ID:")} <span className="font-semibold text-[#0F1F3D]">{currentUser.studentId}</span>
                   </p>
                 )}
               </div>
@@ -233,7 +234,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onToggleMobileSidebar, pageTitle
               {/* Mobile language switch inside user menu */}
               <div className="px-4 py-2 lg:hidden border-b border-[#D6E2F5]/70">
                 <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">
-                  Language
+                  {tr("Language")}
                 </span>
                 <div className="flex gap-1">
                   {(['EN', 'RU', 'KZ'] as Language[]).map((lang) => (
@@ -241,6 +242,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onToggleMobileSidebar, pageTitle
                       key={lang}
                       type="button"
                       onClick={() => setLanguage(lang)}
+                      aria-pressed={language === lang}
                       className={`px-2 py-0.5 rounded text-xs font-semibold ${
                         language === lang
                           ? 'bg-[#0B3D91] text-white'
@@ -264,7 +266,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onToggleMobileSidebar, pageTitle
                   className="w-full px-4 py-2 text-left text-xs font-semibold text-[#0F1F3D] hover:bg-[#E8F0FE] flex items-center gap-2 transition-colors"
                 >
                   <UserCheck className="w-4 h-4 text-[#0B3D91]" />
-                  My profile
+                  {tr("My profile")}
                 </button>
                 <button
                   type="button"
@@ -275,7 +277,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onToggleMobileSidebar, pageTitle
                   className="w-full px-4 py-2 text-left text-xs font-semibold text-[#0F1F3D] hover:bg-[#E8F0FE] flex items-center gap-2 transition-colors"
                 >
                   <KeyRound className="w-4 h-4 text-[#0B3D91]" />
-                  Change password
+                  {tr("Change password")}
                 </button>
                 <button
                   type="button"

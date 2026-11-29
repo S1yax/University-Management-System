@@ -1,3 +1,4 @@
+import { useApp } from '../../context/AppContext';
 import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import { KBTU_HALL_301_COORDS, formatDistance, calculateHaversineDistance } from '../../utils/geo';
@@ -20,6 +21,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
   sourceLabel,
   className = '',
 }) => {
+  const { tr } = useApp();
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const studentMarkerRef = useRef<L.Marker | null>(null);
@@ -263,17 +265,17 @@ export const CampusMap: React.FC<CampusMapProps> = ({
       <div className="absolute top-2.5 right-2.5 z-[1000] flex items-center gap-1.5 bg-white/95 backdrop-blur-xs px-2.5 py-1.5 rounded-lg border border-[#D6E2F5] shadow-md text-[11px] font-semibold text-[#0F1F3D]">
         <span className="flex items-center gap-1 text-[#0B3D91]">
           <MapPin className="w-3.5 h-3.5" />
-          <span>Almaty • Tole Bi 59</span>
+          <span>{tr("Almaty • Tole Bi 59")}</span>
         </span>
         <span className="text-slate-300">|</span>
         <button
           type="button"
           onClick={() => setMapLayer(mapLayer === 'OSM' ? 'HOT' : 'OSM')}
           className="text-[#0B3D91] hover:underline flex items-center gap-1"
-          title="Toggle Tile Provider"
+          title={tr("Toggle Tile Provider")}
         >
           <Layers className="w-3 h-3" />
-          <span>{mapLayer === 'OSM' ? 'Standard' : 'Humanitarian'}</span>
+          <span>{mapLayer === 'OSM' ? tr("Standard") : tr("Humanitarian")}</span>
         </button>
       </div>
 

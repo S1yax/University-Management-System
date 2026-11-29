@@ -3,7 +3,7 @@ import { Database, Key, Link2, Check, Code, ShieldCheck, Sparkles, Table2, Layer
 import { useApp } from '../../context/AppContext';
 
 export const DatabaseErdPage: React.FC = () => {
-  const { courses, enrollments, attendanceRecords, classSessions, users } = useApp();
+  const { tr, courses, enrollments, attendanceRecords, classSessions, users } = useApp();
   const [activeTab, setActiveTab] = useState<'ERD' | 'TABLES' | 'SQL_DECISIONS'>('ERD');
 
   // SQL Console State
@@ -99,13 +99,13 @@ export const DatabaseErdPage: React.FC = () => {
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8F0FE] text-[#0B3D91] border border-[#D6E2F5] text-xs font-bold mb-2">
               <Database className="w-3.5 h-3.5" />
-              <span>TEAM 39 • RELATIONAL ARCHITECTURE</span>
+              <span>{tr("TEAM 39 • RELATIONAL ARCHITECTURE")}</span>
             </div>
             <h2 className="text-xl font-extrabold text-[#0F1F3D]">
-              Database Schema & Entity Relationship Diagram (ERD)
+              {tr("Database Schema & Entity Relationship Diagram (ERD)")}
             </h2>
             <p className="text-xs text-slate-500 mt-1 max-w-2xl leading-relaxed">
-              Designed according to 3NF standards with strict referential integrity, campus centroid GPS parameters, and composite unique constraints.
+              {tr("Designed according to 3NF standards with strict referential integrity, campus centroid GPS parameters, and composite unique constraints.")}
             </p>
           </div>
 
@@ -120,7 +120,7 @@ export const DatabaseErdPage: React.FC = () => {
                   : 'text-slate-600 hover:text-[#0B3D91]'
               }`}
             >
-              Interactive ERD
+              {tr("Interactive ERD")}
             </button>
             <button
               type="button"
@@ -131,7 +131,7 @@ export const DatabaseErdPage: React.FC = () => {
                   : 'text-slate-600 hover:text-[#0B3D91]'
               }`}
             >
-              Table Schemas
+              {tr("Table Schemas")}
             </button>
             <button
               type="button"
@@ -142,7 +142,7 @@ export const DatabaseErdPage: React.FC = () => {
                   : 'text-slate-600 hover:text-[#0B3D91]'
               }`}
             >
-              SQL & Decisions
+              {tr("SQL & Decisions")}
             </button>
           </div>
         </div>
@@ -307,20 +307,20 @@ export const DatabaseErdPage: React.FC = () => {
           <div className="bg-[#E8F0FE]/60 border border-[#D6E2F5] rounded-xl p-5 text-xs text-[#0F1F3D] space-y-2">
             <h4 className="font-bold text-sm text-[#0B3D91] flex items-center gap-2">
               <Sparkles className="w-4 h-4" />
-              Relational Integrity & Foreign Key Rules (Team 39)
+              {tr("Relational Integrity & Foreign Key Rules (Team 39)")}
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-slate-700 leading-relaxed">
               <div className="bg-white p-3 rounded-lg border border-[#D6E2F5]">
-                <strong className="text-[#0B3D91]">Many-to-Many Bridge:</strong> ENROLLMENTS connects STUDENTS and COURSES. A student cannot register for the same course twice in one semester.
+                <strong className="text-[#0B3D91]">{tr("Many-to-Many Bridge:")}</strong> ENROLLMENTS connects STUDENTS and COURSES. A student cannot register for the same course twice in one semester.
               </div>
               <div className="bg-white p-3 rounded-lg border border-[#D6E2F5]">
-                <strong className="text-[#0B3D91]">Unique Check-in Guarantee:</strong> Composite UNIQUE constraint on <code>(session_id, student_id)</code> strictly prevents duplicate attendance records.
+                <strong className="text-[#0B3D91]">{tr("Unique Check-in Guarantee:")}</strong> Composite UNIQUE constraint on <code>(session_id, student_id)</code> strictly prevents duplicate attendance records.
               </div>
               <div className="bg-white p-3 rounded-lg border border-[#D6E2F5]">
-                <strong className="text-[#0B3D91]">Spatial Centroid Verification:</strong> <code>allowed_campus_radius_m = 150</code> ensures check-in is valid only within the physical perimeter of KBTU Main Campus.
+                <strong className="text-[#0B3D91]">{tr("Spatial Centroid Verification:")}</strong> <code>allowed_campus_radius_m = 150</code> ensures check-in is valid only within the physical perimeter of KBTU Main Campus.
               </div>
               <div className="bg-white p-3 rounded-lg border border-[#D6E2F5]">
-                <strong className="text-[#0B3D91]">Room Decoupling:</strong> The <code>ROOMS</code> table isolates building and access point metadata, preparing for Week 10 Wi-Fi fingerprinting.
+                <strong className="text-[#0B3D91]">{tr("Room Decoupling:")}</strong> The <code>ROOMS</code> table isolates building and access point metadata, preparing for Week 10 Wi-Fi fingerprinting.
               </div>
             </div>
           </div>
@@ -333,7 +333,7 @@ export const DatabaseErdPage: React.FC = () => {
           <div className="space-y-4">
             <h3 className="font-bold text-sm text-[#0F1F3D] flex items-center gap-2">
               <Table2 className="w-4 h-4 text-[#0B3D91]" />
-              PostgreSQL DDL Declarations (KBTU UMS Production Target)
+              {tr("PostgreSQL DDL Declarations (KBTU UMS Production Target)")}
             </h3>
 
             <div className="bg-[#0F1F3D] text-blue-100 p-4 rounded-xl font-mono text-xs overflow-x-auto space-y-3 leading-relaxed">
@@ -391,11 +391,11 @@ CREATE TABLE attendance_records (
             <div className="flex items-center gap-2 mb-2">
               <Code className="w-5 h-5 text-[#0B3D91]" />
               <h3 className="font-bold text-sm text-[#0F1F3D]">
-                Slide 5 & 6 — SQL Queries & Academic Decision Making (Yugai Elya)
+                {tr("Slide 5 & 6 — SQL Queries & Academic Decision Making (Yugai Elya)")}
               </h3>
             </div>
             <p className="text-xs text-slate-500 leading-relaxed">
-              How database queries directly drive administrative decisions in course capacity and student attendance clearance.
+              {tr("How database queries directly drive administrative decisions in course capacity and student attendance clearance.")}
             </p>
           </div>
 
@@ -403,7 +403,7 @@ CREATE TABLE attendance_records (
             {/* Query 1: Course Capacity Decision */}
             <div className="p-4 bg-[#F5F8FD] border border-[#D6E2F5] rounded-xl space-y-2">
               <h4 className="text-xs font-bold text-[#0B3D91] uppercase tracking-wide">
-                Decision 1: Course Overflow & Section Opening
+                {tr("Decision 1: Course Overflow & Section Opening")}
               </h4>
               <div className="bg-[#0F1F3D] text-blue-200 p-3 rounded-lg font-mono text-[11px] overflow-x-auto">
                 <pre>{`SELECT course_code, COUNT(*) AS enrolled_count
@@ -413,7 +413,7 @@ WHERE semester = 'Fall 2026'
 GROUP BY course_code;`}</pre>
               </div>
               <div className="p-3 bg-white border border-[#D6E2F5] rounded-lg text-xs space-y-1">
-                <span className="font-bold text-slate-700">Administrative Decision:</span>
+                <span className="font-bold text-slate-700">{tr("Administrative Decision:")}</span>
                 <p className="text-slate-600">
                   CS101 has 29 of 30 places filled. The Academic Registrar triggers the creation of Group B and allocates Auditorium 442 to prevent class overflow.
                 </p>
@@ -423,7 +423,7 @@ GROUP BY course_code;`}</pre>
             {/* Query 2: Attendance Risk Query */}
             <div className="p-4 bg-[#F5F8FD] border border-[#D6E2F5] rounded-xl space-y-2">
               <h4 className="text-xs font-bold text-red-700 uppercase tracking-wide">
-                Decision 2: Exam Disqualification Under 80%
+                {tr("Decision 2: Exam Disqualification Under 80%")}
               </h4>
               <div className="bg-[#0F1F3D] text-blue-200 p-3 rounded-lg font-mono text-[11px] overflow-x-auto">
                 <pre>{`SELECT student_id,
@@ -436,7 +436,7 @@ GROUP BY student_id
 HAVING (COUNT(*) FILTER (WHERE verification_status = 'PRESENT')::DECIMAL / 15 * 100) < 80;`}</pre>
               </div>
               <div className="p-3 bg-white border border-[#D6E2F5] rounded-lg text-xs space-y-1">
-                <span className="font-bold text-slate-700">Administrative Decision:</span>
+                <span className="font-bold text-slate-700">{tr("Administrative Decision:")}</span>
                 <p className="text-slate-600">
                   Students below 80% (such as Mubarak Nurlybay) automatically receive an early-warning SMS and email notice before the midterm cutoff.
                 </p>
@@ -450,7 +450,7 @@ HAVING (COUNT(*) FILTER (WHERE verification_status = 'PRESENT')::DECIMAL / 15 * 
               <div className="flex items-center gap-2">
                 <Terminal className="w-4 h-4 text-[#0B3D91]" />
                 <h4 className="text-xs font-bold text-[#0F1F3D] uppercase tracking-wider">
-                  Interactive PostgreSQL Query Runner (Team 39 Live Engine)
+                  {tr("Interactive PostgreSQL Query Runner (Team 39 Live Engine)")}
                 </h4>
               </div>
               <span className="text-[11px] font-mono text-slate-500">
@@ -516,8 +516,8 @@ HAVING (COUNT(*) FILTER (WHERE verification_status = 'PRESENT')::DECIMAL / 15 * 
             {/* Live Result Table */}
             <div className="bg-[#0F1F3D] rounded-xl overflow-hidden border border-blue-900 shadow-md">
               <div className="px-4 py-2 bg-slate-900 border-b border-slate-800 flex items-center justify-between text-[11px] font-mono text-blue-200">
-                <span>Query execution: {isExecuting ? 'Running...' : `${executionResult.timeMs} ms`}</span>
-                <span className="text-emerald-400 font-bold">{executionResult.rowCount} rows returned</span>
+                <span>{tr("Query execution:")} {isExecuting ? tr("Running...") : `${executionResult.timeMs} ms`}</span>
+                <span className="text-emerald-400 font-bold">{executionResult.rowCount} {tr("rows returned")}</span>
               </div>
 
               <div className="overflow-x-auto max-h-60">

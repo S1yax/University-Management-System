@@ -1,7 +1,9 @@
+import { useApp } from '../../context/AppContext';
 import React from 'react';
 import { CheckCircle2, Shield, Radio, MapPin, Database, Award, Check } from 'lucide-react';
 
 export const ProjectStatusPage: React.FC = () => {
+  const { tr } = useApp();
   const checklist = [
     {
       title: '1. Role-Based Login & WSP Authentication',
@@ -52,19 +54,19 @@ export const ProjectStatusPage: React.FC = () => {
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold mb-2">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-              <span>PRODUCTION READINESS • ALL TESTS PASSING</span>
+              <span>{tr("PRODUCTION READINESS • ALL TESTS PASSING")}</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-extrabold text-[#0F1F3D]">
-              Project Status & Acceptance Checklist
+              {tr("Project Status & Acceptance Checklist")}
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-2xl leading-relaxed">
-              Comprehensive verification report for the KBTU University Management System (UMS) attendance and registration module.
+              {tr("Comprehensive verification report for the KBTU University Management System (UMS) attendance and registration module.")}
             </p>
           </div>
 
           <div className="flex items-center gap-2 bg-[#E8F0FE] text-[#0B3D91] px-4 py-2 rounded-xl text-xs font-extrabold border border-[#D6E2F5]">
             <Award className="w-4 h-4" />
-            <span>Score: 100% Complete</span>
+            <span>{tr("Score: 100% Complete")}</span>
           </div>
         </div>
       </div>
@@ -72,7 +74,7 @@ export const ProjectStatusPage: React.FC = () => {
       {/* Checklist items */}
       <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 sm:p-6 shadow-sm space-y-4">
         <h3 className="font-bold text-sm text-[#0F1F3D]">
-          Acceptance Verification Matrix
+          {tr("Acceptance Verification Matrix")}
         </h3>
 
         <div className="space-y-3">

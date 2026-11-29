@@ -6,7 +6,7 @@ import { useApp } from '../../context/AppContext';
  * `forced` = a user with an initial portal password. The page is then the only thing they can open.
  */
 export const ChangePasswordPage: React.FC<{ forced?: boolean }> = ({ forced = false }) => {
-  const { currentUser, changePassword, logout } = useApp();
+  const { tr, localize, currentUser, changePassword, logout } = useApp();
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -41,18 +41,18 @@ export const ChangePasswordPage: React.FC<{ forced?: boolean }> = ({ forced = fa
       <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 sm:p-6 shadow-sm">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8F0FE] text-[#0B3D91] border border-[#D6E2F5] text-xs font-bold mb-2">
           <KeyRound className="w-3.5 h-3.5" />
-          <span>ACCOUNT SECURITY</span>
+          <span>{tr("ACCOUNT SECURITY")}</span>
         </div>
-        <h2 className="text-xl font-extrabold text-[#0F1F3D]">Change password</h2>
+        <h2 className="text-xl font-extrabold text-[#0F1F3D]">{tr("Change password")}</h2>
         <p className="text-xs text-slate-500 mt-1">
-          Signed in as {currentUser.username}. Choose a different password with at least 12 characters.
+          {tr('Signed in as {username}. Choose a different password with at least 12 characters.', { username: currentUser.username })}
         </p>
       </div>
 
-      {forced && <p className="rounded-xl bg-amber-50 p-3 text-sm">Change your initial password to continue.</p>}
+      {forced && <p className="rounded-xl bg-amber-50 p-3 text-sm">{tr("Change your initial password to continue.")}</p>}
       <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-[#D6E2F5] p-5 sm:p-6 shadow-sm space-y-4">
         <div>
-          <label className="block text-xs font-bold text-[#0F1F3D] uppercase tracking-wider mb-1.5">Current password</label>
+          <label className="block text-xs font-bold text-[#0F1F3D] uppercase tracking-wider mb-1.5">{tr("Current password")}</label>
           <input
             type={show ? 'text' : 'password'}
             value={current}
@@ -64,14 +64,14 @@ export const ChangePasswordPage: React.FC<{ forced?: boolean }> = ({ forced = fa
 
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="block text-xs font-bold text-[#0F1F3D] uppercase tracking-wider">New password</label>
+            <label className="block text-xs font-bold text-[#0F1F3D] uppercase tracking-wider">{tr("New password")}</label>
             <button
               type="button"
               onClick={() => setShow(!show)}
               className="text-xs font-semibold text-[#0B3D91] flex items-center gap-1"
             >
               {show ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-              {show ? 'Hide' : 'Show'}
+              {show ? tr("Hide") : tr("Show")}
             </button>
           </div>
           <input
@@ -89,7 +89,7 @@ export const ChangePasswordPage: React.FC<{ forced?: boolean }> = ({ forced = fa
 
         <div>
           <label className="block text-xs font-bold text-[#0F1F3D] uppercase tracking-wider mb-1.5">
-            Repeat new password
+            {tr("Repeat new password")}
           </label>
           <input
             type={show ? 'text' : 'password'}
@@ -107,7 +107,7 @@ export const ChangePasswordPage: React.FC<{ forced?: boolean }> = ({ forced = fa
             <AlertCircle className="w-4 h-4 text-red-600 mt-0.5 shrink-0" />
             <ul className="text-xs font-medium text-red-700 space-y-0.5">
               {errors.map((message) => (
-                <li key={message}>{message}</li>
+                <li key={message}>{localize(message)}</li>
               ))}
             </ul>
           </div>
@@ -116,7 +116,7 @@ export const ChangePasswordPage: React.FC<{ forced?: boolean }> = ({ forced = fa
         {done && (
           <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center gap-2 text-xs font-bold text-emerald-800">
             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-            Password changed. Use the new one the next time you sign in.
+            {tr("Password changed. Use the new one the next time you sign in.")}
           </div>
         )}
 
@@ -125,12 +125,12 @@ export const ChangePasswordPage: React.FC<{ forced?: boolean }> = ({ forced = fa
           disabled={busy || !current || !next || !confirm}
           className="w-full h-11 bg-[#0B3D91] hover:bg-[#0A3278] text-white font-semibold text-sm rounded-xl shadow-md transition-all disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {busy ? 'Saving…' : 'Change password'}
+          {busy ? tr("Saving…") : tr("Change password")}
         </button>
 
         {forced && (
           <button type="button" onClick={logout} className="w-full text-xs font-semibold text-slate-500 hover:underline">
-            Sign out
+            {tr("Sign out")}
           </button>
         )}
       </form>

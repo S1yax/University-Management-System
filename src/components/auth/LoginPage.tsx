@@ -7,7 +7,7 @@ import type { User } from '../../types';
 import { ActivateAccountPage, type SetupAccount } from './ActivateAccountPage';
 
 export const LoginPage: React.FC = () => {
-  const { login, language, setLanguage, t, idleLoggedOut, workspaceError } = useApp();
+  const { tr, localize, login, language, setLanguage, t, idleLoggedOut, workspaceError } = useApp();
   const [usernameInput, setUsernameInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -66,9 +66,9 @@ export const LoginPage: React.FC = () => {
         className="mt-0.5 w-4 h-4 rounded border-[#D6E2F5] accent-[#0B3D91]"
       />
       <span className="text-xs text-[#0F1F3D] leading-snug">
-        <span className="font-semibold">Keep me signed in on this device</span>
+        <span className="font-semibold">{tr("Keep me signed in on this device")}</span>
         <span className="block text-[11px] text-slate-500">
-          Only this device signs in automatically. Use it on your own device only. Signing out turns it off.
+          {tr("Only this device signs in automatically. Use it on your own device only. Signing out turns it off.")}
         </span>
       </span>
     </label>
@@ -93,6 +93,7 @@ export const LoginPage: React.FC = () => {
                 key={lang}
                 type="button"
                 onClick={() => setLanguage(lang)}
+                aria-pressed={language === lang}
                 className={`px-2.5 py-1 rounded-full transition-all ${
                   language === lang
                     ? 'bg-[#0B3D91] text-white shadow-sm'
@@ -113,7 +114,7 @@ export const LoginPage: React.FC = () => {
               <Building2 className="w-8 h-8 text-[#0B3D91]" />
             </div>
             <h1 className="text-3xl font-extrabold tracking-tight text-[#0B3D91]">
-              KBTU
+              {t('appName')}
             </h1>
             <p className="text-sm font-medium text-slate-500 mt-1">
               {t('appSubtitle')}
@@ -125,15 +126,15 @@ export const LoginPage: React.FC = () => {
           {idleLoggedOut && (
             <div className="mb-4 p-3 bg-amber-50 border border-amber-200 rounded-xl flex items-start gap-2.5 text-xs text-amber-800">
               <AlertCircle className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
-              <span>You were signed out after 15 minutes of inactivity. Sign in to continue.</span>
+              <span>{tr("You were signed out after 15 minutes of inactivity. Sign in to continue.")}</span>
             </div>
           )}
 
           {setupAccounts.length > 0 && <button type="button" onClick={() => setShowSetup(true)}
             className="mb-3 text-sm font-semibold text-[#0B3D91] underline">
-            {language === 'RU' ? 'Задать пароль при первом входе' : language === 'KZ' ? 'Алғашқы кіру құпиясөзін орнату' : 'Set your password for first sign-in'}
+            {tr('Set your password for first sign-in')}
           </button>}
-          {workspaceError && <p role="status" className="mb-3 text-sm text-red-700">{workspaceError}</p>}
+          {workspaceError && <p role="status" className="mb-3 text-sm text-red-700">{localize(workspaceError)}</p>}
           <form onSubmit={handleSignIn} className="space-y-4">
             {/* Login Field */}
             <div>
@@ -201,7 +202,7 @@ export const LoginPage: React.FC = () => {
               <div className="p-3 bg-red-50 border border-red-200 rounded-xl flex items-start gap-2.5 animate-fadeIn">
                 <AlertCircle className="w-4 h-4 text-red-600 mt-0.5 shrink-0" />
                 <div className="text-xs font-medium text-red-700 leading-tight">
-                  {errorMessage}
+                  {localize(errorMessage)}
                 </div>
               </div>
             )}
@@ -211,7 +212,7 @@ export const LoginPage: React.FC = () => {
               <div className="p-3 bg-[#E8F0FE] border border-[#D6E2F5] rounded-xl flex items-start gap-2 animate-fadeIn">
                 <ShieldCheck className="w-4 h-4 text-[#0B3D91] mt-0.5 shrink-0" />
                 <div className="text-xs text-[#0F1F3D]">
-                  Ask your portal administrator for a private activation link if you are setting up your account.
+                  {tr("Ask your portal administrator for a private activation link if you are setting up your account.")}
                 </div>
               </div>
             )}
@@ -233,7 +234,7 @@ export const LoginPage: React.FC = () => {
           {/* Security notice (passwords never exposed) */}
           <div className="mt-5 pt-4 border-t border-[#D6E2F5] text-center">
             <p className="text-[11px] text-slate-500 leading-relaxed">
-              Kazakh-British Technical University • WSP Unified Portal 2026
+              {tr("Kazakh-British Technical University • WSP Unified Portal 2026")}
             </p>
           </div>
         </div>
@@ -280,7 +281,7 @@ export const LoginPage: React.FC = () => {
                             : 'bg-blue-100 text-blue-800'
                         }`}
                       >
-                        {u.role}
+                        {localize(u.role)}
                       </span>
                     </div>
                     <span className="text-[10px] text-slate-500 truncate">

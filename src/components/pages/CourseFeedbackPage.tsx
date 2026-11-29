@@ -1,3 +1,4 @@
+import { useApp } from '../../context/AppContext';
 import React, { useEffect, useState } from 'react';
 import { api } from '../../api/portalApi';
 
@@ -16,6 +17,7 @@ interface CourseOption {
 const card = 'rounded-2xl border border-[#D6E2F5] bg-white p-5 shadow-sm';
 
 export function CourseFeedbackPage() {
+  const { tr, localize, localizeSemester } = useApp();
   const [courses, setCourses] = useState<CourseOption[]>([]);
   const [selection, setSelection] = useState('');
   const [semester, setSemester] = useState('');
@@ -62,40 +64,40 @@ export function CourseFeedbackPage() {
 
   return <section className="mx-auto max-w-3xl space-y-4">
     <header className={card}>
-      <h2 className="text-xl font-extrabold text-[#0F1F3D]">Course Feedback</h2>
-      {semester && <p className="mt-1 text-sm text-slate-600">{semester} · One response per enrolled course</p>}
-      <p className="mt-1 text-sm text-slate-600">Feedback is saved separately from your student ID.</p>
+      <h2 className="text-xl font-extrabold text-[#0F1F3D]">{tr("Course Feedback")}</h2>
+      {semester && <p className="mt-1 text-sm text-slate-600">{localizeSemester(semester)} {tr("· One response per enrolled course")}</p>}
+      <p className="mt-1 text-sm text-slate-600">{tr("Feedback is saved separately from your student ID.")}</p>
     </header>
-    {loading && <p role="status" className={card}>Loading courses…</p>}
-    {error && <p role="alert" className={card + ' text-red-700'}>{error}</p>}
-    {message && <p role="status" className={card + ' text-emerald-800'}>{message}</p>}
-    {!loading && !courses.length && !error && <p className={card}>No enrolled courses are available for feedback.</p>}
+    {loading && <p role="status" className={card}>{tr("Loading courses…")}</p>}
+    {error && <p role="alert" className={card + ' text-red-700'}>{localize(error)}</p>}
+    {message && <p role="status" className={card + ' text-emerald-800'}>{localize(message)}</p>}
+    {!loading && !courses.length && !error && <p className={card}>{tr("No enrolled courses are available for feedback.")}</p>}
     {selected && <div className={card}>
-      <label className="block text-sm font-semibold">Course
+      <label className="block text-sm font-semibold">{tr("Course")}
         <select className="mt-1 block w-full rounded-lg border border-[#D6E2F5] p-2" value={selection} disabled={busy}
           onChange={(event) => { setSelection(event.target.value); setMessage(''); setError(''); }}>
           {courses.map((course) => <option key={course.code} value={course.code}>
-            {course.code} · {course.title}{course.submitted ? ' (submitted)' : ''}
+            {course.code} · {localize(course.title)}{course.submitted ? ' ' + tr('(submitted)') : ''}
           </option>)}
         </select>
       </label>
-      {selected.submitted ? <p className="mt-4 text-sm font-semibold text-emerald-800">Feedback submitted for this course.</p>
+      {selected.submitted ? <p className="mt-4 text-sm font-semibold text-emerald-800">{tr("Feedback submitted for this course.")}</p>
         : <form key={selected.code} onSubmit={submit} className="mt-5 space-y-4">
           {questions.map(([name, label]) => <fieldset key={name} className="rounded-xl border border-[#D6E2F5] px-3 pb-3">
-            <legend className="px-1 text-sm font-semibold">{label}</legend>
+            <legend className="px-1 text-sm font-semibold">{localize(label)}</legend>
             <div className="mt-2 flex flex-wrap gap-2">
               {[1, 2, 3, 4, 5].map((value) => <label key={value} className="flex items-center gap-1 rounded-lg border border-[#D6E2F5] px-3 py-2 text-sm">
                 <input required type="radio" name={name} value={value} /> {value}
               </label>)}
             </div>
-            <p className="mt-2 text-xs text-slate-500">1 = Very poorly · 5 = Very well</p>
+            <p className="mt-2 text-xs text-slate-500">{tr("1 = Very poorly · 5 = Very well")}</p>
           </fieldset>)}
-          <label className="block text-sm font-semibold">What would you improve? (optional)
-            <textarea name="feedback" rows={3} maxLength={500} placeholder="Please leave out names and other identifying information."
+          <label className="block text-sm font-semibold">{tr("What would you improve? (optional)")}
+            <textarea name="feedback" rows={3} maxLength={500} placeholder={tr("Please leave out names and other identifying information.")}
               className="mt-1 block w-full rounded-lg border border-[#D6E2F5] p-2" />
           </label>
           <button disabled={busy} className="rounded-lg bg-[#0B3D91] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
-            {busy ? 'Submitting…' : 'Submit feedback'}
+            {busy ? tr("Submitting…") : tr("Submit feedback")}
           </button>
         </form>}
     </div>}

@@ -15,7 +15,7 @@ import {
 import { AuditActionType } from '../../types';
 
 export const AuditLogPage: React.FC = () => {
-  const { auditLogs, t } = useApp();
+  const { tr, auditLogs, t } = useApp();
   const [searchQuery, setSearchQuery] = useState('');
   const [actionFilter, setActionFilter] = useState<string>('ALL');
 
@@ -84,13 +84,13 @@ export const AuditLogPage: React.FC = () => {
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8F0FE] text-[#0B3D91] border border-[#D6E2F5] text-xs font-bold mb-2">
               <Shield className="w-3.5 h-3.5" />
-              <span>SECURITY & SYSTEM AUDIT</span>
+              <span>{tr("SECURITY & SYSTEM AUDIT")}</span>
             </div>
             <h2 className="text-xl font-extrabold text-[#0F1F3D]">
               {t('auditLog')}
             </h2>
             <p className="text-xs text-slate-500 mt-1">
-              Immutable chronological record of GPS verifications, teacher overrides, security lockouts, and grade changes.
+              {tr("Immutable chronological record of GPS verifications, teacher overrides, security lockouts, and grade changes.")}
             </p>
           </div>
 
@@ -100,7 +100,7 @@ export const AuditLogPage: React.FC = () => {
             className="px-4 py-2.5 bg-white border border-[#D6E2F5] hover:bg-[#E8F0FE] text-[#0B3D91] font-bold text-xs rounded-xl flex items-center gap-2 shadow-xs transition-colors shrink-0"
           >
             <Download className="w-4 h-4" />
-            <span>Export Full Audit Trail</span>
+            <span>{tr("Export Full Audit Trail")}</span>
           </button>
         </div>
 
@@ -112,7 +112,7 @@ export const AuditLogPage: React.FC = () => {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search user, action keyword, IP, or details..."
+              placeholder={tr("Search user, action keyword, IP, or details...")}
               className="w-full h-10 pl-9 pr-3 text-xs bg-[#F5F8FD] border border-[#D6E2F5] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B3D91]"
             />
           </div>
@@ -136,20 +136,20 @@ export const AuditLogPage: React.FC = () => {
       {/* Audit Log Table */}
       <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 sm:p-6 shadow-sm space-y-4">
         <div className="flex items-center justify-between text-xs font-bold text-slate-600">
-          <span>Showing {filteredLogs.length} audit event entries</span>
-          <span className="text-[#0B3D91]">Auto-synced</span>
+          <span>{tr("Showing")} {filteredLogs.length} {tr("audit event entries")}</span>
+          <span className="text-[#0B3D91]">{tr("Auto-synced")}</span>
         </div>
 
         <div className="overflow-x-auto rounded-xl border border-[#D6E2F5]">
           <table className="w-full text-xs text-left">
             <thead className="bg-[#E8F0FE] text-[#0B3D91] font-bold uppercase tracking-wider sticky top-0 border-b border-[#D6E2F5]">
               <tr>
-                <th className="py-3 px-4">Timestamp</th>
-                <th className="py-3 px-4">User & Role</th>
-                <th className="py-3 px-4">Action Type</th>
-                <th className="py-3 px-4">Details</th>
-                <th className="py-3 px-4">IP Address</th>
-                <th className="py-3 px-4">Result</th>
+                <th className="py-3 px-4">{tr("Timestamp")}</th>
+                <th className="py-3 px-4">{tr("User & Role")}</th>
+                <th className="py-3 px-4">{tr("Action Type")}</th>
+                <th className="py-3 px-4">{tr("Details")}</th>
+                <th className="py-3 px-4">{tr("IP Address")}</th>
+                <th className="py-3 px-4">{tr("Result")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#D6E2F5]/70 font-mono text-[11px]">
@@ -182,17 +182,17 @@ export const AuditLogPage: React.FC = () => {
                     {log.status === 'SUCCESS' ? (
                       <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                         <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                        SUCCESS
+                        {tr("SUCCESS")}
                       </span>
                     ) : log.status === 'WARNING' ? (
                       <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
                         <AlertTriangle className="w-3 h-3 text-amber-600" />
-                        WARNING
+                        {tr("WARNING")}
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200">
                         <XCircle className="w-3 h-3 text-red-600" />
-                        ERROR
+                        {tr("ERROR")}
                       </span>
                     )}
                   </td>

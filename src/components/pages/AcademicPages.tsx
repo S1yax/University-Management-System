@@ -8,7 +8,7 @@ const input = 'rounded-lg border border-[#D6E2F5] bg-white px-3 py-2';
 const button = 'rounded-lg bg-[#0B3D91] px-3 py-2 text-sm font-semibold text-white disabled:opacity-50';
 
 export function AssessmentsPage({ editable = false }: { editable?: boolean }) {
-  const { currentUser, courses, enrollments, refreshFromServer } = useApp();
+  const { tr, localize, currentUser, courses, enrollments, refreshFromServer } = useApp();
   const [selection, setSelection] = useState('');
   const [rows, setRows] = useState<AttestationItem[]>([]);
   const [notice, setNotice] = useState('');
@@ -48,19 +48,19 @@ export function AssessmentsPage({ editable = false }: { editable?: boolean }) {
         key: e.studentId, name: e.studentName, student: e.studentId, course: e.courseCode,
         assessment: rows.find((r) => r.course_code === e.courseCode && r.student_id === e.studentId),
       }))
-    : rows.map((r) => ({ key: r.course_code, name: r.course_code + ' · ' + r.title, student: r.student_id, course: r.course_code, assessment: r }));
+    : rows.map((r) => ({ key: r.course_code, name: r.course_code + ' · ' + localize(r.title), student: r.student_id, course: r.course_code, assessment: r }));
 
   return <section className="mx-auto max-w-6xl space-y-4">
     <div className={card}>
-      <h2 className="text-xl font-extrabold text-[#0F1F3D]">{editable ? 'Gradebook' : 'Attestation and Final Grades'}</h2>
-      {editable && <label className="mt-3 block text-sm">Assigned course <select className={input + ' ml-2'}
+      <h2 className="text-xl font-extrabold text-[#0F1F3D]">{editable ? tr("Gradebook") : tr("Attestation and Final Grades")}</h2>
+      {editable && <label className="mt-3 block text-sm">{tr("Assigned course")} <select className={input + ' ml-2'}
         value={courseCode ?? ''} onChange={(e) => setSelection(e.target.value)}>
-        {courses.map((course) => <option key={course.id} value={course.code}>{course.code} · {course.title}</option>)}
+        {courses.map((course) => <option key={course.id} value={course.code}>{course.code} · {localize(course.title)}</option>)}
       </select></label>}
     </div>
-    {loading && <p role="status">Loading assessments…</p>}
-    {notice && <p role="alert" className="text-red-700">{notice}</p>}
-    {!loading && !roster.length && <p className={card}>{editable ? 'No approved students in this course.' : 'No grades available.'}</p>}
+    {loading && <p role="status">{tr("Loading assessments…")}</p>}
+    {notice && <p role="alert" className="text-red-700">{localize(notice)}</p>}
+    {!loading && !roster.length && <p className={card}>{editable ? tr("No approved students in this course.") : tr("No grades available.")}</p>}
     {roster.map(({ key, ...entry }) => <Assessment key={key + ':' + entry.course} {...entry} editable={editable}
       saved={() => { setRevision((value) => value + 1); void refreshFromServer(); }} />)}
   </section>;
@@ -69,6 +69,8 @@ export function AssessmentsPage({ editable = false }: { editable?: boolean }) {
 function Assessment({ name, student, course, assessment, editable, saved }: {
   name: string; student: string; course: string; assessment?: AttestationItem; editable: boolean; saved: () => void;
 }) {
+  const { tr } = useApp();
+  const { localize } = useApp();
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState(false);
@@ -96,25 +98,25 @@ function Assessment({ name, student, course, assessment, editable, saved }: {
   };
   return <article className={card}>
     <h3 className="font-bold text-[#0F1F3D]">{name}</h3>
-    {assessment?.demo && <p className="mt-1 text-xs font-semibold text-amber-800">Demo assessment</p>}
+    {assessment?.demo && <p className="mt-1 text-xs font-semibold text-amber-800">{tr("Demo assessment")}</p>}
     {editable && <p className="text-xs text-slate-500">{student}</p>}
     <form className="mt-3 flex flex-wrap items-end gap-3" onSubmit={save}>
       {['Attestation 1', 'Attestation 2', 'Final Exam'].map((label, index) =>
-        <label className="text-xs font-semibold" key={label}>{label}
+        <label className="text-xs font-semibold" key={label}>{localize(label)}
           {editable ? <input className={input + ' mt-1 block w-24'} type="number" min="0" max={index === 2 ? 40 : 30}
             step="0.01" name={['a1', 'a2', 'exam'][index]} key={String(values[index])} defaultValue={values[index] ?? ''} />
             : <span className="mt-1 block text-sm">{values[index] ?? '—'}</span>}
         </label>)}
-      {editable && <button className={button} disabled={busy}>Save points</button>}
+      {editable && <button className={button} disabled={busy}>{tr("Save points")}</button>}
     </form>
-    <p className="mt-3 text-sm text-slate-600">Rating {assessment?.rating ?? '—'} · Admission {assessment ? (assessment.admitted ? 'Admitted' : 'Pending requirements') : '—'} · Total {assessment?.total ?? '—'} · Letter {assessment?.letter ?? '—'}</p>
-    {notice && <p role="status" className={'mt-2 text-sm ' + (error ? 'text-red-700' : 'text-emerald-700')}>{notice}</p>}
+    <p className="mt-3 text-sm text-slate-600">{tr("Rating")} {assessment?.rating ?? '—'} · {tr('Admission')} {assessment ? tr(assessment.admitted ? 'Admitted' : 'Pending requirements') : '—'} · {tr('Total')} {assessment?.total ?? '—'} · {tr('Letter')} {assessment?.letter ?? '—'}</p>
+    {notice && <p role="status" className={'mt-2 text-sm ' + (error ? 'text-red-700' : 'text-emerald-700')}>{localize(notice)}</p>}
   </article>;
 }
 
 interface PortalEvent { id: string; title: string; description: string; starts_at: string; demo_key?: string | null; volunteer: boolean; registered: boolean }
 export function EventsPage() {
-  const { currentUser } = useApp();
+  const { tr, localize, locale, currentUser } = useApp();
   const [events, setEvents] = useState<PortalEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState('');
@@ -138,16 +140,16 @@ export function EventsPage() {
     }
   };
   return <section className="mx-auto max-w-6xl space-y-4">
-    <h2 className={card + ' text-xl font-extrabold'}>Campus News, Events and Volunteering</h2>
-    {status && <p role="status">{status}</p>}
-    {loading ? <p role="status">Loading events…</p> : !events.length && <p className={card}>No events are listed.</p>}
+    <h2 className={card + ' text-xl font-extrabold'}>{tr("Campus News, Events and Volunteering")}</h2>
+    {status && <p role="status">{localize(status)}</p>}
+    {loading ? <p role="status">{tr("Loading events…")}</p> : !events.length && <p className={card}>{tr("No events are listed.")}</p>}
     {events.map((event) => <article key={event.id} className={card}>
-      <h3 className="font-semibold">{event.title}</h3>
-      <p className="text-sm text-slate-600">{new Date(event.starts_at).toLocaleString()} {event.volunteer && '· Volunteering'}</p>
-      <p className="my-2 text-sm">{event.description}</p>
+      <h3 className="font-semibold">{event.demo_key ? localize(event.title) : event.title}</h3>
+      <p className="text-sm text-slate-600">{new Date(event.starts_at).toLocaleString(locale, { timeZone: 'Asia/Almaty' })} {event.volunteer && '· ' + tr('Volunteering')}</p>
+      <p className="my-2 text-sm">{event.demo_key ? localize(event.description) : event.description}</p>
       {currentUser?.role === 'STUDENT' && !event.demo_key && <button className={button}
         disabled={event.registered || new Date(event.starts_at).getTime() <= Date.now()} onClick={() => void register(event.id)}>
-        {event.registered ? 'Registered' : 'Register'}
+        {event.registered ? tr("Registered") : tr("Register")}
       </button>}
     </article>)}
   </section>;

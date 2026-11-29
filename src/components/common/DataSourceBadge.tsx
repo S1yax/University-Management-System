@@ -4,23 +4,23 @@ import { useApp } from '../../context/AppContext';
 
 /** Shows whether the shared database is reachable. */
 export const DataSourceBadge: React.FC = () => {
-  const { serverOnline, isApiConfigured } = useApp();
+  const { tr, serverOnline, isApiConfigured } = useApp();
   if (serverOnline) {
     return (
       <span
         className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] font-bold text-emerald-700"
-        title="Attendance is stored in the shared database."
+        title={tr("Attendance is stored in the shared database.")}
       >
-        <Database className="w-3.5 h-3.5" /> Shared PostgreSQL data
+        <Database className="w-3.5 h-3.5" /> {tr("Shared PostgreSQL data")}
       </span>
     );
   }
   return (
     <span
       className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-1 text-[11px] font-bold text-amber-700"
-      title="Check your connection and try again."
+      title={tr("Check your connection and try again.")}
     >
-      <HardDrive className="w-3.5 h-3.5" /> {isApiConfigured ? 'Server unavailable' : 'Server unconfigured'}
+      <HardDrive className="w-3.5 h-3.5" /> {isApiConfigured ? tr("Server unavailable") : tr("Server unconfigured")}
     </span>
   );
 };

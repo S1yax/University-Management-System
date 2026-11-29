@@ -1,7 +1,9 @@
+import { useApp } from '../../context/AppContext';
 import React from 'react';
 import { Users2, Award, Calendar, CheckCircle2, FileText, Sparkles, Building, Layers, ArrowRight } from 'lucide-react';
 
 export const Team39Page: React.FC = () => {
+  const { tr } = useApp();
   const members = [
     {
       name: 'Niyazkhan Saniya',
@@ -80,19 +82,19 @@ export const Team39Page: React.FC = () => {
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8F0FE] text-[#0B3D91] border border-[#D6E2F5] text-xs font-bold mb-2">
               <Users2 className="w-3.5 h-3.5" />
-              <span>BIS201 • MONDAY GROUP</span>
+              <span>{tr("BIS201 • MONDAY GROUP")}</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-extrabold text-[#0F1F3D]">
-              Team 39 — University Management System
+              {tr("Team 39 — University Management System")}
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-2xl leading-relaxed">
-              Course Registration and GPS Geofence Attendance System project for Basics of Information Systems (BIS201), School of Information Technology and Engineering, KBTU.
+              {tr("Course Registration and GPS Geofence Attendance System project for Basics of Information Systems (BIS201), School of Information Technology and Engineering, KBTU.")}
             </p>
           </div>
 
           <div className="p-3 bg-[#F5F8FD] rounded-xl border border-[#D6E2F5] text-center shrink-0">
             <span className="text-[10px] uppercase font-bold text-slate-500 block">
-              Course Instructor
+              {tr("Course Instructor")}
             </span>
             <span className="text-sm font-extrabold text-[#0B3D91]">
               Ainur Issabek
@@ -104,7 +106,7 @@ export const Team39Page: React.FC = () => {
       {/* Team Members Cards */}
       <div className="space-y-3">
         <h3 className="text-sm font-bold text-[#0F1F3D] uppercase tracking-wider px-1">
-          Project Team Roster (5 Members)
+          {tr("Project Team Roster (5 Members)")}
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -153,7 +155,7 @@ export const Team39Page: React.FC = () => {
         <div className="flex items-center gap-2">
           <Calendar className="w-5 h-5 text-[#0B3D91]" />
           <h3 className="font-bold text-sm text-[#0F1F3D]">
-            Team 39 Project Milestones & Deliverables
+            {tr("Team 39 Project Milestones & Deliverables")}
           </h3>
         </div>
 

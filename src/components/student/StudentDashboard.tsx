@@ -31,7 +31,7 @@ export const StudentDashboard: React.FC = () => {
   const [dataLoading, setDataLoading] = useState(false);
   const [dataError, setDataError] = useState('');
 
-  const { currentUser, classSessions, attendanceRecords, setActivePath, checkSessionTime, enrollments, demoTime } = useApp();
+  const { tr, localize, locale, currentUser, classSessions, attendanceRecords, setActivePath, checkSessionTime, enrollments, demoTime } = useApp();
   const studentId = currentUser?.studentId;
 
   useEffect(() => {
@@ -89,7 +89,7 @@ export const StudentDashboard: React.FC = () => {
     weeks.set(session.sessionNumber, week);
   }
   const attendanceTrendData = [...weeks].sort(([a], [b]) => a - b).map(([week, value]) => ({
-    week: 'W' + week, attendance: Math.round(100 * value.present / value.total),
+    week: tr('Week {week}', { week }), attendance: Math.round(100 * value.present / value.total),
   }));
 
 // Course Grade Points Chart
@@ -106,13 +106,13 @@ const gradeData = attestationItems.map((item) => ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="text-xs font-bold uppercase tracking-wider text-[#0B3D91] mb-1">
-              Welcome back to WSP KBTU
+              {tr("Welcome back to WSP KBTU")}
             </div>
             <h2 className="text-2xl font-extrabold text-[#0F1F3D] tracking-tight">
               {currentUser?.fullName}
             </h2>
             <p className="text-xs text-slate-500 mt-1">
-              Student ID: <span className="font-mono font-semibold text-[#0B3D91]">{currentUser?.studentId}</span> • {currentUser?.major} (Year {currentUser?.year})
+              {tr("Student ID:")} <span className="font-mono font-semibold text-[#0B3D91]">{currentUser?.studentId}</span> • {localize(currentUser?.major ?? '')}{currentUser?.year != null && ' (' + tr('Year {year}', { year: currentUser.year }) + ')'}
             </p>
           </div>
 
@@ -122,7 +122,7 @@ const gradeData = attestationItems.map((item) => ({
             className="px-4 py-2.5 bg-[#0B3D91] hover:bg-[#0A3278] text-white text-xs font-bold rounded-xl flex items-center gap-2 shadow-sm transition-all shrink-0"
           >
             <MapPin className="w-4 h-4" />
-            <span>Open GPS Check-in</span>
+            <span>{tr("Open GPS Check-in")}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -134,15 +134,15 @@ const gradeData = attestationItems.map((item) => ({
         <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 shadow-sm space-y-1">
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              {isDemoGpa ? 'Demo GPA' : 'Cumulative GPA'}
+              {isDemoGpa ? tr("Demo GPA") : tr("Cumulative GPA")}
             </span>
             <Award className="w-5 h-5 text-[#0B3D91]" />
           </div>
           <div className="text-3xl sm:text-4xl font-extrabold text-[#0B3D91]">
-            {gpa?.toFixed(2) ?? '—'}
+            {gpa?.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) ?? '—'}
           </div>
           <p className="text-[11px] text-slate-500">
-            {isDemoGpa ? 'Example final grades · 4.00 scale' : gpa == null ? 'GPA not available' : 'Grading scale: 4.00'}
+            {isDemoGpa ? tr("Example final grades · 4.00 scale") : gpa == null ? tr("GPA not available") : tr("Grading scale: 4.00")}
           </p>
         </div>
 
@@ -150,15 +150,15 @@ const gradeData = attestationItems.map((item) => ({
         <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 shadow-sm space-y-1">
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Enrolled Credits
+              {tr("Enrolled Credits")}
             </span>
             <BookOpen className="w-5 h-5 text-[#0B3D91]" />
           </div>
           <div className="text-3xl sm:text-4xl font-extrabold text-[#0F1F3D]">
-            {totalCredits} <span className="text-xl font-normal text-slate-400">credits</span>
+            {totalCredits} <span className="text-xl font-normal text-slate-400">{tr("credits")}</span>
           </div>
           <p className="text-[11px] text-slate-500">
-            {approvedEcts} approved ECTS · 21 ECTS registration limit
+            {tr('{approved} approved ECTS · {limit} ECTS registration limit', { approved: approvedEcts, limit: 21 })}
           </p>
         </div>
 
@@ -166,7 +166,7 @@ const gradeData = attestationItems.map((item) => ({
         <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 shadow-sm space-y-1">
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Recorded Attendance
+              {tr("Recorded Attendance")}
             </span>
             <MapPin className="w-5 h-5 text-[#0B3D91]" />
           </div>
@@ -174,11 +174,12 @@ const gradeData = attestationItems.map((item) => ({
             {attendance === null ? '—' : attendance + '%'}
           </div>
           <p className="text-[11px] text-slate-600">
-            {recordedHours ? presentRecords.length + ' of ' + recordedHours + ' hours in sessions with check-ins' : 'No check-ins recorded for your completed sessions'}
+            {recordedHours ? tr('{present} of {total} hours in sessions with check-ins', { present: presentRecords.length, total: recordedHours }) : tr("No check-ins recorded for your completed sessions")}
           </p>
           {recordedHours < scheduledHours && <p className="text-[11px] text-slate-500">
-            {completedSessions.length - recordedSessions.length} completed sessions have no check-in data.
-            {' '}Across all scheduled hours: {scheduledAttendance}%.
+            {tr('Completed sessions without check-in data: {count}. Across all scheduled hours: {percent}%.', {
+              count: completedSessions.length - recordedSessions.length, percent: scheduledAttendance ?? 0,
+            })}
           </p>}
         </div>
       </div>
@@ -188,13 +189,13 @@ const gradeData = attestationItems.map((item) => ({
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-bold">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>{todaySession ? 'TODAY’S LECTURE SESSION' : 'NEXT SCHEDULED LECTURE'}</span>
+            <span>{todaySession ? tr("TODAY’S LECTURE SESSION") : tr("NEXT SCHEDULED LECTURE")}</span>
           </div>
           <h3 className="text-xl font-extrabold">
-            {featuredSession ? featuredSession.courseCode + ' · ' + featuredSession.title : 'No upcoming lectures'}
+            {featuredSession ? featuredSession.courseCode + ' · ' + localize(featuredSession.title) : tr("No upcoming lectures")}
           </h3>
           <p className="text-xs text-blue-100 flex items-center gap-3">
-            {featuredSession && <span>{featuredSession.date} · {featuredSession.startTime}–{featuredSession.endTime} · {featuredSession.roomName} · {featuredSession.instructorName}</span>}
+            {featuredSession && <span>{featuredSession.date} · {featuredSession.startTime}–{featuredSession.endTime} · {localize(featuredSession.roomName)} · {featuredSession.instructorName}</span>}
           </p>
         </div>
 
@@ -210,12 +211,12 @@ const gradeData = attestationItems.map((item) => ({
           {isCheckedIn ? (
             <>
               <CheckCircle2 className="w-4 h-4" />
-              <span>Checked in (Present)</span>
+              <span>{tr("Checked in (Present)")}</span>
             </>
           ) : (
             <>
               <MapPin className="w-4 h-4" />
-              <span>{canCheckIn ? 'Check in with GPS' : 'View schedule'}</span>
+              <span>{canCheckIn ? tr("Check in with GPS") : tr("View schedule")}</span>
             </>
           )}
         </button>
@@ -227,11 +228,11 @@ const gradeData = attestationItems.map((item) => ({
         <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 shadow-sm space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#0F1F3D]">
-              Recorded Attendance Trend
+              {tr("Recorded Attendance Trend")}
             </h3>
-            <span className="text-[11px] font-bold text-[#0B3D91]">{attendanceTrendData.length} weeks</span>
+            <span className="text-[11px] font-bold text-[#0B3D91]">{tr('Weeks: {count}', { count: attendanceTrendData.length })}</span>
           </div>
-          {!attendanceTrendData.length ? <p className="py-6 text-sm text-slate-500">No recorded attendance to chart.</p> : <div className="h-56 w-full">
+          {!attendanceTrendData.length ? <p className="py-6 text-sm text-slate-500">{tr("No recorded attendance to chart.")}</p> : <div className="h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={attendanceTrendData}>
                 <defs>
@@ -254,6 +255,7 @@ const gradeData = attestationItems.map((item) => ({
                 <Area
                   type="monotone"
                   dataKey="attendance"
+                  name={tr('Attendance (%)')}
                   stroke="#0B3D91"
                   strokeWidth={2.5}
                   fillOpacity={1}
@@ -268,11 +270,11 @@ const gradeData = attestationItems.map((item) => ({
         <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 shadow-sm space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#0F1F3D]">
-              Course Performance Assessment
+              {tr("Course Performance Assessment")}
             </h3>
-            <span className="text-[11px] font-bold text-[#0B3D91]">{gradeData.some((item) => item.demo) ? 'Includes demo scores' : 'Current Scores (100)'}</span>
+            <span className="text-[11px] font-bold text-[#0B3D91]">{gradeData.some((item) => item.demo) ? tr("Includes demo scores") : tr("Current Scores (100)")}</span>
           </div>
-          {dataLoading ? <p role="status" className="py-6 text-sm">Loading assessments…</p> : dataError ? <p role="alert" className="py-6 text-sm text-red-700">{dataError}</p> : !gradeData.length ? <p className="py-6 text-sm text-slate-500">No grades available.</p> : <div className="h-56 w-full">
+          {dataLoading ? <p role="status" className="py-6 text-sm">{tr("Loading assessments…")}</p> : dataError ? <p role="alert" className="py-6 text-sm text-red-700">{localize(dataError)}</p> : !gradeData.length ? <p className="py-6 text-sm text-slate-500">{tr("No grades available.")}</p> : <div className="h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={gradeData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E8F0FE" />
@@ -286,7 +288,7 @@ const gradeData = attestationItems.map((item) => ({
                     fontSize: '12px',
                   }}
                 />
-                <Bar dataKey="score" radius={[6, 6, 0, 0]}>
+                <Bar dataKey="score" name={tr('Points')} radius={[6, 6, 0, 0]}>
                   {gradeData.map((item) => <Cell key={item.course} fill={item.demo ? '#5079B5' : '#0B3D91'} />)}
                 </Bar>
               </BarChart>

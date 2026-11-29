@@ -3,7 +3,7 @@ import { useApp } from '../../context/AppContext';
 import { ShieldAlert, ArrowLeft } from 'lucide-react';
 
 export const AccessDeniedPage: React.FC = () => {
-  const { currentUser, setActivePath, t } = useApp();
+  const { tr, currentUser, setActivePath, t } = useApp();
 
   return (
     <div className="min-h-[60vh] flex flex-col items-center justify-center p-6 text-center">
@@ -16,7 +16,7 @@ export const AccessDeniedPage: React.FC = () => {
       </h2>
 
       <p className="text-xs sm:text-sm text-slate-500 max-w-md mt-2 leading-relaxed">
-        {t('accessDeniedDesc')} Your current role is{' '}
+        {t('accessDeniedDesc')} {tr("Your current role is")}{' '}
         <strong className="text-[#0B3D91] font-bold uppercase">{currentUser?.role}</strong>.
       </p>
 

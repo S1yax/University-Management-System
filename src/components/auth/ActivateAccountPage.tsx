@@ -20,7 +20,7 @@ type SetupProps =
   | { token?: never; accounts: SetupAccount[]; onSignIn: () => void };
 
 export function ActivateAccountPage({ token, accounts, onSignIn }: SetupProps) {
-  const { language, login } = useApp();
+  const { tr, localize, language, setLanguage, login } = useApp();
   const labels = copy[language] ?? copy.EN;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -52,19 +52,24 @@ export function ActivateAccountPage({ token, accounts, onSignIn }: SetupProps) {
 
   return <main className="grid min-h-screen place-items-center bg-[#F5F8FD] p-4">
     <section className="w-full max-w-[420px] rounded-2xl border border-[#D6E2F5] bg-white p-7 shadow-lg">
+      <div className="mb-3 flex justify-end gap-2" aria-label={tr('Academic Portal Language')}>
+        {(['EN', 'RU', 'KZ'] as const).map((option) => <button key={option} type="button" aria-pressed={language === option}
+          className={language === option ? 'text-sm font-bold text-[#0B3D91]' : 'text-sm text-slate-500'}
+          onClick={() => setLanguage(option)}>{option}</button>)}
+      </div>
       <Building2 className="mb-3 h-8 w-8 text-[#0B3D91]" aria-hidden />
       <h1 className="text-2xl font-extrabold text-[#0B3D91]">{labels.title}</h1>
       <p className="mb-5 mt-1 text-sm text-slate-600">{labels.intro}</p>
       {activatedUsername
-        ? <a href={window.location.pathname} className="text-sm text-[#0B3D91] underline">Sign in as {activatedUsername}</a>
+        ? <a href={window.location.pathname} className="text-sm text-[#0B3D91] underline">{tr("Sign in as")} {activatedUsername}</a>
         : <form className="space-y-3" onSubmit={submit}>
           {accounts && <label className="block text-sm font-semibold">
-            {language === 'RU' ? 'Логин' : language === 'KZ' ? 'Логин' : 'Username'}
+            {tr('Username')}
             <input className="mt-1 w-full rounded-lg border border-[#D6E2F5] p-2" name="username"
               list="pending-portal-accounts" autoComplete="username" autoFocus required />
             <datalist id="pending-portal-accounts">
               {accounts.map((account) => <option key={account.username} value={account.username}
-                label={account.fullName + ' · ' + account.role} />)}
+                label={account.fullName + ' · ' + localize(account.role)} />)}
             </datalist>
           </label>}
           <label className="block text-sm font-semibold">{labels.password}
@@ -80,9 +85,9 @@ export function ActivateAccountPage({ token, accounts, onSignIn }: SetupProps) {
           </button>
         </form>}
       {onSignIn && <button className="mt-4 text-sm font-semibold text-[#0B3D91] underline" type="button" onClick={onSignIn}>
-        {language === 'RU' ? 'Уже есть пароль? Войти' : language === 'KZ' ? 'Құпиясөзіңіз бар ма? Кіру' : 'Already have a password? Sign in'}
+        {tr('Already have a password? Sign in')}
       </button>}
-      {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-sm text-red-700">{localize(error)}</p>}
     </section>
   </main>;
 }

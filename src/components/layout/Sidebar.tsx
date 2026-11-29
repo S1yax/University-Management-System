@@ -56,7 +56,7 @@ interface NavSection {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onCloseMobile }) => {
-  const { currentUser, activePath, setActivePath, t } = useApp();
+  const { tr, localize, currentUser, activePath, setActivePath, t } = useApp();
 
   // Accordion state for collapsible sections (Uninet sections expanded by default matching screenshots)
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({
@@ -81,89 +81,89 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onCloseMobile })
   const uninetSections: NavSection[] = [
     {
       id: 'academic',
-      title: 'ACADEMIC',
+      title: tr("ACADEMIC"),
       items: [
-        { id: 'transcript', label: 'Transcript', icon: FileText },
-        { id: 'journal', label: 'Journal', icon: BookOpen },
-        { id: 'syllabus', label: 'Syllabus', icon: FileSpreadsheet },
-        { id: 'attestation', label: 'Attestation', icon: BarChart3 },
-        { id: 'course-materials', label: 'Course Materials', icon: FolderArchive },
+        { id: 'transcript', label: tr("Transcript"), icon: FileText },
+        { id: 'journal', label: tr("Journal"), icon: BookOpen },
+        { id: 'syllabus', label: tr("Syllabus"), icon: FileSpreadsheet },
+        { id: 'attestation', label: tr("Attestation"), icon: BarChart3 },
+        { id: 'course-materials', label: tr("Course Materials"), icon: FolderArchive },
       ],
     },
     {
       id: 'schedule-group',
-      title: 'SCHEDULE',
+      title: tr("SCHEDULE"),
       items: [
-        { id: 'schedule', label: 'Schedule', icon: Calendar },
-        { id: 'exam-schedule', label: 'Exam Schedule', icon: CalendarDays },
-        { id: 'discipline-schedule', label: 'Smart Timetable', icon: CalendarClock },
+        { id: 'schedule', label: tr("Schedule"), icon: Calendar },
+        { id: 'exam-schedule', label: tr("Exam Schedule"), icon: CalendarDays },
+        { id: 'discipline-schedule', label: tr("Smart Timetable"), icon: CalendarClock },
       ],
     },
     {
       id: 'financial',
-      title: 'FINANCIAL',
+      title: tr("FINANCIAL"),
       items: [
-        { id: 'financial-cabinet', label: 'Financial Cabinet', icon: Wallet },
-        { id: 'billing', label: 'Billing', icon: Receipt },
+        { id: 'financial-cabinet', label: tr("Financial Cabinet"), icon: Wallet },
+        { id: 'billing', label: tr("Billing"), icon: Receipt },
       ],
     },
     {
       id: 'registration',
-      title: 'REGISTRATION',
+      title: tr("REGISTRATION"),
       items: [
-        { id: 'course-registration', label: 'Course Registration', icon: Edit3 },
-        { id: 'schedule-creation', label: 'Schedule Creation', icon: CalendarPlus },
-        { id: 'add-drop', label: 'Add/Drop', icon: ArrowLeftRight },
+        { id: 'course-registration', label: tr("Course Registration"), icon: Edit3 },
+        { id: 'schedule-creation', label: tr("Schedule Creation"), icon: CalendarPlus },
+        { id: 'add-drop', label: tr("Add/Drop"), icon: ArrowLeftRight },
       ],
     },
     {
       id: 'requests-group',
-      title: 'REQUESTS',
+      title: tr("REQUESTS"),
       items: [
-        { id: 'requests', label: 'Requests', icon: Mail },
+        { id: 'requests', label: tr("Requests"), icon: Mail },
       ],
     },
     {
       id: 'interactive',
-      title: 'INTERACTIVE',
+      title: tr("INTERACTIVE"),
       items: [
-        { id: 'surveys', label: 'Surveys', icon: ClipboardCheck },
-        { id: 'entry-tests', label: 'Entry tests', icon: HelpCircle },
-        { id: 'mobility', label: 'Mobility', icon: Plane },
-        { id: 'dormitory', label: 'Dormitory', icon: Building2 },
+        { id: 'surveys', label: tr("Surveys"), icon: ClipboardCheck },
+        { id: 'entry-tests', label: tr("Entry tests"), icon: HelpCircle },
+        { id: 'mobility', label: tr("Mobility"), icon: Plane },
+        { id: 'dormitory', label: tr("Dormitory"), icon: Building2 },
       ],
     },
     {
       id: 'personal',
-      title: 'PERSONAL',
+      title: tr("PERSONAL"),
       items: [
-        { id: 'user-profile', label: 'User profile', icon: User },
-        { id: 'news', label: 'News', icon: Newspaper },
-        { id: 'files', label: 'Files', icon: Folder },
+        { id: 'user-profile', label: tr("User profile"), icon: User },
+        { id: 'news', label: tr("News"), icon: Newspaper },
+        { id: 'files', label: tr("Files"), icon: Folder },
       ],
     },
   ];
 
   // Additional sections for Project Team 39 and Faculty/Admin roles
   const projectItems: NavItem[] = [
-    { id: 'database-erd', label: 'Database & ERD', icon: Database },
-    { id: 'team-39', label: 'Team 39', icon: Users2 },
-    { id: 'project-status', label: 'Project Status', icon: CheckCircle2 },
-    { id: 'change-password', label: 'Change Password', icon: KeyRound },
+    { id: 'database-erd', label: tr("Database & ERD"), icon: Database },
+    { id: 'team-39', label: tr("Team 39"), icon: Users2 },
+    { id: 'project-status', label: tr("Project Status"), icon: CheckCircle2 },
+    { id: 'change-password', label: tr("Change Password"), icon: KeyRound },
   ];
 
   // Specific role views
   if (currentUser.role === 'ADMIN') {
-    projectItems.push({ id: 'audit-log', label: 'Audit Log (NIST)', icon: ClipboardList, badge: 'Admin', badgeColor: 'bg-purple-500/20 text-purple-300' });
+    projectItems.push({ id: 'audit-log', label: tr("Audit Log (NIST)"), icon: ClipboardList, badge: tr("Admin"), badgeColor: 'bg-purple-500/20 text-purple-300' });
   } else if (currentUser.role === 'MANAGER') {
-    projectItems.push({ id: 'at-risk-attendance', label: 'At-Risk (< 80%)', icon: AlertTriangle, badge: 'Alert', badgeColor: 'bg-amber-500/20 text-amber-300' });
+    projectItems.push({ id: 'at-risk-attendance', label: tr("At-Risk (< 80%)"), icon: AlertTriangle, badge: tr("Alert"), badgeColor: 'bg-amber-500/20 text-amber-300' });
   } else if (currentUser.role === 'TEACHER') {
-    projectItems.push({ id: 'live-attendance', label: 'Live Attendance Roster', icon: Radio, badge: 'Live', badgeColor: 'bg-emerald-500/20 text-emerald-300' });
+    projectItems.push({ id: 'live-attendance', label: tr("Live Attendance Roster"), icon: Radio, badge: tr("Live"), badgeColor: 'bg-emerald-500/20 text-emerald-300' });
   }
 
   const projectSection: NavSection = {
     id: 'project-team39',
-    title: 'PROJECT (TEAM 39)',
+    title: tr("PROJECT (TEAM 39)"),
     items: projectItems,
   };
 
@@ -191,7 +191,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onCloseMobile })
       { id: 'messages', label: t('messages'), icon: Mail },
     ]),
   ];
-  const allSections = [{ id: 'role-tools', title: 'PORTAL', items: roleItems }, ...uninetSections, projectSection];
+  const allSections = [{ id: 'role-tools', title: tr("PORTAL"), items: roleItems }, ...uninetSections, projectSection];
 
   const sidebarContent = (
     <div className="h-full flex flex-col bg-[#12162A] text-slate-200 select-none border-r border-[#1E2540]">
@@ -203,10 +203,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onCloseMobile })
           </div>
           <div>
             <span className="font-black text-white text-base tracking-wide leading-none block">
-              KBTU UNINET
+              {t('appName')} UNINET
             </span>
             <span className="text-[10px] text-slate-400 font-medium tracking-tight">
-              Academic Portal
+              {tr("Academic Portal")}
             </span>
           </div>
         </div>
@@ -235,7 +235,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onCloseMobile })
             }`}
           >
             <LayoutGrid className={`w-4 h-4 shrink-0 ${activePath === 'dashboard' ? 'text-[#4C82F7]' : 'text-[#8A98B8]'}`} />
-            <span>Dashboard</span>
+            <span>{tr("Dashboard")}</span>
           </button>
         </div>
 
@@ -320,7 +320,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onCloseMobile })
               {currentUser.fullName}
             </div>
             <div className="text-[10px] text-slate-400 truncate">
-              {currentUser.role} • SITE (Fall 2026)
+              {localize(currentUser.role)} {tr('• SITE (Fall 2026)')}
             </div>
           </div>
         </div>

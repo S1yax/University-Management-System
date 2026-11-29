@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 
 export const AdminDashboard: React.FC = () => {
-  const { currentUser, users, auditLogs, setActivePath, classSessions, t } = useApp();
+  const { tr, currentUser, users, auditLogs, setActivePath, classSessions, t } = useApp();
 
   const activeAuditCount = auditLogs.length;
   const recentSecurityEvents = auditLogs.filter(
@@ -26,13 +26,13 @@ export const AdminDashboard: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="text-xs font-bold uppercase tracking-wider text-[#0B3D91] mb-1">
-              Infrastructure & System Administration
+              {tr("Infrastructure & System Administration")}
             </div>
             <h2 className="text-2xl font-extrabold text-[#0F1F3D]">
               {currentUser?.fullName}
             </h2>
             <p className="text-xs text-slate-500 mt-1">
-              KBTU IT Infrastructure • Production Geolocation Nodes & Audit System
+              {tr("KBTU IT Infrastructure • Production Geolocation Nodes & Audit System")}
             </p>
           </div>
 
@@ -42,7 +42,7 @@ export const AdminDashboard: React.FC = () => {
             className="px-4 py-2.5 bg-[#0B3D91] hover:bg-[#0A3278] text-white text-xs font-bold rounded-xl flex items-center gap-2 shadow-sm transition-all shrink-0"
           >
             <ClipboardList className="w-4 h-4" />
-            <span>Open System Audit Log</span>
+            <span>{tr("Open System Audit Log")}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -52,42 +52,42 @@ export const AdminDashboard: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
         <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 shadow-sm space-y-1">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            Provisioned Users
+            {tr("Provisioned Users")}
           </span>
           <div className="text-3xl font-extrabold text-[#0B3D91]">
             {users.length}
           </div>
-          <p className="text-[11px] text-slate-500">{users.filter((user) => user.role === 'STUDENT').length} students · {users.filter((user) => user.role === 'TEACHER').length} teachers</p>
+          <p className="text-[11px] text-slate-500">{users.filter((user) => user.role === 'STUDENT').length} {tr("students ·")} {users.filter((user) => user.role === 'TEACHER').length} {tr("teachers")}</p>
         </div>
 
         <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 shadow-sm space-y-1">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            Recent Audit Records
+            {tr("Recent Audit Records")}
           </span>
           <div className="text-3xl font-extrabold text-[#0F1F3D]">
             {activeAuditCount}
           </div>
-          <p className="text-[11px] text-emerald-600 font-bold">Latest 200 records</p>
+          <p className="text-[11px] text-emerald-600 font-bold">{tr("Latest 200 records")}</p>
         </div>
 
         <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 shadow-sm space-y-1">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            Security Interventions
+            {tr("Security Interventions")}
           </span>
           <div className="text-3xl font-extrabold text-amber-600">
             {recentSecurityEvents}
           </div>
-          <p className="text-[11px] text-amber-600 font-medium">Rejections & lockouts</p>
+          <p className="text-[11px] text-amber-600 font-medium">{tr("Rejections & lockouts")}</p>
         </div>
 
         <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 shadow-sm space-y-1">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            Active Geofence Nodes
+            {tr("Active Geofence Nodes")}
           </span>
           <div className="text-3xl font-extrabold text-emerald-600">
             {new Set(classSessions.map((session) => session.roomId)).size}
           </div>
-          <p className="text-[11px] text-slate-500">Classrooms with scheduled sessions</p>
+          <p className="text-[11px] text-slate-500">{tr("Classrooms with scheduled sessions")}</p>
         </div>
       </div>
 
@@ -106,14 +106,14 @@ export const AdminDashboard: React.FC = () => {
         <div className="flex items-center justify-between">
           <h3 className="font-bold text-sm text-[#0F1F3D] flex items-center gap-2">
             <Shield className="w-4 h-4 text-[#0B3D91]" />
-            Recent Security & Geolocation Audit Stream
+            {tr("Recent Security & Geolocation Audit Stream")}
           </h3>
           <button
             type="button"
             onClick={() => setActivePath('audit-log')}
             className="text-xs font-bold text-[#0B3D91] hover:underline"
           >
-            View all logs →
+            {tr("View all logs →")}
           </button>
         </div>
 

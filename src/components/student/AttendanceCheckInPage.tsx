@@ -29,7 +29,7 @@ import { DataSourceBadge } from '../common/DataSourceBadge';
 import { TestTimePicker } from '../common/TestTimePicker';
 
 export const AttendanceCheckInPage: React.FC = () => {
-  const {
+  const { tr, localize,
     currentUser,
     classSessions,
     demoTime,
@@ -75,7 +75,7 @@ export const AttendanceCheckInPage: React.FC = () => {
     lng: KBTU_HALL_301_COORDS.lng,
     accuracy: 15,
     source: 'REAL_BROWSER',
-    sourceLabel: 'GPS устройства',
+    sourceLabel: 'Device GPS',
   });
 
   const [mapView, setMapView] = useState<'LEAFLET' | 'ALMATY_SCHEMATIC' | 'RADAR'>('LEAFLET');
@@ -95,7 +95,7 @@ export const AttendanceCheckInPage: React.FC = () => {
   // Manual Review Form State
   const [showManualReviewForm, setShowManualReviewForm] = useState(false);
   const [manualReviewReason, setManualReviewReason] = useState(
-    'Присутствую в Hall 301, 3 ряд. Слабый сигнал GPS внутри аудитории.'
+    ''
   );
   const [reviewSentToast, setReviewSentToast] = useState(false);
 
@@ -120,21 +120,21 @@ export const AttendanceCheckInPage: React.FC = () => {
       if (currentHourRecord.verificationStatus === 'PRESENT') {
         setCheckInResult({
           type: 'SUCCESS',
-          message: `Посещаемость за Час ${activeHourSlot} подтверждена! Дистанция: ${formatDistance(currentHourRecord.distanceToCenterM)}`,
+          message: tr('Attendance for hour {hour} confirmed. Distance: {distance}', { hour: activeHourSlot, distance: formatDistance(currentHourRecord.distanceToCenterM) }),
           distance: currentHourRecord.distanceToCenterM,
           timestamp: currentHourRecord.checkInTime,
         });
       } else if (currentHourRecord.verificationStatus === 'REJECTED') {
         setCheckInResult({
           type: 'REJECTED',
-          message: currentHourRecord.rejectionReason || `Отметка за Час ${activeHourSlot} отклонена.`,
+          message: currentHourRecord.rejectionReason || tr('Check-in for hour {hour} was rejected.', { hour: activeHourSlot }),
           distance: currentHourRecord.distanceToCenterM,
           timestamp: currentHourRecord.checkInTime,
         });
       } else if (currentHourRecord.verificationStatus === 'MANUAL_REVIEW') {
         setCheckInResult({
           type: 'DRIFT',
-          message: `Слабый GPS-сигнал — запрос за Час ${activeHourSlot} на проверке у преподавателя`,
+          message: tr('GPS signal was weak. The instructor will review hour {hour}.', { hour: activeHourSlot }),
           distance: currentHourRecord.distanceToCenterM,
           timestamp: currentHourRecord.checkInTime,
         });
@@ -147,7 +147,7 @@ export const AttendanceCheckInPage: React.FC = () => {
   // Request real device GPS from browser
   const handleDetectRealGps = () => {
     if (!('geolocation' in navigator)) {
-      setGpsErrorMsg('Геолокация не поддерживается вашим устройством или браузером.');
+      setGpsErrorMsg('Geolocation is not supported by your device or browser.');
       return;
     }
 
@@ -164,18 +164,18 @@ export const AttendanceCheckInPage: React.FC = () => {
           lng: pos.coords.longitude,
           accuracy: pos.coords.accuracy, // not rounded: 0.4 m must stay "too perfect"
           source: 'REAL_BROWSER',
-          sourceLabel: `Реальный GPS устройства (±${Math.round(pos.coords.accuracy)}м)`,
+          sourceLabel: tr('Device GPS (±{metres} m)', { metres: Math.round(pos.coords.accuracy) }),
         });
       },
       (err) => {
         setIsDetectingGps(false);
-        let msg = 'Не удалось получить GPS-координаты устройства.';
+        let msg = 'Could not get your device’s GPS position.';
         if (err.code === err.PERMISSION_DENIED) {
-          msg = 'Доступ к геолокации запрещен. Пожалуйста, разрешите доступ к местоположению в настройках браузера.';
+          msg = 'Location access is blocked. Allow it in your browser settings.';
         } else if (err.code === err.POSITION_UNAVAILABLE) {
-          msg = 'Датчик геолокации недоступен на вашем устройстве.';
+          msg = 'The location sensor is unavailable.';
         } else if (err.code === err.TIMEOUT) {
-          msg = 'Время запроса GPS истекло. Нажмите «Обновить GPS», чтобы повторить.';
+          msg = 'The GPS request timed out. Try again.';
         }
         setGpsErrorMsg(msg);
       },
@@ -200,7 +200,7 @@ export const AttendanceCheckInPage: React.FC = () => {
     if (!sessionTimeStatus.active && !forceAttempt) {
       setCheckInResult({
         type: 'REJECTED',
-        message: `Чек-ин заблокирован по времени: занятие проводится по понедельникам с 16:00 до 19:00. ${sessionTimeStatus.reason || ''}`,
+        message: tr('Check-in is blocked outside the class hours. {reason}', { reason: localize(sessionTimeStatus.reason ?? '') }),
       });
       return;
     }
@@ -209,7 +209,7 @@ export const AttendanceCheckInPage: React.FC = () => {
     if (!isWithinRadius && !forceAttempt && !isWeakSignal) {
       setCheckInResult({
         type: 'REJECTED',
-        message: `Дистанция ${formatDistance(currentDistanceM)} находится вне допустимого радиуса кампуса (${allowedRadiusM} м). Отметка заблокирована.`,
+        message: tr('Your distance ({distance}) exceeds the campus radius of {radius} m. Check-in is blocked.', { distance: formatDistance(currentDistanceM), radius: allowedRadiusM }),
         distance: currentDistanceM,
       });
       return;
@@ -283,7 +283,7 @@ export const AttendanceCheckInPage: React.FC = () => {
           <div className="flex items-center gap-2.5">
             <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
             <span className="text-xs font-semibold">
-              {t('manualReviewSent')} (Записано в журнал преподавателя Аинур Исабек)
+              {t('manualReviewSent')} {tr("Recorded in the teacher’s attendance register")}
             </span>
           </div>
           <button
@@ -303,13 +303,13 @@ export const AttendanceCheckInPage: React.FC = () => {
               <span className={`w-2 h-2 rounded-full ${sessionTimeStatus.active ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`} />
               <span>
                 {sessionTimeStatus.active
-                  ? `УРОК ИДЕТ • НЕДЕЛЯ ${activeSession?.sessionNumber}`
-                  : `ВНЕ ВРЕМЕНИ УРОКА • НЕДЕЛЯ ${activeSession?.sessionNumber}`}
+                  ? tr('CLASS IN PROGRESS · WEEK {week}', { week: activeSession?.sessionNumber ?? '—' })
+                  : tr('OUTSIDE CLASS HOURS · WEEK {week}', { week: activeSession?.sessionNumber ?? '—' })}
               </span>
             </div>
             <div className="text-xs font-medium text-blue-100 flex items-center gap-1.5 bg-black/20 px-3 py-1 rounded-full">
               <Clock className="w-3.5 h-3.5 text-blue-200" />
-              <span>Понедельник с 16:00 до 19:00 (с 4 до 7)</span>
+              <span>{tr("Lesson time: Monday 16:00–19:00")}</span>
             </div>
           </div>
 
@@ -317,7 +317,7 @@ export const AttendanceCheckInPage: React.FC = () => {
             {activeSession?.courseCode} — {courses.find((c) => c.code === activeSession?.courseCode)?.title}
           </h2>
           <p className="text-xs sm:text-sm text-blue-100 mt-1">
-            {activeSession?.title}
+            {localize(activeSession?.title ?? '')}
           </p>
           <div className="mt-2">
             <div className="flex flex-wrap items-center gap-2">
@@ -330,19 +330,19 @@ export const AttendanceCheckInPage: React.FC = () => {
             <div className="flex items-center gap-2">
               <Building className="w-4 h-4 text-blue-200 shrink-0" />
               <span>
-                Аудитория: <strong className="text-white">{activeSession?.roomName}</strong> (Толе би, 59)
+                {tr("Room number:")} <strong className="text-white">{localize(activeSession?.roomName ?? '')}</strong> {tr("Campus address: 59 Tole Bi Street")}
               </span>
             </div>
             <div className="flex items-center gap-2">
               <User className="w-4 h-4 text-blue-200 shrink-0" />
               <span>
-                Преподаватель: <strong className="text-white">{activeSession?.instructorName}</strong>
+                {tr("Instructor name:")} <strong className="text-white">{activeSession?.instructorName}</strong>
               </span>
             </div>
             <div className="flex items-center gap-2">
               <MapPin className="w-4 h-4 text-blue-200 shrink-0" />
               <span>
-                Радиус допуска: <strong className="text-white">{allowedRadiusM} метров</strong>
+                {tr("Check-in radius:")} <strong className="text-white">{allowedRadiusM} {tr("metres")}</strong>
               </span>
             </div>
           </div>
@@ -362,12 +362,12 @@ export const AttendanceCheckInPage: React.FC = () => {
               <div>
                 <span className="font-bold">
                   {sessionTimeStatus.active
-                    ? `Окно урока активно (${sessionTimeStatus.scheduledDay} ${sessionTimeStatus.scheduledTime}):`
-                    : 'Окно урока закрыто по времени:'}
+                    ? tr('Check-in window open ({day} {time}):', { day: localize(sessionTimeStatus.scheduledDay), time: sessionTimeStatus.scheduledTime })
+                    : tr("The check-in window is closed:")}
                 </span>{' '}
                 <span>
                   {sessionTimeStatus.active
-                    ? `Текущее время: ${sessionTimeStatus.currentTime}. Активен Час ${activeHourSlot} (${activeHourSlot === 1 ? '16:00–17:00' : activeHourSlot === 2 ? '17:00–18:00' : '18:00–19:00'}).`
+                    ? tr('Current time: {time}. Hour {hour} is active ({slot}).', { time: sessionTimeStatus.currentTime, hour: activeHourSlot, slot: activeHourSlot === 1 ? '16:00–17:00' : activeHourSlot === 2 ? '17:00–18:00' : '18:00–19:00' })
                     : sessionTimeStatus.reason}
                 </span>
               </div>
@@ -379,7 +379,7 @@ export const AttendanceCheckInPage: React.FC = () => {
                   : 'bg-amber-200 text-amber-900'
               }`}
             >
-              {sessionTimeStatus.active ? `Час ${activeHourSlot} из 3` : 'Вне слота'}
+              {sessionTimeStatus.active ? tr('Hour {hour} of 3', { hour: activeHourSlot }) : tr("Outside the check-in window")}
             </span>
           </div>
 
@@ -389,16 +389,16 @@ export const AttendanceCheckInPage: React.FC = () => {
               <div className="flex items-center gap-2">
                 <Clock className="w-4 h-4 text-[#0B3D91]" />
                 <h3 className="text-xs sm:text-sm font-bold text-[#0F1F3D]">
-                  Почасовая отметка: 3-часовой урок ({sessionTimeStatus.scheduledDay} 16:00 – 19:00)
+                  {tr("Hourly check-ins for a 3-hour class (")}{localize(sessionTimeStatus.scheduledDay)} 16:00 – 19:00)
                 </h3>
               </div>
               <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-100 text-[#0B3D91]">
-                Итого за пару: {[hour1Record, hour2Record, hour3Record].filter(r => r?.verificationStatus === 'PRESENT').length} из 3 отметок
+                {tr("Class total:")} {[hour1Record, hour2Record, hour3Record].filter(r => r?.verificationStatus === 'PRESENT').length} {tr("out of 3 check-ins")}
               </span>
             </div>
 
             <p className="text-xs text-slate-500">
-              По правилам КБТУ отметка считается за каждый час 3-часового занятия. Всего необходимо отметиться 3 раза:
+              {tr("KBTU requires one check-in per hour of a 3-hour class. Check in three times:")}
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -415,10 +415,10 @@ export const AttendanceCheckInPage: React.FC = () => {
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#0F1F3D]">Час 1 (16:00 – 17:00)</span>
+                  <span className="text-xs font-bold text-[#0F1F3D]">{tr("Hour 1 (16:00–17:00)")}</span>
                   {activeHourSlot === 1 && sessionTimeStatus.active && (
                     <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-[#0B3D91] animate-pulse">
-                      Идет сейчас
+                      {tr("Current hour")}
                     </span>
                   )}
                 </div>
@@ -426,17 +426,17 @@ export const AttendanceCheckInPage: React.FC = () => {
                   {hour1Record?.verificationStatus === 'PRESENT' ? (
                     <div className="flex items-center gap-1.5 text-emerald-800 font-bold">
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>Отмечен ({hour1Record.checkInTime.split(' ')[1] || '16:04'})</span>
+                      <span>{tr("Checked in (")}{hour1Record.checkInTime.split(' ')[1] || '16:04'})</span>
                     </div>
                   ) : hour1Record?.verificationStatus === 'REJECTED' ? (
                     <div className="flex items-center gap-1.5 text-red-800 font-bold">
                       <XCircle className="w-4 h-4 text-red-600 shrink-0" />
-                      <span>Отклонен ({formatDistance(hour1Record.distanceToCenterM)})</span>
+                      <span>{tr("Rejected (")}{formatDistance(hour1Record.distanceToCenterM)})</span>
                     </div>
                   ) : activeHourSlot === 1 && sessionTimeStatus.active ? (
-                    <span className="text-[#0B3D91] font-semibold">⏳ Требуется чек-ин</span>
+                    <span className="text-[#0B3D91] font-semibold">{tr("⏳ Check-in required")}</span>
                   ) : (
-                    <span className="text-slate-400">⚪ Не отмечен</span>
+                    <span className="text-slate-400">{tr("⚪ No check-in")}</span>
                   )}
                 </div>
               </div>
@@ -454,10 +454,10 @@ export const AttendanceCheckInPage: React.FC = () => {
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#0F1F3D]">Час 2 (17:00 – 18:00)</span>
+                  <span className="text-xs font-bold text-[#0F1F3D]">{tr("Hour 2 (17:00–18:00)")}</span>
                   {activeHourSlot === 2 && sessionTimeStatus.active && (
                     <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-[#0B3D91] animate-pulse">
-                      Идет сейчас
+                      {tr("Current hour")}
                     </span>
                   )}
                 </div>
@@ -465,17 +465,17 @@ export const AttendanceCheckInPage: React.FC = () => {
                   {hour2Record?.verificationStatus === 'PRESENT' ? (
                     <div className="flex items-center gap-1.5 text-emerald-800 font-bold">
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>Отмечен ({hour2Record.checkInTime.split(' ')[1] || '17:02'})</span>
+                      <span>{tr("Checked in (")}{hour2Record.checkInTime.split(' ')[1] || '17:02'})</span>
                     </div>
                   ) : hour2Record?.verificationStatus === 'REJECTED' ? (
                     <div className="flex items-center gap-1.5 text-red-800 font-bold">
                       <XCircle className="w-4 h-4 text-red-600 shrink-0" />
-                      <span>Отклонен ({formatDistance(hour2Record.distanceToCenterM)})</span>
+                      <span>{tr("Rejected (")}{formatDistance(hour2Record.distanceToCenterM)})</span>
                     </div>
                   ) : activeHourSlot === 2 && sessionTimeStatus.active ? (
-                    <span className="text-[#0B3D91] font-semibold">⏳ Требуется чек-ин</span>
+                    <span className="text-[#0B3D91] font-semibold">{tr("⏳ Check-in required")}</span>
                   ) : (
-                    <span className="text-slate-400">⚪ Ожидание (с 17:00)</span>
+                    <span className="text-slate-400">{tr("⚪ Opens at 17:00")}</span>
                   )}
                 </div>
               </div>
@@ -493,10 +493,10 @@ export const AttendanceCheckInPage: React.FC = () => {
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#0F1F3D]">Час 3 (18:00 – 19:00)</span>
+                  <span className="text-xs font-bold text-[#0F1F3D]">{tr("Hour 3 (18:00–19:00)")}</span>
                   {activeHourSlot === 3 && sessionTimeStatus.active && (
                     <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-[#0B3D91] animate-pulse">
-                      Идет сейчас
+                      {tr("Current hour")}
                     </span>
                   )}
                 </div>
@@ -504,17 +504,17 @@ export const AttendanceCheckInPage: React.FC = () => {
                   {hour3Record?.verificationStatus === 'PRESENT' ? (
                     <div className="flex items-center gap-1.5 text-emerald-800 font-bold">
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>Отмечен ({hour3Record.checkInTime.split(' ')[1] || '18:03'})</span>
+                      <span>{tr("Checked in (")}{hour3Record.checkInTime.split(' ')[1] || '18:03'})</span>
                     </div>
                   ) : hour3Record?.verificationStatus === 'REJECTED' ? (
                     <div className="flex items-center gap-1.5 text-red-800 font-bold">
                       <XCircle className="w-4 h-4 text-red-600 shrink-0" />
-                      <span>Отклонен ({formatDistance(hour3Record.distanceToCenterM)})</span>
+                      <span>{tr("Rejected (")}{formatDistance(hour3Record.distanceToCenterM)})</span>
                     </div>
                   ) : activeHourSlot === 3 && sessionTimeStatus.active ? (
-                    <span className="text-[#0B3D91] font-semibold">⏳ Требуется чек-ин</span>
+                    <span className="text-[#0B3D91] font-semibold">{tr("⏳ Check-in required")}</span>
                   ) : (
-                    <span className="text-slate-400">⚪ Ожидание (с 18:00)</span>
+                    <span className="text-slate-400">{tr("⚪ Opens at 18:00")}</span>
                   )}
                 </div>
               </div>
@@ -527,7 +527,7 @@ export const AttendanceCheckInPage: React.FC = () => {
               <div className="flex items-center gap-2">
                 <Crosshair className="w-4 h-4 text-[#0B3D91]" />
                 <h3 className="text-xs sm:text-sm font-bold text-[#0F1F3D]">
-                  Сравнение геолокации и проверка геозоны КБТУ (150 м)
+                  {tr("KBTU geofence and location check (150 m)")}
                 </h3>
               </div>
               <button
@@ -539,12 +539,12 @@ export const AttendanceCheckInPage: React.FC = () => {
                 {isDetectingGps ? (
                   <>
                     <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    <span>Определение координат...</span>
+                    <span>{tr("Detecting your location…")}</span>
                   </>
                 ) : (
                   <>
                     <LocateFixed className="w-3.5 h-3.5" />
-                    <span>Определить мой реальный GPS</span>
+                    <span>{tr("Detect my GPS location")}</span>
                   </>
                 )}
               </button>
@@ -553,7 +553,7 @@ export const AttendanceCheckInPage: React.FC = () => {
             {gpsErrorMsg && (
               <div className="p-3 bg-amber-50 border border-amber-200 text-amber-900 rounded-lg text-xs flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
-                <span>{gpsErrorMsg}</span>
+                <span>{localize(gpsErrorMsg)}</span>
               </div>
             )}
 
@@ -564,23 +564,23 @@ export const AttendanceCheckInPage: React.FC = () => {
                 <div className="flex items-center justify-between text-xs font-bold text-[#0B3D91]">
                   <span className="flex items-center gap-1.5">
                     <Building className="w-3.5 h-3.5 text-[#0B3D91]" />
-                    <span>Центроид КБТУ (Hall 301)</span>
+                    <span>{tr("KBTU geofence centre (Room 301)")}</span>
                   </span>
                   <span className="text-[10px] bg-[#E8F0FE] text-[#0B3D91] px-2 py-0.5 rounded-full font-semibold">
-                    Главный корпус
+                    {tr("Main building")}
                   </span>
                 </div>
                 <div className="text-xs text-slate-600">
-                  ул. Толе би, 59 (площадь Астана, Алматы)
+                  {tr("59 Tole Bi Street (Astana Square, Almaty)")}
                 </div>
                 <div className="font-mono text-xs font-semibold text-[#0F1F3D] pt-1">
-                  Широта: <span className="text-[#0B3D91]">{KBTU_HALL_301_COORDS.lat.toFixed(6)}°</span>
+                  {tr("Latitude:")} <span className="text-[#0B3D91]">{KBTU_HALL_301_COORDS.lat.toFixed(6)}°</span>
                   <br />
-                  Долгота: <span className="text-[#0B3D91]">{KBTU_HALL_301_COORDS.lng.toFixed(6)}°</span>
+                  {tr("Longitude:")} <span className="text-[#0B3D91]">{KBTU_HALL_301_COORDS.lng.toFixed(6)}°</span>
                 </div>
                 <div className="text-[11px] text-slate-500 pt-1 border-t border-slate-100 flex justify-between">
-                  <span>Допустимый радиус:</span>
-                  <strong className="text-[#0B3D91]">150 метров</strong>
+                  <span>{tr("Allowed radius:")}</span>
+                  <strong className="text-[#0B3D91]">{tr("150 metres")}</strong>
                 </div>
               </div>
 
@@ -589,7 +589,7 @@ export const AttendanceCheckInPage: React.FC = () => {
                 <div className="flex items-center justify-between text-xs font-bold text-[#0F1F3D]">
                   <span className="flex items-center gap-1.5">
                     <Navigation className="w-3.5 h-3.5 text-[#0B3D91]" />
-                    <span>Ваша текущая локация</span>
+                    <span>{tr("Your current location")}</span>
                   </span>
                   <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${
                     studentCoords.source === 'REAL_BROWSER'
@@ -603,17 +603,17 @@ export const AttendanceCheckInPage: React.FC = () => {
                 </div>
                 <div className="text-xs text-slate-600">
                   {studentCoords.source === 'REAL_BROWSER'
-                    ? 'Считано с датчика GPS устройства'
-                    : 'Определено браузером'}
+                    ? tr("Read from your device’s GPS")
+                    : tr("Detected by the browser")}
                 </div>
                 <div className="font-mono text-xs font-semibold text-[#0F1F3D] pt-1">
-                  Широта: <span className="text-slate-800">{studentCoords.lat.toFixed(6)}°</span>
+                  {tr("Latitude:")} <span className="text-slate-800">{studentCoords.lat.toFixed(6)}°</span>
                   <br />
-                  Долгота: <span className="text-slate-800">{studentCoords.lng.toFixed(6)}°</span>
+                  {tr("Longitude:")} <span className="text-slate-800">{studentCoords.lng.toFixed(6)}°</span>
                 </div>
                 <div className="text-[11px] text-slate-500 pt-1 border-t border-slate-100 flex justify-between">
-                  <span>Погрешность сигнала:</span>
-                  <strong>±{Math.round((studentCoords.accuracy ?? 5) * 10) / 10} м</strong>
+                  <span>{tr("GPS accuracy:")}</span>
+                  <strong>±{Math.round((studentCoords.accuracy ?? 5) * 10) / 10} {tr("m")}</strong>
                 </div>
               </div>
             </div>
@@ -644,7 +644,7 @@ export const AttendanceCheckInPage: React.FC = () => {
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="text-xs uppercase tracking-wider font-extrabold">
-                      {isWithinRadius ? 'ВНУТРИ ЗОНЫ КБТУ • ДОПУСК РАЗРЕШЕН' : 'ВНЕ ЗОНЫ КБТУ • ЧЕК-ИН ЗАБЛОКИРОВАН'}
+                      {isWithinRadius ? tr("INSIDE KBTU GEOFENCE · CHECK-IN ALLOWED") : tr("OUTSIDE KBTU GEOFENCE · CHECK-IN BLOCKED")}
                     </span>
                     <span
                       className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
@@ -653,22 +653,20 @@ export const AttendanceCheckInPage: React.FC = () => {
                           : 'bg-rose-200 text-rose-900'
                       }`}
                     >
-                      Лимит: 150 м
+                      {tr("Limit: 150 m")}
                     </span>
                   </div>
 
                   <p className="text-xs mt-1 leading-relaxed">
                     {isWithinRadius ? (
                       <>
-                        Ваше расстояние до Hall 301 составляет{' '}
-                        <strong className="text-emerald-800">{formatDistance(currentDistanceM)}</strong>, что не превышает допустимый радиус 150 м.
-                        Вы можете подтвердить свое присутствие на занятии.
+                        {tr("Distance to Room 301:")}{' '}
+                        <strong className="text-emerald-800">{formatDistance(currentDistanceM)}</strong>{tr(". You are within 150 m and can confirm attendance.")}
                       </>
                     ) : (
                       <>
-                        Вы находитесь на расстоянии{' '}
-                        <strong className="text-rose-800">{formatDistance(currentDistanceM)}</strong> от аудитории (превышает 150 м).
-                        Система предотвращает фиктивную отметку посещаемости вне территории университета.
+                        {tr("Your distance from the classroom is")}{' '}
+                        <strong className="text-rose-800">{formatDistance(currentDistanceM)}</strong> {tr(". Check-in is blocked outside the 150 m radius.")}
                       </>
                     )}
                   </p>
@@ -677,7 +675,7 @@ export const AttendanceCheckInPage: React.FC = () => {
 
               {/* Big Distance Metric Tag */}
               <div className="sm:text-right shrink-0">
-                <div className="text-[10px] uppercase font-bold text-slate-500">Дистанция до КБТУ</div>
+                <div className="text-[10px] uppercase font-bold text-slate-500">{tr("Distance to KBTU")}</div>
                 <div
                   className={`text-2xl font-black ${
                     isWithinRadius ? 'text-emerald-700' : 'text-rose-700'
@@ -698,13 +696,13 @@ export const AttendanceCheckInPage: React.FC = () => {
                   type="button"
                   disabled={true}
                   className="w-full h-14 rounded-2xl bg-slate-200 border-2 border-amber-400 text-amber-900 font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 cursor-not-allowed shadow-inner"
-                  title="Отметка невозможна: урок проводится только по понедельникам с 16:00 до 19:00"
+                  title={tr("Check-in is available only on Mondays from 16:00 to 19:00")}
                 >
                   <Clock className="w-5 h-5 text-amber-700 shrink-0" />
-                  <span>Чек-ин заблокирован по времени (Урок: Пн 16:00–19:00)</span>
+                  <span>{tr("Check-in window closed (Mon 16:00–19:00)")}</span>
                 </button>
                 <p className="text-[11px] text-amber-800 font-semibold text-center">
-                  {sessionTimeStatus.reason}
+                  {localize(sessionTimeStatus.reason ?? '')}
                 </p>
               </div>
             ) : !isWithinRadius ? (
@@ -714,13 +712,13 @@ export const AttendanceCheckInPage: React.FC = () => {
                   type="button"
                   disabled={true}
                   className="w-full h-14 rounded-2xl bg-slate-200 border-2 border-rose-400 text-rose-800 font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 cursor-not-allowed shadow-inner"
-                  title="Отметка невозможна: вы находитесь за пределами радиуса 150 м от КБТУ"
+                  title={tr("Check-in unavailable outside the 150 m campus radius")}
                 >
                   <Lock className="w-5 h-5 text-rose-600 shrink-0" />
-                  <span>Чек-ин заблокирован (Вне зоны 150м: {formatDistance(currentDistanceM)})</span>
+                  <span>{tr("Check-in blocked (outside 150 m:")} {formatDistance(currentDistanceM)})</span>
                 </button>
                 <p className="text-[11px] text-rose-700 font-semibold text-center">
-                  Посещаемость не принимается вне территории кампуса КБТУ (радиус 150 м)
+                  {tr("Attendance is accepted only within the 150 m campus radius")}
                 </p>
               </div>
             ) : existingRecord?.verificationStatus === 'PRESENT' ? (
@@ -728,12 +726,12 @@ export const AttendanceCheckInPage: React.FC = () => {
               <div className="flex flex-col items-center gap-1.5">
                 <div className="w-full sm:w-[420px] h-14 rounded-2xl bg-emerald-600 text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 shadow-md shadow-emerald-700/20 px-4">
                   <CheckCircle2 className="w-6 h-6 shrink-0" />
-                  <span>Час {activeHourSlot} подтвержден ({[hour1Record, hour2Record, hour3Record].filter(r => r?.verificationStatus === 'PRESENT').length}/3 отметок)</span>
+                  <span>{tr("Hour")} {activeHourSlot} {tr("confirmed (")}{[hour1Record, hour2Record, hour3Record].filter(r => r?.verificationStatus === 'PRESENT').length}{tr("/3 check-ins)")}</span>
                 </div>
                 <p className="text-[11px] text-emerald-800 font-medium">
                   {activeHourSlot < 3
-                    ? `Следующая отметка откроется в Час ${activeHourSlot + 1} (${activeHourSlot === 1 ? 'с 17:00' : 'с 18:00'})`
-                    : 'Все 3 часа 3-часового занятия успешно подтверждены!'}
+                    ? tr('The next check-in opens for hour {hour} at {time}.', { hour: activeHourSlot + 1, time: activeHourSlot === 1 ? '17:00' : '18:00' })
+                    : tr("All three hours of the class are confirmed.")}
                 </p>
               </div>
             ) : (
@@ -748,13 +746,13 @@ export const AttendanceCheckInPage: React.FC = () => {
                   {isLocating ? (
                     <>
                       <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                      <span>Проверка координат и регистрация...</span>
+                      <span>{tr("Verifying location and checking in…")}</span>
                     </>
                   ) : (
                     <>
                       <Navigation className="w-5 h-5 animate-bounce" />
                       <span>
-                        Отметиться за Час {activeHourSlot} ({activeHourSlot === 1 ? '16:00–17:00' : activeHourSlot === 2 ? '17:00–18:00' : '18:00–19:00'})
+                        {tr("Check in for hour")} {activeHourSlot} ({activeHourSlot === 1 ? '16:00–17:00' : activeHourSlot === 2 ? '17:00–18:00' : '18:00–19:00'})
                       </span>
                     </>
                   )}
@@ -763,7 +761,7 @@ export const AttendanceCheckInPage: React.FC = () => {
             )}
 
             <p className="text-xs text-slate-500 max-w-md">
-              Алгоритм вычисляет ортодромическое расстояние по формуле Хаверсина относительно центроида Hall 301 ({KBTU_HALL_301_COORDS.lat}, {KBTU_HALL_301_COORDS.lng}).
+              {tr("The Haversine formula measures the distance to the centre of Room 301 (")}{KBTU_HALL_301_COORDS.lat}, {KBTU_HALL_301_COORDS.lng}).
             </p>
           </div>
 
@@ -793,20 +791,20 @@ export const AttendanceCheckInPage: React.FC = () => {
 
                 <div>
                   <div className="font-bold text-sm">
-                    {checkInResult.type === 'SUCCESS' && 'СТАТУС: ПРИСУТСТВУЕТ (PRESENT)'}
-                    {checkInResult.type === 'REJECTED' && 'СТАТУС: ОТКЛОНЕНО (REJECTED)'}
-                    {checkInResult.type === 'DRIFT' && 'СТАТУС: СЛАБЫЙ GPS-СИГНАЛ (DRIFT)'}
-                    {checkInResult.type === 'ALREADY' && 'СТАТУС: УЖЕ ОТМЕЧЕН'}
+                    {checkInResult.type === 'SUCCESS' && tr('STATUS: PRESENT')}
+                    {checkInResult.type === 'REJECTED' && tr('STATUS: REJECTED')}
+                    {checkInResult.type === 'DRIFT' && tr('STATUS: WEAK GPS SIGNAL')}
+                    {checkInResult.type === 'ALREADY' && tr('STATUS: ALREADY CHECKED IN')}
                   </div>
-                  <p className="text-xs mt-0.5 leading-relaxed">{checkInResult.message}</p>
+                  <p className="text-xs mt-0.5 leading-relaxed">{localize(checkInResult.message)}</p>
                   {checkInResult.distance !== undefined && (
                     <div className="text-[11px] font-medium mt-1 text-slate-600">
-                      Зафиксированное расстояние: <strong>{formatDistance(checkInResult.distance)}</strong> • Радиус кампуса: 150 м
+                      {tr("Recorded distance:")} <strong>{formatDistance(checkInResult.distance)}</strong> {tr("• Campus radius: 150 m")}
                     </div>
                   )}
                   {checkInResult.timestamp && (
                     <div className="text-[10px] text-slate-400 mt-0.5">
-                      Время регистрации: {checkInResult.timestamp}
+                      {tr("Check-in time:")} {checkInResult.timestamp}
                     </div>
                   )}
                 </div>
@@ -830,10 +828,10 @@ export const AttendanceCheckInPage: React.FC = () => {
             <div className="p-4 bg-[#F5F8FD] border border-[#D6E2F5] rounded-xl space-y-3 animate-fadeIn">
               <div className="flex items-center gap-2 text-xs font-bold text-[#0B3D91]">
                 <ShieldAlert className="w-4 h-4 text-[#0B3D91]" />
-                <span>Запрос на ручное подтверждение посещаемости</span>
+                <span>{tr("Request a manual attendance review")}</span>
               </div>
               <p className="text-xs text-slate-600">
-                Слабый GPS-сигнал из-за толстых стен главного корпуса. Если вы действительно находитесь в аудитории Hall 301, отправьте пояснение преподавателю Аинур Исабек:
+                {tr("GPS reception may be weak inside the building. If you are in Room 301, send your instructor an explanation:")}
               </p>
               <form onSubmit={handleSendManualReview} className="space-y-3">
                 <textarea
@@ -841,7 +839,7 @@ export const AttendanceCheckInPage: React.FC = () => {
                   value={manualReviewReason}
                   onChange={(e) => setManualReviewReason(e.target.value)}
                   className="w-full p-2.5 bg-white border border-[#D6E2F5] rounded-lg text-xs text-[#0F1F3D] focus:outline-none focus:ring-2 focus:ring-[#0B3D91]"
-                  placeholder="Опишите ваше место в аудитории Hall 301..."
+                  placeholder={tr("Describe where you are in Room 301…")}
                 />
                 <div className="flex justify-end gap-2">
                   <button
@@ -856,7 +854,7 @@ export const AttendanceCheckInPage: React.FC = () => {
                     className="px-4 py-1.5 text-xs font-semibold bg-[#0B3D91] hover:bg-[#0A3278] text-white rounded-lg flex items-center gap-1.5 cursor-pointer"
                   >
                     <Send className="w-3.5 h-3.5" />
-                    <span>Отправить преподавателю</span>
+                    <span>{tr("Send to instructor")}</span>
                   </button>
                 </div>
               </form>
@@ -869,7 +867,7 @@ export const AttendanceCheckInPage: React.FC = () => {
               <div className="flex items-center gap-2">
                 <Compass className="w-4 h-4 text-[#0B3D91]" />
                 <span className="text-xs font-bold text-[#0F1F3D]">
-                  Интерактивная карта геозоны КБТУ (Толе би 59)
+                  {tr("Interactive KBTU geofence map (59 Tole Bi Street)")}
                 </span>
               </div>
               <div className="flex items-center gap-1.5">
@@ -881,7 +879,7 @@ export const AttendanceCheckInPage: React.FC = () => {
                       mapView === 'LEAFLET' ? 'bg-[#0B3D91] text-white' : 'text-slate-600 hover:text-[#0B3D91]'
                     }`}
                   >
-                    Карта Алматы (OSM)
+                    {tr("Almaty map (OSM)")}
                   </button>
                   <button
                     type="button"
@@ -890,7 +888,7 @@ export const AttendanceCheckInPage: React.FC = () => {
                       mapView === 'ALMATY_SCHEMATIC' ? 'bg-[#0B3D91] text-white' : 'text-slate-600 hover:text-[#0B3D91]'
                     }`}
                   >
-                    Схема кампуса
+                    {tr("Campus map")}
                   </button>
                   <button
                     type="button"
@@ -899,11 +897,11 @@ export const AttendanceCheckInPage: React.FC = () => {
                       mapView === 'RADAR' ? 'bg-[#0B3D91] text-white' : 'text-slate-600 hover:text-[#0B3D91]'
                     }`}
                   >
-                    Радар
+                    {tr("Radar")}
                   </button>
                 </div>
                 <span className="text-[10px] font-bold text-[#0B3D91] bg-[#E8F0FE] px-2 py-0.5 rounded-full border border-[#D6E2F5]">
-                  Радиус: 150м
+                  {tr("Radius: 150 m")}
                 </span>
               </div>
             </div>
@@ -921,9 +919,9 @@ export const AttendanceCheckInPage: React.FC = () => {
               <div className="relative w-full h-72 bg-[#F0F5FD] rounded-xl border border-[#D6E2F5] overflow-hidden p-4 select-none flex flex-col justify-between">
                 {/* Streets Header */}
                 <div className="flex justify-between items-center text-[10px] font-mono text-slate-500 border-b border-[#D6E2F5] pb-1">
-                  <span>← ул. Панфилова (пешеходная)</span>
-                  <span className="font-bold text-[#0B3D91]">УЛИЦА ТОЛЕ БИ (Старая площадь / пл. Астана)</span>
-                  <span>просп. Абылай хана →</span>
+                  <span>{tr("← Panfilov Street (pedestrian)")}</span>
+                  <span className="font-bold text-[#0B3D91]">{tr("TOLE BI STREET (Astana Square)")}</span>
+                  <span>{tr("Abylai Khan Avenue →")}</span>
                 </div>
 
                 {/* Central Campus Building Schema */}
@@ -931,27 +929,27 @@ export const AttendanceCheckInPage: React.FC = () => {
                   {/* 150m Campus Geofence Boundary */}
                   <div className="absolute w-56 h-56 rounded-full border-2 border-dashed border-[#0B3D91]/60 bg-[#E8F0FE]/40 flex items-center justify-center">
                     <span className="text-[9px] font-extrabold text-[#0B3D91] absolute top-1 uppercase tracking-wider">
-                      Периметр геозоны 150 м
+                      {tr("150 m geofence perimeter")}
                     </span>
                   </div>
 
                   {/* KBTU Main Historic Building Block */}
                   <div className="relative z-10 w-48 h-28 bg-white border-2 border-[#0B3D91] rounded-xl shadow-md p-2 flex flex-col justify-between">
                     <div className="flex items-center justify-between border-b border-slate-100 pb-1">
-                      <span className="text-[9px] font-extrabold text-[#0B3D91] uppercase">Главное здание КБТУ</span>
-                      <span className="text-[8px] bg-blue-100 text-[#0B3D91] px-1 rounded font-bold">ТОЛЕ БИ 59</span>
+                      <span className="text-[9px] font-extrabold text-[#0B3D91] uppercase">{tr("KBTU main building")}</span>
+                      <span className="text-[8px] bg-blue-100 text-[#0B3D91] px-1 rounded font-bold">{tr("59 TOLE BI STREET")}</span>
                     </div>
 
                     <div className="flex items-center justify-center gap-1.5 my-auto">
                       <div className="p-1.5 bg-[#0B3D91] text-white rounded-lg flex items-center gap-1 text-[10px] font-bold shadow-xs">
                         <Building className="w-3.5 h-3.5" />
-                        <span>Hall 301 (Центроид)</span>
+                        <span>{tr("Room 301 (centre)")}</span>
                       </div>
                     </div>
 
                     <div className="flex justify-between text-[8px] text-slate-400">
-                      <span>Западное крыло</span>
-                      <span>Восточное крыло</span>
+                      <span>{tr("West wing")}</span>
+                      <span>{tr("East wing")}</span>
                     </div>
                   </div>
 
@@ -986,17 +984,17 @@ export const AttendanceCheckInPage: React.FC = () => {
                       }`}
                     >
                       {isWithinRadius
-                        ? `Внутри зоны (~${formatDistance(currentDistanceM)})`
-                        : `Вне кампуса (~${formatDistance(currentDistanceM)})`}
+                        ? tr('Inside the geofence (about {distance})', { distance: formatDistance(currentDistanceM) })
+                        : tr('Outside the geofence (about {distance})', { distance: formatDistance(currentDistanceM) })}
                     </span>
                   </div>
                 </div>
 
                 {/* Footer streets */}
                 <div className="flex justify-between items-center text-[10px] font-mono text-slate-400 border-t border-[#D6E2F5] pt-1">
-                  <span>Казахстанско-Британский технический университет</span>
-                  <span>Центроид: 43.255320, 76.943094</span>
-                  <span>ул. Богенбай батыра ↓</span>
+                  <span>{tr("Kazakh-British Technical University")}</span>
+                  <span>{tr("Centre: 43.255320, 76.943094")}</span>
+                  <span>{tr("Bogenbai Batyr Street ↓")}</span>
                 </div>
               </div>
             ) : (
@@ -1004,7 +1002,7 @@ export const AttendanceCheckInPage: React.FC = () => {
                 {/* Outer 150m boundary circle */}
                 <div className="absolute w-40 h-40 rounded-full border-2 border-dashed border-[#0B3D91]/60 flex items-center justify-center bg-[#E8F0FE]/30 animate-pulse">
                   <span className="text-[9px] font-extrabold text-[#0B3D91] uppercase tracking-wider absolute -top-4">
-                    Граница геозоны 150 м
+                    {tr("150 m geofence boundary")}
                   </span>
                 </div>
 
@@ -1017,7 +1015,7 @@ export const AttendanceCheckInPage: React.FC = () => {
                     <Building className="w-3.5 h-3.5" />
                   </div>
                   <span className="text-[10px] font-extrabold text-[#0B3D91] mt-1 bg-white/90 px-1.5 py-0.2 rounded border border-[#D6E2F5]">
-                    Hall 301
+                    {tr("Hall 301")}
                   </span>
                 </div>
 
@@ -1057,10 +1055,10 @@ export const AttendanceCheckInPage: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 className="text-base font-extrabold text-[#0F1F3D]">
-              Attendance history
+              {tr("Attendance history")}
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Текущий показатель: {bis201Rate.attended} из {bis201Rate.total} занятий ({bis201Rate.percentage}%)
+              {tr("Current rate:")} {bis201Rate.attended} {tr("out of")} {bis201Rate.total} {tr("classes (")}{bis201Rate.percentage}%)
             </p>
           </div>
 
@@ -1073,7 +1071,7 @@ export const AttendanceCheckInPage: React.FC = () => {
           ) : (
             <div className="flex items-center gap-2 px-3 py-1.5 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-700 text-xs font-bold">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>Допуск к экзамену подтвержден</span>
+              <span>{tr("Exam attendance requirement met")}</span>
             </div>
           )}
         </div>
@@ -1090,7 +1088,7 @@ export const AttendanceCheckInPage: React.FC = () => {
           </div>
           <div className="flex justify-between text-[11px] text-slate-400">
             <span>0%</span>
-            <span className="font-semibold text-slate-600">Порог допуска: 80%</span>
+            <span className="font-semibold text-slate-600">{tr("Attendance threshold: 80%")}</span>
             <span>100%</span>
           </div>
         </div>
@@ -1100,10 +1098,10 @@ export const AttendanceCheckInPage: React.FC = () => {
           <table className="w-full text-xs text-left">
             <thead className="bg-[#F5F8FD] text-[#0F1F3D] font-bold border-b border-[#D6E2F5]">
               <tr>
-                <th className="py-2.5 px-3">Неделя / Тема</th>
-                <th className="py-2.5 px-3">Дата и время</th>
-                <th className="py-2.5 px-3">Дистанция</th>
-                <th className="py-2.5 px-3">Статус</th>
+                <th className="py-2.5 px-3">{tr("Week / Topic")}</th>
+                <th className="py-2.5 px-3">{tr("Date and time")}</th>
+                <th className="py-2.5 px-3">{tr("Distance")}</th>
+                <th className="py-2.5 px-3">{tr('Status')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#D6E2F5]">
@@ -1124,17 +1122,17 @@ export const AttendanceCheckInPage: React.FC = () => {
                       {record.verificationStatus === 'PRESENT' ? (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
                           <CheckCircle2 className="w-3 h-3" />
-                          Присутствует
+                          {tr("Present")}
                         </span>
                       ) : record.verificationStatus === 'MANUAL_REVIEW' ? (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
                           <Wifi className="w-3 h-3" />
-                          На проверке
+                          {tr("Under review")}
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-800">
                           <XCircle className="w-3 h-3" />
-                          Отклонено
+                          {tr('Rejected')}
                         </span>
                       )}
                     </td>

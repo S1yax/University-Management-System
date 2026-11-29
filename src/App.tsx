@@ -51,13 +51,20 @@ import {
   FilesPage,
 } from './components/pages/UninetPages';
 
+const dashboardTitles = {
+  STUDENT: 'Student Dashboard',
+  TEACHER: 'Faculty Dashboard',
+  MANAGER: 'Manager Dashboard',
+  ADMIN: 'Administrator Dashboard',
+} as const;
+
 export const App: React.FC = () => {
-  const { currentUser, activePath, setActivePath, t, authReady, workspaceError, actionError, setActionError } = useApp();
+  const { tr, localize, currentUser, activePath, setActivePath, t, authReady, workspaceError, actionError, setActionError } = useApp();
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   // A remembered device is being checked: show nothing instead of flashing the login page
   if (!authReady) {
-    return <div role="status" className="p-6 text-[#0B3D91]">Loading portal…</div>;
+    return <div role="status" className="p-6 text-[#0B3D91]">{tr("Loading portal…")}</div>;
   }
 
   // If not logged in, show University Portal Login
@@ -73,7 +80,7 @@ export const App: React.FC = () => {
   const getPageTitle = (path: string) => {
     switch (path) {
       case 'dashboard':
-        return `${currentUser.role === 'STUDENT' ? 'Student' : currentUser.role === 'TEACHER' ? 'Faculty' : currentUser.role === 'MANAGER' ? 'Manager' : 'Administrator'} ${t('dashboard')}`;
+        return tr(dashboardTitles[currentUser.role]);
       case 'my-courses':
         return t('myCourses');
       case 'attendance-checkin':
@@ -127,45 +134,45 @@ export const App: React.FC = () => {
       case 'project-status':
         return t('projectStatus');
       case 'transcript':
-        return 'Transcript';
+        return tr("Transcript");
       case 'journal':
-        return 'Academic Journal & GPS Attendance';
+        return tr("Academic Journal & GPS Attendance");
       case 'syllabus':
-        return 'Course Syllabus';
+        return tr("Course Syllabus");
       case 'attestation':
-        return 'Attestation & Grade Points';
+        return tr("Attestation & Grade Points");
       case 'course-materials':
-        return 'Course Materials';
+        return tr("Course Materials");
       case 'exam-schedule':
-        return 'Exam Schedule';
+        return tr("Exam Schedule");
       case 'discipline-schedule':
-        return 'Smart Timetable';
+        return tr("Smart Timetable");
       case 'financial-cabinet':
-        return 'Financial Cabinet';
+        return tr("Financial Cabinet");
       case 'billing':
-        return 'Billing & Invoices';
+        return tr("Billing & Invoices");
       case 'schedule-creation':
-        return 'Schedule Creation';
+        return tr("Schedule Creation");
       case 'add-drop':
-        return 'Add/Drop Period';
+        return tr("Add/Drop Period");
       case 'requests':
-        return 'Requests & Student Services';
+        return tr("Requests & Student Services");
       case 'surveys':
-        return 'Surveys & Evaluations';
+        return tr("Surveys & Evaluations");
       case 'entry-tests':
-        return 'Entry tests';
+        return tr("Entry tests");
       case 'mobility':
-        return 'Academic Mobility';
+        return tr("Academic Mobility");
       case 'dormitory':
-        return 'Dormitory (House #1 & #2)';
+        return tr("Dormitory (House #1 & #2)");
       case 'user-profile':
-        return 'User profile';
+        return tr("User profile");
       case 'files':
-        return 'Files Storage';
+        return tr("Files Storage");
       case 'change-password':
-        return 'Change password';
+        return tr("Change password");
       case 'profile':
-        return 'My profile';
+        return tr("My profile");
       default:
         return t('dashboard');
     }
@@ -307,8 +314,8 @@ export const App: React.FC = () => {
         />
 
         <main className="flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto">
-          {workspaceError && <p role="status" className="mb-3 text-sm text-amber-700">{workspaceError}</p>}
-          {actionError && <p role="alert" className="mb-3 text-sm text-red-700">{actionError} <button type="button" onClick={() => setActionError('')} className="underline">Dismiss</button></p>}
+          {workspaceError && <p role="status" className="mb-3 text-sm text-amber-700">{localize(workspaceError)}</p>}
+          {actionError && <p role="alert" className="mb-3 text-sm text-red-700">{localize(actionError)} <button type="button" onClick={() => setActionError('')} className="underline">{tr("Dismiss")}</button></p>}
           {renderContent()}
         </main>
       </div>

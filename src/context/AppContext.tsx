@@ -3,6 +3,7 @@ import type { ClassSession, Language, VerificationStatus } from '../types';
 import { attendanceApi, call, isApiConfigured, sessionToken, setSessionToken } from '../api/attendanceApi';
 import { api, type Workspace } from '../api/portalApi';
 import { getTranslation } from '../utils/i18n';
+import { portalCopy, type PortalPhrase } from '../utils/portalCopy';
 
 export type TimeSimulationMode =
   | 'DURING_LESSON' | 'DURING_LESSON_H1' | 'DURING_LESSON_H2' | 'DURING_LESSON_H3'
@@ -21,6 +22,9 @@ export interface LessonTimeCheck {
 const emptyWorkspace: Omit<Workspace, 'user' | 'demoTime'> = {
   users: [], courses: [], enrollments: [], classSessions: [], attendanceRecords: [], auditLogs: [], notifications: [],
 };
+const locales = { EN: 'en-GB', RU: 'ru-RU', KZ: 'kk-KZ' } as const;
+const semesterPattern = /^(Fall|Spring|Summer|Winter) (\d{4})$/;
+
 const idleTimeoutMs = 15 * 60 * 1000;
 const sessionClock = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Asia/Almaty', year: 'numeric', month: '2-digit', day: '2-digit',
@@ -44,8 +48,23 @@ export function selectSession(sessions: ClassSession[], demoTime: boolean) {
 const minutes = (value: string) => Number(value.slice(0, 2)) * 60 + Number(value.slice(3, 5));
 
 function useWorkspace() {
-  const [language, setLanguageState] = useState<Language>(() =>
-    (localStorage.getItem('kbtu_ums_language') as Language) || 'EN');
+  const [language, setLanguageState] = useState<Language>(() => {
+    const stored = localStorage.getItem('kbtu_ums_language');
+    return stored === 'RU' || stored === 'KZ' ? stored : 'EN';
+  });
+  const locale = locales[language];
+  useEffect(() => { document.documentElement.lang = locale; }, [locale]);
+
+  const localize = (text: string) => {
+    if (language === 'EN' || !Object.hasOwn(portalCopy, text)) return text;
+    return portalCopy[text as PortalPhrase][language === 'RU' ? 0 : 1];
+  };
+  const tr = (phrase: PortalPhrase, values?: Record<string, string | number>) =>
+    localize(phrase).replace(/\{(\w+)\}/g, (match, key: string) => String(values?.[key] ?? match));
+  const localizeSemester = (semester: string) => {
+    const match = semesterPattern.exec(semester);
+    return match ? tr((match[1] + ' {year}') as PortalPhrase, { year: match[2] }) : semester;
+  };
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [activePath, setActivePath] = useState('dashboard');
   const [authReady, setAuthReady] = useState(!sessionToken());
@@ -285,7 +304,7 @@ function useWorkspace() {
       if (record) return createManualAttendance(record.sessionId, record.studentId, status, reason, record.hourSlot);
     },
     sendEarlyWarningNotice: (studentId: string, courseCode: string) => mutate('/warnings', 'POST', { studentId, courseCode }),
-    language,
+    language, locale, tr, localize, localizeSemester,
     setLanguage: (value: Language) => {
       setLanguageState(value);
       localStorage.setItem('kbtu_ums_language', value);

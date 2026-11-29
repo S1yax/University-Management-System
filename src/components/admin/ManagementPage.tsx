@@ -22,7 +22,7 @@ const submit = 'rounded-lg bg-[#0B3D91] px-3 py-2 text-sm font-semibold text-whi
 const label = (field: string) => field.replaceAll('_', ' ');
 
 export function ManagementPage({ initial = 'students' }: { initial?: Resource }) {
-  const { refreshFromServer, users, courses } = useApp();
+  const { tr, localize, refreshFromServer, users, courses } = useApp();
   const [resource, setResource] = useState<Resource>(initial);
   const [rows, setRows] = useState<Row[]>([]);
   const [editing, setEditing] = useState<Row | null>(null);
@@ -93,16 +93,16 @@ export function ManagementPage({ initial = 'students' }: { initial?: Resource })
 
   return <section className="mx-auto max-w-6xl space-y-4">
     <div className={panel}>
-      <h2 className="text-xl font-extrabold">{title}</h2>
-      <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Management areas">
+      <h2 className="text-xl font-extrabold">{localize(title)}</h2>
+      <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={tr("Management areas")}>
         {(Object.keys(definitions) as Resource[]).map((item) =>
           <button key={item} type="button" disabled={busy} className={item === resource ? submit : control}
-            onClick={() => setResource(item)}>{definitions[item][0]}</button>)}
+            onClick={() => setResource(item)}>{localize(definitions[item][0])}</button>)}
       </div>
     </div>
-    {notice && <p role="status" className={panel}>{notice}</p>}
+    {notice && <p role="status" className={panel}>{localize(notice)}</p>}
     {editing && <form className={panel + ' space-y-3'} onSubmit={save} key={String(editing[key] ?? 'new')}>
-      <h3 className="font-bold">{editing[key] === undefined ? 'Create record' : 'Edit ' + editing[key]}</h3>
+      <h3 className="font-bold">{editing[key] === undefined ? tr("Create record") : 'Edit ' + editing[key]}</h3>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {formFields.map((field) => {
           const value = String(editing[field] ?? '');
@@ -114,34 +114,34 @@ export function ManagementPage({ initial = 'students' }: { initial?: Resource })
           if (field === 'start_time' || field === 'end_time') type = 'time';
           if (field === 'starts_at') type = 'datetime-local';
           const localDate = value && field === 'starts_at' ? new Date(Date.parse(value) - new Date(value).getTimezoneOffset() * 60000).toISOString().slice(0, 16) : value;
-          return <label className="flex flex-col gap-1 text-xs font-semibold capitalize" key={field}>{label(field)}
+          return <label className="flex flex-col gap-1 text-xs font-semibold capitalize" key={field}>{localize(label(field))}
             {field === 'volunteer' ? <input type="checkbox" name={field} defaultChecked={editing[field] === true} />
               : choices ? <select className={control} name={field} defaultValue={value} required>
-                <option value="">Select</option>{choices.map((choice) => <option value={choice.id} key={choice.id}>{choice.text}</option>)}
+                <option value="">{tr("Select")}</option>{choices.map((choice) => <option value={choice.id} key={choice.id}>{choice.text}</option>)}
               </select> : <input className={control} type={type} name={field} defaultValue={localDate}
-                required={!['wifi_bssid','ects_credits','semester'].includes(field)} step={field.startsWith('centroid') ? 'any' : undefined} />}
+                required={!['wifi_bssid','ects_credits','semester'].includes(field)} step={field.startsWith('centroid') ? tr("any") : undefined} />}
           </label>;
         })}
         {account && <label className="flex flex-col gap-1 text-xs font-semibold">
-          {editing[key] === undefined ? 'Initial password' : 'Reset password'}
+          {editing[key] === undefined ? tr("Initial password") : tr("Reset password")}
           <input className={control} name="password" type="password" autoComplete="new-password" minLength={12} maxLength={128}
             required={editing[key] === undefined} />
         </label>}
       </div>
-      <button className={submit} disabled={busy}>Save</button>
-      <button className={control + ' ml-2'} type="button" onClick={() => setEditing(null)} disabled={busy}>Cancel</button>
+      <button className={submit} disabled={busy}>{tr("Save")}</button>
+      <button className={control + ' ml-2'} type="button" onClick={() => setEditing(null)} disabled={busy}>{tr("Cancel")}</button>
     </form>}
     <div className={panel + ' overflow-x-auto'}>
-      {resource !== 'volunteers' && <button className={submit + ' mb-3'} onClick={() => setEditing({})} disabled={busy}>Create record</button>}
-      {loading ? <p role="status">Loading records…</p> : !rows.length ? <p>No records available.</p> :
+      {resource !== 'volunteers' && <button className={submit + ' mb-3'} onClick={() => setEditing({})} disabled={busy}>{tr("Create record")}</button>}
+      {loading ? <p role="status">{tr("Loading records…")}</p> : !rows.length ? <p>{tr("No records available.")}</p> :
         <table className="w-full text-left text-sm">
-          <thead className="bg-[#E8F0FE]"><tr>{[key, ...fields].map((field) => <th className="p-2 capitalize" key={field}>{label(field)}</th>)}
-            {resource !== 'volunteers' && <th className="p-2">Actions</th>}</tr></thead>
+          <thead className="bg-[#E8F0FE]"><tr>{[key, ...fields].map((field) => <th className="p-2 capitalize" key={field}>{localize(label(field))}</th>)}
+            {resource !== 'volunteers' && <th className="p-2">{tr("Actions")}</th>}</tr></thead>
           <tbody>{rows.map((row, index) => <tr className="border-b" key={String(row[key]) + ':' + index}>
             {[key, ...fields].map((field) => <td className="p-2" key={field}>{String(row[field] ?? '—')}</td>)}
             {resource !== 'volunteers' && <td className="whitespace-nowrap p-2">
-              <button className="mr-2 text-[#0B3D91] underline" disabled={busy} onClick={() => setEditing(row)}>Edit</button>
-              <button className="text-red-700 underline" disabled={busy} onClick={() => void remove(row)}>Delete</button>
+              <button className="mr-2 text-[#0B3D91] underline" disabled={busy} onClick={() => setEditing(row)}>{tr("Edit")}</button>
+              <button className="text-red-700 underline" disabled={busy} onClick={() => void remove(row)}>{tr("Delete")}</button>
             </td>}
           </tr>)}</tbody>
         </table>}

@@ -23,7 +23,7 @@ import {
 } from 'recharts';
 
 export const ManagerDashboard: React.FC = () => {
-  const { currentUser, setActivePath, courses, enrollments, users, t, auditLogs, getStudentAttendanceRate } = useApp();
+  const { tr, currentUser, setActivePath, courses, enrollments, users, t, auditLogs, getStudentAttendanceRate } = useApp();
 
   const totalEnrollments = enrollments.length;
   const approvedEnrollments = enrollments.filter((e) => e.status === 'Approved').length;
@@ -59,13 +59,13 @@ export const ManagerDashboard: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="text-xs font-bold uppercase tracking-wider text-[#0B3D91] mb-1">
-              Academic Registrar & Management Portal
+              {tr("Academic Registrar & Management Portal")}
             </div>
             <h2 className="text-2xl font-extrabold text-[#0F1F3D]">
               {currentUser?.fullName}
             </h2>
             <p className="text-xs text-slate-500 mt-1">
-              {studentCount} students · {teacherCount} teachers
+              {studentCount} {tr("students ·")} {teacherCount} {tr("teachers")}
             </p>
           </div>
 
@@ -75,7 +75,7 @@ export const ManagerDashboard: React.FC = () => {
             className="px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl flex items-center gap-2 shadow-sm transition-all shrink-0"
           >
             <AlertTriangle className="w-4 h-4" />
-            <span>Open At-Risk Console</span>
+            <span>{tr("Open At-Risk Console")}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -85,45 +85,45 @@ export const ManagerDashboard: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 shadow-sm space-y-1">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            Active Courses
+            {tr("Active Courses")}
           </span>
           <div className="text-3xl sm:text-4xl font-extrabold text-[#0B3D91]">
             {courses.length}
           </div>
-          <p className="text-[11px] text-slate-500">Academic catalog</p>
+          <p className="text-[11px] text-slate-500">{tr("Academic catalog")}</p>
         </div>
 
         <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 shadow-sm space-y-1">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            Total Student Registrations
+            {tr("Total Student Registrations")}
           </span>
           <div className="text-3xl sm:text-4xl font-extrabold text-[#0F1F3D]">
             {totalEnrollments}
           </div>
-          <p className="text-[11px] text-emerald-600 font-bold">{approvedEnrollments} approved · {enrollments.filter((e) => e.status === 'Pending').length} pending</p>
+          <p className="text-[11px] text-emerald-600 font-bold">{approvedEnrollments} {tr("approved ·")} {enrollments.filter((e) => e.status === 'Pending').length} {tr("pending")}</p>
         </div>
 
         <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 shadow-sm space-y-1">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            Students Below 80% Threshold
+            {tr("Students Below 80% Threshold")}
           </span>
           <div className="text-3xl sm:text-4xl font-extrabold text-red-600">
             {atRisk.size}
           </div>
-          <p className="text-[11px] text-red-600 font-medium">Across active courses</p>
+          <p className="text-[11px] text-red-600 font-medium">{tr("Across active courses")}</p>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <article className="rounded-2xl border border-[#D6E2F5] bg-white p-5">
-          <h3 className="font-bold">Academic performance</h3>
-          <p className="mt-1 text-sm">Average final score {average} · {finalGrades.length} final grades</p>
-          <button className="mt-2 text-sm text-[#0B3D91] underline" onClick={() => setActivePath('performance-reports')}>View performance report</button>
+          <h3 className="font-bold">{tr("Academic performance")}</h3>
+          <p className="mt-1 text-sm">{tr("Average final score")} {average} · {finalGrades.length} {tr("final grades")}</p>
+          <button className="mt-2 text-sm text-[#0B3D91] underline" onClick={() => setActivePath('performance-reports')}>{tr("View performance report")}</button>
         </article>
         <article className="rounded-2xl border border-[#D6E2F5] bg-white p-5">
-          <h3 className="font-bold">System activity</h3>
-          <p className="mt-1 text-sm">{auditLogs.length} recent entries</p>
-          <button className="mt-2 text-sm text-[#0B3D91] underline" onClick={() => setActivePath('audit-log')}>View audit log</button>
+          <h3 className="font-bold">{tr("System activity")}</h3>
+          <p className="mt-1 text-sm">{auditLogs.length} {tr("recent entries")}</p>
+          <button className="mt-2 text-sm text-[#0B3D91] underline" onClick={() => setActivePath('audit-log')}>{tr("View audit log")}</button>
         </article>
       </div>
 
@@ -133,9 +133,9 @@ export const ManagerDashboard: React.FC = () => {
         <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 shadow-sm space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#0F1F3D]">
-              Course Capacity Utilization
+              {tr("Course Capacity Utilization")}
             </h3>
-            <span className="text-[11px] font-bold text-[#0B3D91]">Capacities</span>
+            <span className="text-[11px] font-bold text-[#0B3D91]">{tr("Capacities")}</span>
           </div>
           <div className="h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -162,9 +162,9 @@ export const ManagerDashboard: React.FC = () => {
         <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 shadow-sm space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#0F1F3D]">
-              Academic Clearance Rate (80% Rule)
+              {tr("Academic Clearance Rate (80% Rule)")}
             </h3>
-            <span className="text-[11px] font-bold text-emerald-600">{withAttendance.size ? Math.round(compliant / withAttendance.size * 100) + '% compliant' : 'No attendance data'}</span>
+            <span className="text-[11px] font-bold text-emerald-600">{withAttendance.size ? Math.round(compliant / withAttendance.size * 100) + '% compliant' : tr("No attendance data")}</span>
           </div>
           <div className="h-56 w-full flex items-center justify-center">
             <ResponsiveContainer width="100%" height="100%">

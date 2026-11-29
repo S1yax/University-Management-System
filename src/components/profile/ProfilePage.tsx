@@ -36,7 +36,7 @@ const Field: React.FC<{ icon: React.ReactNode; label: string; value?: string | n
 
 /** Profile of the signed-in user. Every role sees only its own data. Read-only: the data comes from the university. */
 export const ProfilePage: React.FC = () => {
-  const { currentUser, setActivePath } = useApp();
+  const { tr, localize, currentUser, setActivePath } = useApp();
   if (!currentUser) return null;
   // Students get the tabbed profile; the other roles keep this simple page
   if (currentUser.role === 'STUDENT') return <StudentProfile />;
@@ -57,7 +57,7 @@ export const ProfilePage: React.FC = () => {
         <div className="min-w-0">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8F0FE] text-[#0B3D91] border border-[#D6E2F5] text-xs font-bold mb-1.5">
             <UserIcon className="w-3.5 h-3.5" />
-            <span>{(ROLE_LABELS[currentUser.role] ?? currentUser.role).toUpperCase()}</span>
+            <span>{localize(ROLE_LABELS[currentUser.role] ?? currentUser.role).toUpperCase()}</span>
           </div>
           <h2 className="text-xl font-extrabold text-[#0F1F3D] truncate">{currentUser.fullName}</h2>
           <p className="text-xs text-slate-500">{currentUser.username}</p>
@@ -66,15 +66,15 @@ export const ProfilePage: React.FC = () => {
 
       {/* Personal data */}
       <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 sm:p-6 shadow-sm space-y-3">
-        <h3 className="text-sm font-extrabold text-[#0F1F3D]">Profile</h3>
+        <h3 className="text-sm font-extrabold text-[#0F1F3D]">{tr("Profile")}</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <Field icon={<Mail className="w-4 h-4" />} label="Corporate e-mail" value={currentUser.email} />
-          <Field icon={<Phone className="w-4 h-4" />} label="Phone" value={currentUser.phone} />
-          <Field icon={<Building2 className="w-4 h-4" />} label="Department" value={currentUser.department} />
+          <Field icon={<Mail className="w-4 h-4" />} label={tr('Corporate e-mail')} value={currentUser.email} />
+          <Field icon={<Phone className="w-4 h-4" />} label={tr('Phone')} value={currentUser.phone} />
+          <Field icon={<Building2 className="w-4 h-4" />} label={tr('Department')} value={currentUser.department} />
           
         </div>
         <p className="text-[11px] text-slate-500">
-          This data comes from the university records and cannot be edited here.
+          {tr("This data comes from the university records and cannot be edited here.")}
         </p>
       </div>
 
@@ -84,7 +84,7 @@ export const ProfilePage: React.FC = () => {
       <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 sm:p-6 shadow-sm space-y-3">
         <h3 className="text-sm font-extrabold text-[#0F1F3D] flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-[#0B3D91]" />
-          Account security
+          {tr("Account security")}
         </h3>
         <button
           type="button"
@@ -92,7 +92,7 @@ export const ProfilePage: React.FC = () => {
           className="h-10 px-4 bg-[#0B3D91] hover:bg-[#0A3278] text-white font-semibold text-xs rounded-xl shadow-md transition-all flex items-center gap-2"
         >
           <KeyRound className="w-4 h-4" />
-          Change password
+          {tr("Change password")}
         </button>
       </div>
 

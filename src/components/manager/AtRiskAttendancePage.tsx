@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 
 export const AtRiskAttendancePage: React.FC = () => {
-  const {
+  const { tr,
     courses,
     users,
     enrollments,
@@ -95,13 +95,13 @@ export const AtRiskAttendancePage: React.FC = () => {
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 border border-red-200 text-red-700 text-xs font-bold mb-2">
               <AlertTriangle className="w-3.5 h-3.5 text-red-600" />
-              <span>ACADEMIC WARNING THRESHOLD: 80%</span>
+              <span>{tr("ACADEMIC WARNING THRESHOLD: 80%")}</span>
             </div>
             <h2 className="text-xl font-extrabold text-[#0F1F3D]">
-              {t('atRiskAttendance')} (15 Weekly Sessions)
+              {t('atRiskAttendance')} {tr("(15 Weekly Sessions)")}
             </h2>
             <p className="text-xs text-slate-500 mt-1 max-w-2xl leading-relaxed">
-              In accordance with KBTU Academic Regulations, students who fail to maintain at least 80% attendance in lecture/practice sessions are disqualified from final examinations.
+              {tr("In accordance with KBTU Academic Regulations, students who fail to maintain at least 80% attendance in lecture/practice sessions are disqualified from final examinations.")}
             </p>
           </div>
 
@@ -112,7 +112,7 @@ export const AtRiskAttendancePage: React.FC = () => {
               className="px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-xl flex items-center gap-2 shadow-xs transition-colors shrink-0"
             >
               <BellRing className="w-4 h-4" />
-              <span>Broadcast Notice to All ({atRiskList.length})</span>
+              <span>{tr("Broadcast Notice to All (")}{atRiskList.length})</span>
             </button>
           )}
         </div>
@@ -122,7 +122,7 @@ export const AtRiskAttendancePage: React.FC = () => {
           {/* Course filter */}
           <div>
             <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-              Select Course
+              {tr("Select Course")}
             </label>
             <select
               value={selectedCourse}
@@ -140,35 +140,35 @@ export const AtRiskAttendancePage: React.FC = () => {
           {/* Program filter */}
           <div>
             <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-              Academic Program
+              {tr("Academic Program")}
             </label>
             <select
               value={selectedProgram}
               onChange={(e) => setSelectedProgram(e.target.value)}
               className="w-full h-10 px-3 text-xs bg-[#F5F8FD] border border-[#D6E2F5] rounded-xl text-[#0F1F3D] font-semibold focus:outline-none focus:ring-2 focus:ring-[#0B3D91]"
             >
-              <option value="ALL">All Majors</option>
-              <option value="Information Systems">Information Systems</option>
-              <option value="Computer Science">Computer Science</option>
-              <option value="Computer Engineering">Computer Engineering</option>
+              <option value="ALL">{tr("All Majors")}</option>
+              <option value="Information Systems">{tr("Information Systems")}</option>
+              <option value="Computer Science">{tr("Computer Science")}</option>
+              <option value="Computer Engineering">{tr("Computer Engineering")}</option>
             </select>
           </div>
 
           {/* Year filter */}
           <div>
             <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
-              Study Year
+              {tr("Study Year")}
             </label>
             <select
               value={selectedYear}
               onChange={(e) => setSelectedYear(e.target.value)}
               className="w-full h-10 px-3 text-xs bg-[#F5F8FD] border border-[#D6E2F5] rounded-xl text-[#0F1F3D] font-semibold focus:outline-none focus:ring-2 focus:ring-[#0B3D91]"
             >
-              <option value="ALL">All Years</option>
-              <option value="1">Year 1</option>
-              <option value="2">Year 2</option>
-              <option value="3">Year 3</option>
-              <option value="4">Year 4</option>
+              <option value="ALL">{tr("All Years")}</option>
+              <option value="1">{tr("Year 1")}</option>
+              <option value="2">{tr("Year 2")}</option>
+              <option value="3">{tr("Year 3")}</option>
+              <option value="4">{tr("Year 4")}</option>
             </select>
           </div>
         </div>
@@ -180,11 +180,11 @@ export const AtRiskAttendancePage: React.FC = () => {
           <div className="flex items-center gap-2">
             <TrendingDown className="w-5 h-5 text-red-600" />
             <h3 className="font-bold text-sm text-[#0F1F3D]">
-              Disqualification Candidates in {selectedCourse} ({atRiskList.length} students)
+              {tr("Disqualification Candidates in")} {selectedCourse} ({atRiskList.length} {tr("students)")}
             </h3>
           </div>
           <span className="text-xs font-semibold text-slate-500">
-            Total Course Roster: {enrolledStudents.length}
+            {tr("Total Course Roster:")} {enrolledStudents.length}
           </span>
         </div>
 
@@ -192,10 +192,10 @@ export const AtRiskAttendancePage: React.FC = () => {
           <div className="p-8 text-center bg-emerald-50/50 rounded-xl border border-emerald-100">
             <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto mb-2" />
             <p className="text-sm font-bold text-emerald-900">
-              No students at risk in this filter!
+              {tr("No students at risk in this filter!")}
             </p>
             <p className="text-xs text-emerald-700 mt-1">
-              All enrolled students currently meet the required 80% attendance rate.
+              {tr("All enrolled students currently meet the required 80% attendance rate.")}
             </p>
           </div>
         ) : (
@@ -203,12 +203,12 @@ export const AtRiskAttendancePage: React.FC = () => {
             <table className="w-full text-xs text-left">
               <thead className="bg-[#E8F0FE] text-[#0B3D91] font-bold uppercase tracking-wider sticky top-0 border-b border-[#D6E2F5]">
                 <tr>
-                  <th className="py-3 px-4">Student</th>
-                  <th className="py-3 px-4">ID / Major</th>
-                  <th className="py-3 px-4">Attended / Total</th>
-                  <th className="py-3 px-4">Attendance Rate</th>
-                  <th className="py-3 px-4">Status Risk</th>
-                  <th className="py-3 px-4 text-right">Early-Warning Action</th>
+                  <th className="py-3 px-4">{tr("Student")}</th>
+                  <th className="py-3 px-4">{tr("ID / Major")}</th>
+                  <th className="py-3 px-4">{tr("Attended / Total")}</th>
+                  <th className="py-3 px-4">{tr("Attendance Rate")}</th>
+                  <th className="py-3 px-4">{tr("Status Risk")}</th>
+                  <th className="py-3 px-4 text-right">{tr("Early-Warning Action")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#D6E2F5]/70">
@@ -228,11 +228,11 @@ export const AtRiskAttendancePage: React.FC = () => {
                         {student.studentId}
                       </div>
                       <div className="text-[11px] text-slate-500">
-                        {student.major} (Yr {student.year})
+                        {student.major} {tr("(Yr")} {student.year})
                       </div>
                     </td>
                     <td className="py-3.5 px-4 font-semibold text-[#0F1F3D]">
-                      {rate.attended} of {rate.total} classes
+                      {rate.attended} {tr("of")} {rate.total} {tr("classes")}
                     </td>
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-2">
@@ -250,7 +250,7 @@ export const AtRiskAttendancePage: React.FC = () => {
                     <td className="py-3.5 px-4">
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-200">
                         <AlertTriangle className="w-3 h-3 text-red-600" />
-                        At Risk (&lt;80%)
+                        {tr("At Risk (<80%)")}
                       </span>
                     </td>
                     <td className="py-3.5 px-4 text-right">
@@ -260,7 +260,7 @@ export const AtRiskAttendancePage: React.FC = () => {
                         className="px-3 py-1.5 bg-[#0B3D91] hover:bg-[#0A3278] text-white font-semibold text-xs rounded-lg shadow-xs inline-flex items-center gap-1.5 transition-colors"
                       >
                         <Mail className="w-3.5 h-3.5" />
-                        <span>Send early-warning email/SMS</span>
+                        <span>{tr("Send early-warning email/SMS")}</span>
                       </button>
                     </td>
                   </tr>

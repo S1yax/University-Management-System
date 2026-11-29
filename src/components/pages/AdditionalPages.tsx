@@ -32,7 +32,7 @@ import type { CatalogCourse, ServerEnrollment } from '../../api/coursesApi';
 
 // MY COURSES PAGE
 export const MyCoursesPage: React.FC = () => {
-  const { courses, enrollments, currentUser } = useApp();
+  const { tr, localize, courses, enrollments, currentUser } = useApp();
   const myCourses = courses.filter((c) =>
     currentUser?.role === 'TEACHER'
       ? c.instructorId === currentUser.id
@@ -42,8 +42,8 @@ export const MyCoursesPage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-12">
       <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 sm:p-6 shadow-sm">
-        <h2 className="text-xl font-extrabold text-[#0F1F3D]">My Enrolled Courses</h2>
-        <p className="text-xs text-slate-500 mt-1">Fall 2026 Academic Semester • KBTU SITE</p>
+        <h2 className="text-xl font-extrabold text-[#0F1F3D]">{tr("My Enrolled Courses")}</h2>
+        <p className="text-xs text-slate-500 mt-1">{tr("Fall 2026 Academic Semester • KBTU SITE")}</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -54,9 +54,9 @@ export const MyCoursesPage: React.FC = () => {
                 <span className="text-xs font-bold px-2 py-0.5 rounded bg-[#E8F0FE] text-[#0B3D91]">
                   {c.code} • {c.credits} ECTS
                 </span>
-                <h3 className="font-extrabold text-base text-[#0F1F3D] mt-2">{c.title}</h3>
+                <h3 className="font-extrabold text-base text-[#0F1F3D] mt-2">{localize(c.title)}</h3>
               </div>
-              <span className="text-xs font-mono font-bold text-slate-400">{c.room}</span>
+              <span className="text-xs font-mono font-bold text-slate-400">{localize(c.room)}</span>
             </div>
 
             <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">{c.description}</p>
@@ -66,7 +66,7 @@ export const MyCoursesPage: React.FC = () => {
                 <Clock className="w-3.5 h-3.5 text-[#0B3D91]" />
                 {c.schedule}
               </span>
-              <span>Instructor: <strong className="text-[#0F1F3D]">{c.instructorName}</strong></span>
+              <span>{tr("Instructor:")} <strong className="text-[#0F1F3D]">{c.instructorName}</strong></span>
             </div>
           </div>
         ))}
@@ -77,19 +77,20 @@ export const MyCoursesPage: React.FC = () => {
 
 // SCHEDULE PAGE
 export const SchedulePage: React.FC = () => {
-  const { courses, enrollments, currentUser } = useApp();
-  const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const { tr, localize, locale, courses, enrollments, currentUser } = useApp();
+  const days = Array.from({ length: 7 }, (_, index) =>
+    new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }).format(Date.UTC(2026, 0, 5 + index)));
   const timetable = courses.filter((course) => currentUser?.role !== 'STUDENT' ||
     enrollments.some((e) => e.courseCode === course.code && e.status === 'Approved'))
     .map((course) => ({ code: course.code, day: days[(course.dayOfWeek ?? 1) - 1],
-      time: course.startTime + ' – ' + course.endTime, course: course.code + ' ' + course.title,
-      room: course.room, teacher: course.instructorName })).sort((a, b) => a.time.localeCompare(b.time));
+      time: course.startTime + ' – ' + course.endTime, course: course.code + ' ' + localize(course.title),
+      room: localize(course.room), teacher: course.instructorName })).sort((a, b) => a.time.localeCompare(b.time));
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-12">
       <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 sm:p-6 shadow-sm">
-        <h2 className="text-xl font-extrabold text-[#0F1F3D]">Weekly Academic Timetable</h2>
-        <p className="text-xs text-slate-500 mt-1">Fall 2026 • Main Campus (Tole Bi 59)</p>
+        <h2 className="text-xl font-extrabold text-[#0F1F3D]">{tr("Weekly Academic Timetable")}</h2>
+        <p className="text-xs text-slate-500 mt-1">{tr("Fall 2026 • Main Campus (Tole Bi 59)")}</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
@@ -117,7 +118,7 @@ export const SchedulePage: React.FC = () => {
                 </div>
               )) : (
                 <div className="text-xs text-slate-400 py-6 text-center italic">
-                  No classes
+                  {tr("No classes")}
                 </div>
               )}
             </div>
@@ -130,7 +131,7 @@ export const SchedulePage: React.FC = () => {
 
 // GRADES & TRANSCRIPT PAGE
 export const GradesTranscriptPage: React.FC = () => {
-  const { currentUser, enrollments } = useApp();
+  const { tr, locale, localizeSemester, currentUser, enrollments } = useApp();
   const myGrades = enrollments.filter((e) => e.studentId === currentUser?.id && (e.grade !== undefined || e.demoGrade !== undefined));
   const sampleRows = myGrades.some((row) => !row.grade && row.demoGrade);
   const actualGpa = currentUser?.gpa;
@@ -140,11 +141,11 @@ export const GradesTranscriptPage: React.FC = () => {
     <div className="space-y-6 max-w-6xl mx-auto pb-12">
       <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-extrabold text-[#0F1F3D]">Academic Transcript & Grades</h2>
-          <p className="text-xs text-slate-500 mt-1">{actualGpa != null ? 'Cumulative GPA' : demoGpa != null ? 'Demo GPA' : 'Cumulative GPA'} · <strong>{(actualGpa ?? demoGpa)?.toFixed(2) ?? 'GPA not available'}</strong></p>
+          <h2 className="text-xl font-extrabold text-[#0F1F3D]">{tr("Academic Transcript & Grades")}</h2>
+          <p className="text-xs text-slate-500 mt-1">{actualGpa != null ? tr("Cumulative GPA") : demoGpa != null ? tr("Demo GPA") : tr("Cumulative GPA")} · <strong>{(actualGpa ?? demoGpa)?.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) ?? 'GPA not available'}</strong></p>
         </div>
         <div className="px-4 py-2 bg-[#E8F0FE] text-[#0B3D91] font-bold text-xs rounded-xl border border-[#D6E2F5]">
-          {sampleRows ? 'Includes demo grades' : 'Final grades'}
+          {sampleRows ? tr("Includes demo grades") : tr("Final grades")}
         </div>
       </div>
 
@@ -152,19 +153,19 @@ export const GradesTranscriptPage: React.FC = () => {
         <table className="w-full text-xs text-left">
           <thead className="bg-[#E8F0FE] text-[#0B3D91] font-bold uppercase tracking-wider border-b border-[#D6E2F5]">
             <tr>
-              <th className="py-3 px-4">Course</th>
-              <th className="py-3 px-4">Semester</th>
-              <th className="py-3 px-4">Credits</th>
-              <th className="py-3 px-4">Points</th>
-              <th className="py-3 px-4">Letter Grade</th>
+              <th className="py-3 px-4">{tr("Course")}</th>
+              <th className="py-3 px-4">{tr("Semester")}</th>
+              <th className="py-3 px-4">{tr("Credits")}</th>
+              <th className="py-3 px-4">{tr("Points")}</th>
+              <th className="py-3 px-4">{tr("Letter Grade")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#D6E2F5]/70">
-            {!myGrades.length && <tr><td colSpan={5} className="p-4">No final grades available.</td></tr>}
+            {!myGrades.length && <tr><td colSpan={5} className="p-4">{tr("No final grades available.")}</td></tr>}
             {myGrades.map((g, idx) => (
               <tr key={g.id} className={idx % 2 === 0 ? 'bg-white' : 'bg-[#F5F8FD]'}>
-                <td className="py-3 px-4 font-bold text-[#0F1F3D]">{g.courseCode}{!g.grade && g.demoGrade && <span className="ml-2 text-xs text-amber-800">Demo</span>}</td>
-                <td className="py-3 px-4 text-slate-600">{g.semester}</td>
+                <td className="py-3 px-4 font-bold text-[#0F1F3D]">{g.courseCode}{!g.grade && g.demoGrade && <span className="ml-2 text-xs text-amber-800">{tr("Demo")}</span>}</td>
+                <td className="py-3 px-4 text-slate-600">{localizeSemester(g.semester)}</td>
                 <td className="py-3 px-4 font-semibold">{g.ectsCredits ?? g.credits} ECTS</td>
                 <td className="py-3 px-4 font-bold text-[#0B3D91]">{(g.score ?? g.demoScore) == null ? '—' : (g.score ?? g.demoScore) + '/100'}</td>
                 <td className="py-3 px-4">
@@ -184,7 +185,7 @@ export const GradesTranscriptPage: React.FC = () => {
 
 // COURSE REGISTRATION PAGE
 export const CourseRegistrationPage: React.FC = () => {
-  const { currentUser } = useApp();
+  const { tr, localize, currentUser } = useApp();
   const studentId = currentUser?.studentId;
 
   const [courses, setCourses] = useState<CatalogCourse[]>([]);
@@ -278,13 +279,13 @@ export const CourseRegistrationPage: React.FC = () => {
     <div className="space-y-6 max-w-6xl mx-auto pb-12">
       <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-extrabold text-[#0F1F3D]">Course Registration Portal</h2>
+          <h2 className="text-xl font-extrabold text-[#0F1F3D]">{tr("Course Registration Portal")}</h2>
           <p className="text-xs text-slate-500 mt-1">
-            Maximum 21 ECTS per semester
+            {tr("Maximum 21 ECTS per semester")}
           </p>
         </div>
         <div className="text-xs font-bold text-[#0B3D91] bg-[#E8F0FE] px-3 py-1.5 rounded-xl border border-[#D6E2F5]">
-          ECTS selected: {selectedCredits} / 21
+          {tr("ECTS selected:")} {selectedCredits} / 21
         </div>
       </div>
 
@@ -301,7 +302,7 @@ export const CourseRegistrationPage: React.FC = () => {
 
       {loading ? (
         <div className="bg-white rounded-xl border border-[#D6E2F5] p-8 text-center text-sm text-slate-500">
-          Loading courses from the server...
+          {tr("Loading courses from the server...")}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -320,25 +321,25 @@ export const CourseRegistrationPage: React.FC = () => {
                     <span className="text-xs font-bold px-2 py-0.5 rounded bg-[#E8F0FE] text-[#0B3D91]">
                       {c.course_code} • {courseCredits} ECTS
                     </span>
-                    <h3 className="font-extrabold text-sm text-[#0F1F3D] mt-1.5">{c.title}</h3>
+                    <h3 className="font-extrabold text-sm text-[#0F1F3D] mt-1.5">{localize(c.title)}</h3>
                   </div>
                   <span className="text-xs text-slate-500 font-semibold whitespace-nowrap">
-                    {c.taken_places}/{c.max_places} Seats
+                    {c.taken_places}/{c.max_places} {tr("Seats")}
                   </span>
                 </div>
 
                 <div className="text-xs text-slate-600 space-y-1">
-                  <p>Faculty: {c.faculty}</p>
-                  <p>Instructor: {c.teacher}</p>
-                  <p>Schedule: {c.day}, {c.start_time}–{c.end_time}</p>
-                  <p>Room: {c.room}</p>
-                  <p>Available places: {c.free_places}</p>
+                  <p>{tr("Faculty:")} {c.faculty}</p>
+                  <p>{tr("Instructor:")} {c.teacher}</p>
+                  <p>{tr("Schedule:")} {localize(c.day)}, {c.start_time}–{c.end_time}</p>
+                  <p>{tr("Room:")} {localize(c.room)}</p>
+                  <p>{tr("Available places:")} {c.free_places}</p>
                 </div>
 
                 <div className="pt-3 border-t border-[#D6E2F5] flex items-center justify-between gap-3">
                   <span className="text-xs text-slate-500">
-                    {isReg ? `Status: ${enrollment?.status}` :
-                      noPlaces ? 'No available places' : 'Registration available'}
+                    {isReg ? tr('Status') + ': ' + localize(enrollment?.status ?? '') :
+                      noPlaces ? tr("No available places") : tr("Registration available")}
                   </span>
                   <button
                     type="button"
@@ -352,18 +353,18 @@ export const CourseRegistrationPage: React.FC = () => {
                           : 'bg-[#0B3D91] hover:bg-[#0A3278] text-white shadow-xs'
                     }`}
                   >
-                    {registeringCode === c.course_code ? 'Registering...' :
-                      isReg ? enrollment?.status : noPlaces ? 'Full' : 'Register Now'}
+                    {registeringCode === c.course_code ? tr("Registering...") :
+                      isReg ? enrollment?.status : noPlaces ? tr("Full") : tr("Register Now")}
                   </button>
                   {enrollment?.status === 'Pending' && <button type="button" className="text-xs text-[#0B3D91] underline"
-                    onClick={() => void cancelPending(enrollment.enrollment_id)}>Cancel request</button>}
+                    onClick={() => void cancelPending(enrollment.enrollment_id)}>{tr("Cancel request")}</button>}
                 </div>
               </div>
             );
           })}
           {courses.length === 0 && (
             <div className="col-span-full bg-white rounded-xl border border-[#D6E2F5] p-8 text-center text-sm text-slate-500">
-              No courses found in the database.
+              {tr("No courses found in the database.")}
             </div>
           )}
         </div>
@@ -374,37 +375,38 @@ export const CourseRegistrationPage: React.FC = () => {
 
 // MESSAGES PAGE
 export const MessagesPage: React.FC = () => {
-  const { notifications, mutate } = useApp();
+  const { tr, localize, locale, notifications, mutate } = useApp();
   return <section className="mx-auto max-w-6xl space-y-3">
-    <h2 className="rounded-xl border border-[#D6E2F5] bg-white p-5 text-xl font-extrabold">Messages</h2>
-    {!notifications.length && <p className="text-sm text-slate-500">No messages.</p>}
+    <h2 className="rounded-xl border border-[#D6E2F5] bg-white p-5 text-xl font-extrabold">{tr("Messages")}</h2>
+    {!notifications.length && <p className="text-sm text-slate-500">{tr("No messages.")}</p>}
     {notifications.map((message) => <article key={message.id}
       className="rounded-xl border border-[#D6E2F5] bg-white p-5">
-      <h3 className="font-semibold">{message.subject}</h3>
-      <p className="text-xs text-slate-500">{message.sender} · {new Date(message.date).toLocaleString()}{message.demo ? ' · Demo message' : ''}</p>
-      <p className="my-2 text-sm">{message.content}</p>
+      <h3 className="font-semibold">{message.demo ? localize(message.subject) : message.subject}</h3>
+      <p className="text-xs text-slate-500">{message.demo ? localize(message.sender) : message.sender} · {new Date(message.date).toLocaleString(locale)}{message.demo ? ' · ' + tr('Demo message') : ''}</p>
+      <p className="my-2 text-sm">{message.demo ? localize(message.content) : message.content}</p>
       {!message.read && <button className="text-sm text-[#0B3D91] underline"
-        onClick={() => void mutate('/notifications/' + message.id, 'PATCH', {})}>Mark as read</button>}
+        onClick={() => void mutate('/notifications/' + message.id, 'PATCH', {})}>{tr("Mark as read")}</button>}
     </article>)}
   </section>;
 };
 
 export const TeacherRatingsPage: React.FC = () => {
+  const { tr } = useApp();
   const [rated, setRated] = useState<Record<string, number>>({ 'Ainur Issabek': 5, 'Arman Myrzakanurov': 5 });
   const teachers = ['Ainur Issabek (BIS201)', 'Arman Myrzakanurov (CS101)', 'Miras Asubay (DB202)'];
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-12">
       <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 sm:p-6 shadow-sm">
-        <h2 className="text-xl font-extrabold text-[#0F1F3D]">Faculty Evaluation & Teacher Ratings</h2>
-        <p className="text-xs text-slate-500 mt-1">Anonymous student feedback for Fall 2026 course quality</p>
+        <h2 className="text-xl font-extrabold text-[#0F1F3D]">{tr("Faculty Evaluation & Teacher Ratings")}</h2>
+        <p className="text-xs text-slate-500 mt-1">{tr("Anonymous student feedback for Fall 2026 course quality")}</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {teachers.map((tName) => (
           <div key={tName} className="bg-white rounded-xl border border-[#D6E2F5] p-5 shadow-sm space-y-3">
             <h3 className="font-extrabold text-sm text-[#0F1F3D]">{tName}</h3>
-            <p className="text-xs text-slate-500">Rate pedagogical quality, lecture clarity, and fairness.</p>
+            <p className="text-xs text-slate-500">{tr("Rate pedagogical quality, lecture clarity, and fairness.")}</p>
             <div className="flex gap-1.5 pt-2">
               {[1, 2, 3, 4, 5].map((star) => (
                 <button
@@ -418,7 +420,7 @@ export const TeacherRatingsPage: React.FC = () => {
               ))}
             </div>
             <span className="text-xs text-emerald-700 font-bold block pt-1">
-              ✓ Rating Submitted: {rated[tName] || 5}/5
+              {tr("✓ Rating Submitted:")} {rated[tName] || 5}/5
             </span>
           </div>
         ))}
@@ -459,7 +461,7 @@ export const NewsPage: React.FC = () => {
 
 // GRADEBOOK PAGE (Teacher)
 export const GradebookPage: React.FC = () => {
-  const { users, enrollments } = useApp();
+  const { tr, users, enrollments } = useApp();
   const students = users.filter((u) => u.role === 'STUDENT');
 
   return (
@@ -478,12 +480,12 @@ export const GradebookPage: React.FC = () => {
         <table className="w-full text-xs text-left">
           <thead className="bg-[#E8F0FE] text-[#0B3D91] font-bold uppercase tracking-wider border-b border-[#D6E2F5]">
             <tr>
-              <th className="py-3 px-4">Student</th>
-              <th className="py-3 px-4">Student ID</th>
+              <th className="py-3 px-4">{tr("Student")}</th>
+              <th className="py-3 px-4">{tr("Student ID")}</th>
               <th className="py-3 px-4">Assignments (30%)</th>
               <th className="py-3 px-4">Midterm (30%)</th>
               <th className="py-3 px-4">Total Score</th>
-              <th className="py-3 px-4">Grade</th>
+              <th className="py-3 px-4">{tr("Grade")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#D6E2F5]/70">
@@ -512,7 +514,7 @@ export const GradebookPage: React.FC = () => {
 
 // LESSONS PAGE (Teacher)
 export const LessonsPage: React.FC = () => {
-  const { classSessions } = useApp();
+  const { tr, classSessions } = useApp();
   const bisSessions = classSessions.filter((s) => s.courseCode === 'BIS201');
 
   return (
@@ -527,7 +529,7 @@ export const LessonsPage: React.FC = () => {
           <div key={s.id} className="bg-white rounded-xl border border-[#D6E2F5] p-4 shadow-sm flex items-start justify-between">
             <div className="space-y-1">
               <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#E8F0FE] text-[#0B3D91]">
-                WEEK {s.sessionNumber}
+                {tr("WEEK")} {s.sessionNumber}
               </span>
               <h4 className="font-bold text-xs text-[#0F1F3D]">{s.title}</h4>
               <p className="text-[11px] text-slate-500">{s.date} • {s.startTime}–{s.endTime} • {s.roomName}</p>
@@ -544,7 +546,7 @@ export const LessonsPage: React.FC = () => {
 
 // STUDENTS PAGE (Teacher)
 export const StudentsPage: React.FC = () => {
-  const { users } = useApp();
+  const { tr, users } = useApp();
   const students = users.filter((u) => u.role === 'STUDENT');
 
   return (
@@ -558,11 +560,11 @@ export const StudentsPage: React.FC = () => {
         <table className="w-full text-xs text-left">
           <thead className="bg-[#E8F0FE] text-[#0B3D91] font-bold uppercase tracking-wider border-b border-[#D6E2F5]">
             <tr>
-              <th className="py-3 px-4">Full Name</th>
-              <th className="py-3 px-4">Student ID</th>
-              <th className="py-3 px-4">Major</th>
-              <th className="py-3 px-4">Year</th>
-              <th className="py-3 px-4">Email</th>
+              <th className="py-3 px-4">{tr("Full Name")}</th>
+              <th className="py-3 px-4">{tr("Student ID")}</th>
+              <th className="py-3 px-4">{tr("Major")}</th>
+              <th className="py-3 px-4">{tr("Year")}</th>
+              <th className="py-3 px-4">{tr("Email")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#D6E2F5]/70">
@@ -571,7 +573,7 @@ export const StudentsPage: React.FC = () => {
                 <td className="py-3 px-4 font-bold text-[#0F1F3D]">{s.fullName}</td>
                 <td className="py-3 px-4 font-mono font-semibold text-[#0B3D91]">{s.studentId}</td>
                 <td className="py-3 px-4 text-slate-600">{s.major}</td>
-                <td className="py-3 px-4">Year {s.year}</td>
+                <td className="py-3 px-4">{tr("Year")} {s.year}</td>
                 <td className="py-3 px-4 text-slate-500">{s.email}</td>
               </tr>
             ))}
@@ -615,36 +617,36 @@ export const ResearchPage: React.FC = () => {
 
 // COURSES CATALOG (Manager / Admin)
 export const CoursesCatalogPage: React.FC = () => {
-  const { courses } = useApp();
+  const { tr, localize, courses } = useApp();
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-12">
       <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 sm:p-6 shadow-sm">
-        <h2 className="text-xl font-extrabold text-[#0F1F3D]">University Course Catalog</h2>
-        <p className="text-xs text-slate-500 mt-1">Curriculum registry, instructor assignments & maximum seat allocations</p>
+        <h2 className="text-xl font-extrabold text-[#0F1F3D]">{tr("University Course Catalog")}</h2>
+        <p className="text-xs text-slate-500 mt-1">{tr("Curriculum registry, instructor assignments & maximum seat allocations")}</p>
       </div>
 
       <div className="bg-white rounded-2xl border border-[#D6E2F5] overflow-hidden shadow-sm">
         <table className="w-full text-xs text-left">
           <thead className="bg-[#E8F0FE] text-[#0B3D91] font-bold uppercase tracking-wider border-b border-[#D6E2F5]">
             <tr>
-              <th className="py-3 px-4">Code</th>
-              <th className="py-3 px-4">Title</th>
-              <th className="py-3 px-4">Credits</th>
-              <th className="py-3 px-4">Instructor</th>
-              <th className="py-3 px-4">Capacity</th>
-              <th className="py-3 px-4">Room</th>
+              <th className="py-3 px-4">{tr("Code")}</th>
+              <th className="py-3 px-4">{tr("Title")}</th>
+              <th className="py-3 px-4">{tr("Credits")}</th>
+              <th className="py-3 px-4">{tr("Instructor")}</th>
+              <th className="py-3 px-4">{tr("Capacity")}</th>
+              <th className="py-3 px-4">{tr("Room")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#D6E2F5]/70">
             {courses.map((c, idx) => (
               <tr key={c.id} className={idx % 2 === 0 ? 'bg-white' : 'bg-[#F5F8FD]'}>
                 <td className="py-3 px-4 font-bold text-[#0B3D91]">{c.code}</td>
-                <td className="py-3 px-4 font-bold text-[#0F1F3D]">{c.title}</td>
+                <td className="py-3 px-4 font-bold text-[#0F1F3D]">{localize(c.title)}</td>
                 <td className="py-3 px-4 font-semibold">{c.credits} ECTS</td>
                 <td className="py-3 px-4">{c.instructorName}</td>
                 <td className="py-3 px-4 font-semibold text-slate-700">{c.enrolledCount}/{c.maxCapacity}</td>
-                <td className="py-3 px-4 text-slate-600">{c.room}</td>
+                <td className="py-3 px-4 text-slate-600">{localize(c.room)}</td>
               </tr>
             ))}
           </tbody>
@@ -656,7 +658,7 @@ export const CoursesCatalogPage: React.FC = () => {
 
 // ENROLLMENTS PAGE (Manager)
 export const EnrollmentsPage: React.FC = () => {
-  const { enrollments, mutate } = useApp();
+  const { tr, localize, localizeSemester, enrollments, mutate } = useApp();
   const [working, setWorking] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
   const decide = async (id: string, status: string) => {
@@ -669,8 +671,8 @@ export const EnrollmentsPage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-12">
       <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 sm:p-6 shadow-sm">
-        <h2 className="text-xl font-extrabold text-[#0F1F3D]">Registrations & Enrollments Queue</h2>
-        <p className="text-xs text-slate-500 mt-1">Academic Registrar validation against prerequisites and credit caps</p>
+        <h2 className="text-xl font-extrabold text-[#0F1F3D]">{tr("Registrations & Enrollments Queue")}</h2>
+        <p className="text-xs text-slate-500 mt-1">{tr("Academic Registrar validation against prerequisites and credit caps")}</p>
       </div>
 
       {notice && <p role="status" className="text-sm">{notice}</p>}
@@ -678,11 +680,11 @@ export const EnrollmentsPage: React.FC = () => {
         <table className="w-full text-xs text-left">
           <thead className="bg-[#E8F0FE] text-[#0B3D91] font-bold uppercase tracking-wider border-b border-[#D6E2F5]">
             <tr>
-              <th className="py-3 px-4">Student</th>
-              <th className="py-3 px-4">Course</th>
-              <th className="py-3 px-4">Semester</th>
-              <th className="py-3 px-4">Credits</th>
-              <th className="py-3 px-4">Status</th>
+              <th className="py-3 px-4">{tr("Student")}</th>
+              <th className="py-3 px-4">{tr("Course")}</th>
+              <th className="py-3 px-4">{tr("Semester")}</th>
+              <th className="py-3 px-4">{tr("Credits")}</th>
+              <th className="py-3 px-4">{tr("Status")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#D6E2F5]/70">
@@ -690,15 +692,15 @@ export const EnrollmentsPage: React.FC = () => {
               <tr key={e.id} className={idx % 2 === 0 ? 'bg-white' : 'bg-[#F5F8FD]'}>
                 <td className="py-3 px-4 font-bold text-[#0F1F3D]">{e.studentName}</td>
                 <td className="py-3 px-4 font-bold text-[#0B3D91]">{e.courseCode}</td>
-                <td className="py-3 px-4 text-slate-600">{e.semester}</td>
+                <td className="py-3 px-4 text-slate-600">{localizeSemester(e.semester)}</td>
                 <td className="py-3 px-4">{e.credits} ECTS</td>
                 <td className="py-3 px-4">
                   <span className="px-2 py-0.5 rounded-full font-bold text-[11px] bg-emerald-50 text-emerald-800 border border-emerald-200">
-                    {e.status}
+                    {localize(e.status)}
                   </span>
                   {e.status === 'Pending' && <div className="mt-2 flex gap-2">
-                    <button className="text-[#0B3D91] underline" disabled={working === e.id} onClick={() => void decide(e.id, 'Approved')}>Approve</button>
-                    <button className="text-red-700 underline" disabled={working === e.id} onClick={() => void decide(e.id, 'Rejected')}>Reject</button>
+                    <button className="text-[#0B3D91] underline" disabled={working === e.id} onClick={() => void decide(e.id, 'Approved')}>{tr("Approve")}</button>
+                    <button className="text-red-700 underline" disabled={working === e.id} onClick={() => void decide(e.id, 'Rejected')}>{tr("Reject")}</button>
                   </div>}
                 </td>
               </tr>
@@ -712,7 +714,7 @@ export const EnrollmentsPage: React.FC = () => {
 
 // PERFORMANCE REPORTS PAGE (Manager)
 export const PerformanceReportsPage: React.FC = () => {
-  const { courses, enrollments, getStudentAttendanceRate } = useApp();
+  const { tr, courses, enrollments, getStudentAttendanceRate } = useApp();
   const report = courses.map((course) => {
     const approved = enrollments.filter((e) => e.courseCode === course.code && e.status === 'Approved');
     const grades = approved.flatMap((entry) => entry.score === undefined ? [] : [entry.score]);
@@ -721,7 +723,7 @@ export const PerformanceReportsPage: React.FC = () => {
       average: grades.length ? (grades.reduce((sum, score) => sum + score, 0) / grades.length).toFixed(1) : '—' };
   });
   return <section className="mx-auto max-w-6xl space-y-4">
-    <h2 className="rounded-xl border border-[#D6E2F5] bg-white p-5 text-xl font-extrabold">Academic Performance</h2>
+    <h2 className="rounded-xl border border-[#D6E2F5] bg-white p-5 text-xl font-extrabold">{tr("Academic Performance")}</h2>
     <div className="overflow-x-auto rounded-xl border border-[#D6E2F5] bg-white">
       <table className="w-full text-left text-sm">
         <thead className="bg-[#E8F0FE]"><tr>{['Course','Approved','Final grades','Average score','Attendance at risk'].map((h) =>
@@ -731,28 +733,29 @@ export const PerformanceReportsPage: React.FC = () => {
           <td className="p-3">{r.finalized}</td><td className="p-3">{r.average}</td><td className="p-3">{r.atRisk}</td>
         </tr>)}</tbody>
       </table>
-      {!report.length && <p className="p-4">No courses available.</p>}
+      {!report.length && <p className="p-4">{tr("No courses available.")}</p>}
     </div>
   </section>;
 };
 
 // MENTORS PAGE (Manager)
 export const MentorsPage: React.FC = () => {
+  const { tr } = useApp();
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-12">
       <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 sm:p-6 shadow-sm">
-        <h2 className="text-xl font-extrabold text-[#0F1F3D]">Academic Advisors & Mentors</h2>
-        <p className="text-xs text-slate-500 mt-1">Cohort advising assignments and student support groups</p>
+        <h2 className="text-xl font-extrabold text-[#0F1F3D]">{tr("Academic Advisors & Mentors")}</h2>
+        <p className="text-xs text-slate-500 mt-1">{tr("Cohort advising assignments and student support groups")}</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="bg-white rounded-xl border border-[#D6E2F5] p-5 shadow-sm space-y-2">
-          <span className="text-xs font-bold px-2 py-0.5 rounded bg-[#E8F0FE] text-[#0B3D91]">Advisor</span>
+          <span className="text-xs font-bold px-2 py-0.5 rounded bg-[#E8F0FE] text-[#0B3D91]">{tr("Advisor")}</span>
           <h3 className="font-extrabold text-sm text-[#0F1F3D]">Ainur Issabek</h3>
           <p className="text-xs text-slate-600">Advisor for Information Systems 2nd Year Cohort (Groups IS-2401 to IS-2404).</p>
         </div>
         <div className="bg-white rounded-xl border border-[#D6E2F5] p-5 shadow-sm space-y-2">
-          <span className="text-xs font-bold px-2 py-0.5 rounded bg-[#E8F0FE] text-[#0B3D91]">Advisor</span>
+          <span className="text-xs font-bold px-2 py-0.5 rounded bg-[#E8F0FE] text-[#0B3D91]">{tr("Advisor")}</span>
           <h3 className="font-extrabold text-sm text-[#0F1F3D]">Arman Myrzakanurov</h3>
           <p className="text-xs text-slate-600">Advisor for Computer Science & Software Engineering 1st Year Cohort.</p>
         </div>
@@ -763,7 +766,7 @@ export const MentorsPage: React.FC = () => {
 
 // USERS MANAGEMENT PAGE (Admin)
 export const UsersPage: React.FC = () => {
-  const { users } = useApp();
+  const { tr, users } = useApp();
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-12">
@@ -776,11 +779,11 @@ export const UsersPage: React.FC = () => {
         <table className="w-full text-xs text-left">
           <thead className="bg-[#E8F0FE] text-[#0B3D91] font-bold uppercase tracking-wider border-b border-[#D6E2F5]">
             <tr>
-              <th className="py-3 px-4">Full Name</th>
-              <th className="py-3 px-4">Username</th>
-              <th className="py-3 px-4">Role</th>
-              <th className="py-3 px-4">Email</th>
-              <th className="py-3 px-4">Department / ID</th>
+              <th className="py-3 px-4">{tr("Full Name")}</th>
+              <th className="py-3 px-4">{tr("Username")}</th>
+              <th className="py-3 px-4">{tr("Role")}</th>
+              <th className="py-3 px-4">{tr("Email")}</th>
+              <th className="py-3 px-4">{tr("Department / ID")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#D6E2F5]/70">
@@ -810,22 +813,23 @@ export const UsersPage: React.FC = () => {
 
 // ROLES & PERMISSIONS PAGE (Admin)
 export const RolesPermissionsPage: React.FC = () => {
+  const { tr } = useApp();
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-12">
       <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 sm:p-6 shadow-sm">
-        <h2 className="text-xl font-extrabold text-[#0F1F3D]">Role-Based Access Control (RBAC) Matrix</h2>
-        <p className="text-xs text-slate-500 mt-1">Strict isolation policy: Students cannot access Teacher or Admin routes (403 Enforcement)</p>
+        <h2 className="text-xl font-extrabold text-[#0F1F3D]">{tr("Role-Based Access Control (RBAC) Matrix")}</h2>
+        <p className="text-xs text-slate-500 mt-1">{tr("Strict isolation policy: Students cannot access Teacher or Admin routes (403 Enforcement)")}</p>
       </div>
 
       <div className="bg-white rounded-2xl border border-[#D6E2F5] overflow-hidden shadow-sm">
         <table className="w-full text-xs text-left">
           <thead className="bg-[#E8F0FE] text-[#0B3D91] font-bold uppercase tracking-wider border-b border-[#D6E2F5]">
             <tr>
-              <th className="py-3 px-4">Permission / Resource</th>
-              <th className="py-3 px-4 text-center">STUDENT</th>
-              <th className="py-3 px-4 text-center">TEACHER</th>
-              <th className="py-3 px-4 text-center">MANAGER</th>
-              <th className="py-3 px-4 text-center">ADMIN</th>
+              <th className="py-3 px-4">{tr("Permission / Resource")}</th>
+              <th className="py-3 px-4 text-center">{tr("STUDENT")}</th>
+              <th className="py-3 px-4 text-center">{tr("TEACHER")}</th>
+              <th className="py-3 px-4 text-center">{tr("MANAGER")}</th>
+              <th className="py-3 px-4 text-center">{tr("ADMIN")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#D6E2F5]/70">
