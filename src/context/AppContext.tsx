@@ -3,6 +3,14 @@ import type { ClassSession, Language, VerificationStatus } from '../types';
 import { attendanceApi, call, isApiConfigured, sessionToken, setSessionToken } from '../api/attendanceApi';
 import { api, type Workspace } from '../api/portalApi';
 import { getTranslation } from '../utils/i18n';
+import {
+  USERS,
+  COURSES,
+  CLASS_SESSIONS,
+  ENROLLMENTS,
+  INITIAL_ATTENDANCE_RECORDS,
+  INITIAL_AUDIT_LOGS,
+} from '../data/mockData';
 
 export type TimeSimulationMode =
   | 'DURING_LESSON' | 'DURING_LESSON_H1' | 'DURING_LESSON_H2' | 'DURING_LESSON_H3'
@@ -65,9 +73,30 @@ function useWorkspace() {
     setActionError('');
   }, []);
 
+  // Restore mock session in standalone mode
+  useEffect(() => {
+    const token = sessionToken();
+    if (token && token.startsWith('mock-session-')) {
+      const username = token.replace('mock-session-', '');
+      const user = USERS.find((u) => u.username.toLowerCase() === username.toLowerCase()) || USERS[0];
+      setWorkspace({
+        demoTime: true,
+        user,
+        users: USERS,
+        courses: COURSES,
+        enrollments: ENROLLMENTS,
+        classSessions: CLASS_SESSIONS,
+        attendanceRecords: INITIAL_ATTENDANCE_RECORDS,
+        auditLogs: INITIAL_AUDIT_LOGS,
+        notifications: [],
+      });
+      setAuthReady(true);
+    }
+  }, []);
+
   const refreshFromServer = useCallback((): Promise<void> => {
     const token = sessionToken();
-    if (!token) return Promise.resolve();
+    if (!token || token.startsWith('mock-session-') || !isApiConfigured) return Promise.resolve();
     if (pending.current) return pending.current;
     pending.current = (async () => {
       try {
@@ -128,17 +157,54 @@ function useWorkspace() {
   }, [userId, logout]);
 
   const login = async (username: string, password: string, remember: boolean) => {
-    try {
-      const result = await api<{ token: string }>('/login','POST',{ username, password, remember });
-      await pending.current;
-      setSessionToken(result.token, remember);
-      setIdleLoggedOut(false);
-      setActivePath('dashboard');
-      await refreshFromServer();
-      return { success: true, message: '' };
-    } catch (error) {
-      return { success: false, message: error instanceof Error ? error.message : 'Sign-in failed.' };
+    if (isApiConfigured) {
+      try {
+        const result = await api<{ token: string }>('/login', 'POST', { username, password, remember });
+        await pending.current;
+        setSessionToken(result.token, remember);
+        setIdleLoggedOut(false);
+        setActivePath('dashboard');
+        await refreshFromServer();
+        return { success: true, message: '' };
+      } catch (error) {
+        const errMsg = error instanceof Error ? error.message : '';
+        if (errMsg && !errMsg.includes('Failed to fetch') && !errMsg.includes('API is not configured')) {
+          return { success: false, message: errMsg };
+        }
+      }
     }
+
+    // Standalone fallback: works client-side without a running backend server
+    const normalizedName = username.trim().toLowerCase();
+    const foundUser = USERS.find((u) => u.username.toLowerCase() === normalizedName);
+    if (!foundUser) {
+      return {
+        success: false,
+        message: 'Username not found. Try one of: s_niyazkhan, t_issabek, m_askarova, admin',
+      };
+    }
+
+    if (!password) {
+      return { success: false, message: 'Password is required.' };
+    }
+
+    setWorkspace({
+      demoTime: true,
+      user: foundUser,
+      users: USERS,
+      courses: COURSES,
+      enrollments: ENROLLMENTS,
+      classSessions: CLASS_SESSIONS,
+      attendanceRecords: INITIAL_ATTENDANCE_RECORDS,
+      auditLogs: INITIAL_AUDIT_LOGS,
+      notifications: [],
+    });
+    setSessionToken(`mock-session-${foundUser.username}`, remember);
+    setIdleLoggedOut(false);
+    setActivePath('dashboard');
+    setServerOnline(false);
+    setWorkspaceError('');
+    return { success: true, message: '' };
   };
 
   const changePassword = async (currentPassword: string, newPassword: string, confirmPassword: string) => {

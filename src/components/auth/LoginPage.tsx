@@ -3,6 +3,8 @@ import { useApp } from '../../context/AppContext';
 import { Eye, EyeOff, ShieldCheck, ChevronDown, ChevronUp, UserCheck, AlertCircle, Building2, Globe } from 'lucide-react';
 import { Language } from '../../types';
 import { api } from '../../api/portalApi';
+import { isApiConfigured } from '../../api/attendanceApi';
+import { USERS } from '../../data/mockData';
 import type { User } from '../../types';
 
 export const LoginPage: React.FC = () => {
@@ -18,12 +20,22 @@ export const LoginPage: React.FC = () => {
   const [users, setUsers] = useState<User[]>([]);
 
   useEffect(() => {
-    if (import.meta.env.VITE_SHOW_DEMO_ACCOUNTS !== 'true') return;
     let active = true;
-    api<{ users: User[] }>('/auth/demo-accounts').then((data) => {
-      if (active) setUsers(data.users);
-    }).catch(() => undefined);
-    return () => { active = false; };
+    if (isApiConfigured) {
+      if (import.meta.env.VITE_SHOW_DEMO_ACCOUNTS === 'true') {
+        api<{ users: User[] }>('/auth/demo-accounts')
+          .then((data) => {
+            if (active) setUsers(data.users);
+          })
+          .catch(() => undefined);
+      }
+    } else {
+      // Standalone mode: provide demo users list
+      setUsers(USERS);
+    }
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleSignIn = async (event: React.FormEvent) => {
