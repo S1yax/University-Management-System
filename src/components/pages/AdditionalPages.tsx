@@ -25,6 +25,15 @@ import {
   AlertCircle,
   MapPin,
   Check,
+  Plus,
+  Trash2,
+  Heart,
+  Pin,
+  Sparkles,
+  Ticket,
+  X,
+  Tag,
+  Share2,
 } from 'lucide-react';
 import { NEWS_ITEMS } from '../../data/mockData';
 import { coursesApi, isApiConfigured } from '../../api/coursesApi';
@@ -424,32 +433,791 @@ export const TeacherRatingsPage: React.FC = () => {
   );
 };
 
-// NEWS PAGE
+// NEWS & AFISHA PAGE (KBTU App Style with Admin Posting)
 export const NewsPage: React.FC = () => {
+  const { currentUser } = useApp();
+  const [activeTab, setActiveTab] = useState<'afisha' | 'news'>('afisha');
+  const [filterCategory, setFilterCategory] = useState<string>('ALL');
+
+  // Admin / Faculty / Club Head permission check
+  // In KBTU App (kbtu.sow.kz), Saniya Niyazkhan is HEAD of ШИТиИ (103 participants)
+  const canAdminPost =
+    currentUser?.role === 'ADMIN' ||
+    currentUser?.role === 'MANAGER' ||
+    currentUser?.username === 's_niyazkhan';
+
+  // Modals
+  const [isEventModalOpen, setIsEventModalOpen] = useState(false);
+  const [isNewsModalOpen, setIsNewsModalOpen] = useState(false);
+
+  // Afisha Events State
+  interface AfishaEvent {
+    id: string;
+    title: string;
+    organizer: string;
+    date: string;
+    time: string;
+    location: string;
+    category: string;
+    description: string;
+    price: string;
+    capacity: number;
+    registeredCount: number;
+    isUserGoing: boolean;
+    needsVolunteers: boolean;
+  }
+
+  const [events, setEvents] = useState<AfishaEvent[]>([
+    {
+      id: 'ev-1',
+      title: 'HackDay KBTU 2026: AI & Smart University Systems',
+      organizer: 'Школа информационных технологий и инженерии (ШИТиИ)',
+      date: '2026-12-05',
+      time: '10:00 – 19:00',
+      location: 'Independence Hall (Main Campus)',
+      category: 'Хакатон',
+      description: 'Главный университетский хакатон осеннего семестра! 24 часа интенсивной разработки веб-сервисов, мобильных приложений и AI-моделей. Призовой фонд 1 000 000 ₸.',
+      price: 'Бесплатно',
+      capacity: 120,
+      registeredCount: 84,
+      isUserGoing: true,
+      needsVolunteers: true,
+    },
+    {
+      id: 'ev-2',
+      title: 'IT Career Fair: Big4, Kaspi & Kolesa Group',
+      organizer: 'Career Center & ШИТиИ',
+      date: '2026-12-10',
+      time: '11:00 – 16:00',
+      location: 'Атриум KBTU, Tole Bi 59',
+      category: 'Карьера',
+      description: 'Ярмарка вакансий и стажировок для студентов 2-4 курсов. Собеседования на месте, review резюме и подарки от партнеров.',
+      price: 'Бесплатно',
+      capacity: 300,
+      registeredCount: 215,
+      isUserGoing: false,
+      needsVolunteers: false,
+    },
+    {
+      id: 'ev-3',
+      title: 'GameDev Workshop: Unity 3D & Shaders in Practice',
+      organizer: 'KBTU GameDev Club',
+      date: '2026-12-12',
+      time: '17:00 – 19:30',
+      location: 'Компьютерный класс 280',
+      category: 'Воркшоп',
+      description: 'Практический воркшоп по созданию шейдеров и оптимизации физики в Unity Engine от преподавателей кафедры и менторов сообщества.',
+      price: 'Бесплатно',
+      capacity: 40,
+      registeredCount: 38,
+      isUserGoing: false,
+      needsVolunteers: false,
+    },
+    {
+      id: 'ev-4',
+      title: 'Academic Mobility 2027: Europe & Asia Universities',
+      organizer: 'International Relations Office',
+      date: '2026-12-15',
+      time: '15:00 – 17:00',
+      location: 'Аудитория 442',
+      category: 'Академическое',
+      description: 'Информационная сессия по программам обмена Erasmus+ и академической мобильности в вузы Германии, Южной Кореи и Польши на весенний семестр.',
+      price: 'Бесплатно',
+      capacity: 80,
+      registeredCount: 56,
+      isUserGoing: true,
+      needsVolunteers: false,
+    },
+  ]);
+
+  // News State
+  interface NewsPost {
+    id: string;
+    title: string;
+    content: string;
+    tag: 'Новости' | 'Набор' | 'Итоги' | 'Кастинг';
+    author: string;
+    date: string;
+    isPinned: boolean;
+    likes: number;
+    hasLiked: boolean;
+    views: number;
+  }
+
+  const [posts, setPosts] = useState<NewsPost[]>([
+    {
+      id: 'post-1',
+      title: 'ШИТиИ: Открыт набор в менторскую программу и студсовет Spring 2027!',
+      content: 'Хочешь помогать первокурсникам осваивать программирование, организовывать хакатоны и представлять интересы факультета? Заполняй анкету отбора до 8 декабря!',
+      tag: 'Набор',
+      author: 'Школа информационных технологий и инженерии',
+      date: '2026-11-28',
+      isPinned: true,
+      likes: 42,
+      hasLiked: true,
+      views: 380,
+    },
+    {
+      id: 'post-2',
+      title: 'Midterm Examination Schedule & Attendance Clearance Rules',
+      content: 'Students must maintain at least 80% attendance in all lecture and seminar sessions to be admitted to midterm assessments. Please verify your electronic attendance records in the UMS portal.',
+      tag: 'Новости',
+      author: 'Academic Registrar Office',
+      date: '2026-10-28',
+      isPinned: false,
+      likes: 19,
+      hasLiked: false,
+      views: 520,
+    },
+    {
+      id: 'post-3',
+      title: 'Team 39 Database Architecture Check-up Presentation',
+      content: 'Team 39 (Monday group) successfully defended the UMS attendance tracking relational schema with GPS classroom centroid verification and 3NF normalization.',
+      tag: 'Итоги',
+      author: 'Ainur Issabek, BIS201 Instructor',
+      date: '2026-10-26',
+      isPinned: false,
+      likes: 31,
+      hasLiked: false,
+      views: 290,
+    },
+  ]);
+
+  // New Event Form State
+  const [newEventTitle, setNewEventTitle] = useState('');
+  const [newEventOrganizer, setNewEventOrganizer] = useState(
+    currentUser?.role === 'ADMIN' ? 'Администрация КБТУ' : 'ШИТиИ (Руководитель)'
+  );
+  const [newEventDate, setNewEventDate] = useState('2026-12-20');
+  const [newEventTime, setNewEventTime] = useState('16:00 – 18:00');
+  const [newEventLocation, setNewEventLocation] = useState('Hall 301');
+  const [newEventCategory, setNewEventCategory] = useState('Мероприятие');
+  const [newEventDesc, setNewEventDesc] = useState('');
+  const [newEventCapacity, setNewEventCapacity] = useState('50');
+  const [newEventVolunteers, setNewEventVolunteers] = useState(false);
+
+  // New News Post Form State
+  const [newPostTitle, setNewPostTitle] = useState('');
+  const [newPostContent, setNewPostContent] = useState('');
+  const [newPostTag, setNewPostTag] = useState<'Новости' | 'Набор' | 'Итоги' | 'Кастинг'>('Новости');
+  const [newPostPinned, setNewPostPinned] = useState(false);
+
+  // Handlers
+  const handleToggleRSVP = (eventId: string) => {
+    setEvents((prev) =>
+      prev.map((ev) => {
+        if (ev.id !== eventId) return ev;
+        const nextState = !ev.isUserGoing;
+        return {
+          ...ev,
+          isUserGoing: nextState,
+          registeredCount: nextState ? ev.registeredCount + 1 : Math.max(0, ev.registeredCount - 1),
+        };
+      })
+    );
+  };
+
+  const handleToggleLike = (postId: string) => {
+    setPosts((prev) =>
+      prev.map((p) => {
+        if (p.id !== postId) return p;
+        const nextState = !p.hasLiked;
+        return {
+          ...p,
+          hasLiked: nextState,
+          likes: nextState ? p.likes + 1 : p.likes - 1,
+        };
+      })
+    );
+  };
+
+  const handleDeleteEvent = (id: string) => {
+    setEvents((prev) => prev.filter((ev) => ev.id !== id));
+  };
+
+  const handleDeletePost = (id: string) => {
+    setPosts((prev) => prev.filter((p) => p.id !== id));
+  };
+
+  const handleCreateEvent = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newEventTitle.trim()) return;
+
+    const newEv: AfishaEvent = {
+      id: `ev-${Date.now()}`,
+      title: newEventTitle.trim(),
+      organizer: newEventOrganizer.trim() || 'ШИТиИ',
+      date: newEventDate,
+      time: newEventTime,
+      location: newEventLocation,
+      category: newEventCategory,
+      description: newEventDesc.trim() || 'Описание события отсутствует.',
+      price: 'Бесплатно',
+      capacity: parseInt(newEventCapacity, 10) || 50,
+      registeredCount: 1,
+      isUserGoing: true,
+      needsVolunteers: newEventVolunteers,
+    };
+
+    setEvents([newEv, ...events]);
+    setIsEventModalOpen(false);
+    setNewEventTitle('');
+    setNewEventDesc('');
+  };
+
+  const handleCreatePost = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newPostTitle.trim()) return;
+
+    const newP: NewsPost = {
+      id: `post-${Date.now()}`,
+      title: newPostTitle.trim(),
+      content: newPostContent.trim(),
+      tag: newPostTag,
+      author: currentUser?.fullName ? `${currentUser.fullName} (${currentUser.role})` : 'ШИТиИ (Руководитель)',
+      date: new Date().toISOString().split('T')[0],
+      isPinned: newPostPinned,
+      likes: 1,
+      hasLiked: true,
+      views: 12,
+    };
+
+    setPosts([newP, ...posts]);
+    setIsNewsModalOpen(false);
+    setNewPostTitle('');
+    setNewPostContent('');
+  };
+
+  const filteredEvents = events.filter((ev) => {
+    if (filterCategory === 'ALL') return true;
+    return ev.category === filterCategory;
+  });
+
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-12">
-      <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 sm:p-6 shadow-sm">
-        <h2 className="text-xl font-extrabold text-[#0F1F3D]">KBTU Official News Feed</h2>
-        <p className="text-xs text-slate-500 mt-1">Announcements, academic deadlines & campus events</p>
+      {/* Top Banner & Tab Switcher */}
+      <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2 mb-1">
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#E8F0FE] text-[#0B3D91] border border-[#D6E2F5]">
+              KBTU APP • KBTU.SOW.KZ
+            </span>
+            {canAdminPost && (
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-purple-50 text-purple-700 border border-purple-200">
+                Руководитель / Админ доступ
+              </span>
+            )}
+          </div>
+          <h2 className="text-2xl font-black text-[#0F1F3D]">
+            {activeTab === 'afisha' ? 'Афиша и события кампуса' : 'Новости и анонсы KBTU'}
+          </h2>
+          <p className="text-xs text-slate-500 mt-1">
+            {activeTab === 'afisha'
+              ? 'Все студенческие мероприятия, хакатоны, мастер-классы и ярмарки вакансий'
+              : 'Официальные новости университета, публикации клубов и академические анонсы'}
+          </p>
+        </div>
+
+        {/* Action Buttons & Tabs */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          {/* Tab Selector */}
+          <div className="bg-[#F5F8FD] p-1 rounded-xl border border-[#D6E2F5] flex items-center">
+            <button
+              type="button"
+              onClick={() => setActiveTab('afisha')}
+              className={`px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+                activeTab === 'afisha'
+                  ? 'bg-[#0B3D91] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-[#0B3D91]'
+              }`}
+            >
+              Афиша
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('news')}
+              className={`px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+                activeTab === 'news'
+                  ? 'bg-[#0B3D91] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-[#0B3D91]'
+              }`}
+            >
+              Новости
+            </button>
+          </div>
+
+          {/* Admin Publish Buttons */}
+          {canAdminPost && (
+            <div className="flex items-center gap-2">
+              {activeTab === 'afisha' ? (
+                <button
+                  type="button"
+                  onClick={() => setIsEventModalOpen(true)}
+                  className="px-3.5 py-2 bg-[#0B3D91] hover:bg-[#0A3278] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Создать событие</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setIsNewsModalOpen(true)}
+                  className="px-3.5 py-2 bg-[#0B3D91] hover:bg-[#0A3278] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Новый пост</span>
+                </button>
+              )}
+            </div>
+          )}
+        </div>
       </div>
 
-      <div className="space-y-4">
-        {NEWS_ITEMS.map((item) => (
-          <div key={item.id} className="bg-white rounded-xl border border-[#D6E2F5] p-5 shadow-sm space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="px-2 py-0.5 rounded-full font-bold bg-[#E8F0FE] text-[#0B3D91]">
-                {item.category}
-              </span>
-              <span className="text-slate-400 font-medium">{item.date}</span>
-            </div>
-            <h3 className="font-extrabold text-base text-[#0F1F3D]">{item.title}</h3>
-            <p className="text-xs text-slate-600 leading-relaxed">{item.summary}</p>
-            <div className="text-[11px] text-slate-400 pt-2 border-t border-[#D6E2F5]">
-              Published by: {item.author}
-            </div>
+      {/* AFISHA VIEW */}
+      {activeTab === 'afisha' && (
+        <div className="space-y-6">
+          {/* Category Filter Pills */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+            {['ALL', 'Хакатон', 'Карьера', 'Воркшоп', 'Академическое', 'Мероприятие'].map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setFilterCategory(cat)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+                  filterCategory === cat
+                    ? 'bg-[#0B3D91] text-white shadow-xs'
+                    : 'bg-white border border-[#D6E2F5] text-slate-600 hover:border-[#0B3D91]'
+                }`}
+              >
+                {cat === 'ALL' ? 'Все события' : cat}
+              </button>
+            ))}
           </div>
-        ))}
-      </div>
+
+          {/* Events Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {filteredEvents.map((ev) => (
+              <div
+                key={ev.id}
+                className="bg-white rounded-2xl border border-[#D6E2F5] p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition-all relative overflow-hidden group"
+              >
+                <div className="space-y-3">
+                  {/* Top Bar of Event Card */}
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-[#E8F0FE] text-[#0B3D91]">
+                        {ev.category}
+                      </span>
+                      {ev.needsVolunteers && (
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                          Нужны волонтёры
+                        </span>
+                      )}
+                    </div>
+                    {canAdminPost && (
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteEvent(ev.id)}
+                        className="text-slate-400 hover:text-red-600 p-1 rounded-lg transition-colors cursor-pointer"
+                        title="Удалить событие"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Title & Organizer */}
+                  <div>
+                    <h3 className="text-base font-extrabold text-[#0F1F3D] leading-snug group-hover:text-[#0B3D91] transition-colors">
+                      {ev.title}
+                    </h3>
+                    <p className="text-[11px] font-semibold text-slate-400 mt-0.5">
+                      {ev.organizer}
+                    </p>
+                  </div>
+
+                  {/* Details Badges */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-600 bg-[#F5F8FD] p-3 rounded-xl border border-[#D6E2F5]">
+                    <div className="flex items-center gap-2 truncate">
+                      <Calendar className="w-3.5 h-3.5 text-[#0B3D91] shrink-0" />
+                      <span className="truncate">{ev.date} • {ev.time}</span>
+                    </div>
+                    <div className="flex items-center gap-2 truncate">
+                      <MapPin className="w-3.5 h-3.5 text-[#0B3D91] shrink-0" />
+                      <span className="truncate">{ev.location}</span>
+                    </div>
+                    <div className="flex items-center gap-2 truncate">
+                      <Ticket className="w-3.5 h-3.5 text-[#0B3D91] shrink-0" />
+                      <span>{ev.price}</span>
+                    </div>
+                    <div className="flex items-center gap-2 truncate">
+                      <Users className="w-3.5 h-3.5 text-[#0B3D91] shrink-0" />
+                      <span>Идут: <strong>{ev.registeredCount}</strong> / {ev.capacity}</span>
+                    </div>
+                  </div>
+
+                  {/* Description */}
+                  <p className="text-xs text-slate-600 leading-relaxed line-clamp-3">
+                    {ev.description}
+                  </p>
+                </div>
+
+                {/* Footer Action */}
+                <div className="pt-4 mt-3 border-t border-[#D6E2F5] flex items-center justify-between gap-3">
+                  <span className="text-[11px] font-bold text-slate-400">
+                    Осталось мест: {Math.max(0, ev.capacity - ev.registeredCount)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleToggleRSVP(ev.id)}
+                    className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                      ev.isUserGoing
+                        ? 'bg-emerald-600 text-white shadow-xs'
+                        : 'bg-[#0B3D91] hover:bg-[#0A3278] text-white shadow-xs'
+                    }`}
+                  >
+                    {ev.isUserGoing ? (
+                      <>
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>Вы идёте</span>
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Иду!</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* NEWS VIEW */}
+      {activeTab === 'news' && (
+        <div className="space-y-4">
+          {posts.map((post) => (
+            <div
+              key={post.id}
+              className={`bg-white rounded-2xl border p-5 sm:p-6 shadow-xs space-y-3 transition-all ${
+                post.isPinned ? 'border-[#0B3D91] bg-blue-50/20' : 'border-[#D6E2F5]'
+              }`}
+            >
+              {/* Post Header */}
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-xl bg-[#0B3D91] text-white flex items-center justify-center font-black text-xs">
+                    {post.author.charAt(0)}
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-extrabold text-[#0F1F3D]">{post.author}</h4>
+                    <span className="text-[10px] text-slate-400 font-medium">{post.date}</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  {post.isPinned && (
+                    <span className="flex items-center gap-1 text-[10px] font-bold text-[#0B3D91] bg-[#E8F0FE] px-2 py-0.5 rounded-full">
+                      <Pin className="w-3 h-3" />
+                      Закреплено
+                    </span>
+                  )}
+                  <span
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                      post.tag === 'Набор'
+                        ? 'bg-amber-100 text-amber-800'
+                        : post.tag === 'Итоги'
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : post.tag === 'Кастинг'
+                        ? 'bg-purple-100 text-purple-800'
+                        : 'bg-blue-100 text-blue-800'
+                    }`}
+                  >
+                    {post.tag}
+                  </span>
+                  {canAdminPost && (
+                    <button
+                      type="button"
+                      onClick={() => handleDeletePost(post.id)}
+                      className="text-slate-400 hover:text-red-600 p-1 rounded-lg transition-colors cursor-pointer"
+                      title="Удалить пост"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Title & Body */}
+              <div>
+                <h3 className="text-base font-extrabold text-[#0F1F3D]">{post.title}</h3>
+                <p className="text-xs text-slate-600 leading-relaxed mt-1.5 whitespace-pre-line">
+                  {post.content}
+                </p>
+              </div>
+
+              {/* Reactions & Views Footer */}
+              <div className="pt-3 border-t border-[#D6E2F5] flex items-center justify-between text-xs text-slate-500">
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => handleToggleLike(post.id)}
+                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-bold transition-colors cursor-pointer ${
+                      post.hasLiked
+                        ? 'bg-red-50 text-red-600'
+                        : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
+                    }`}
+                  >
+                    <Heart className={`w-3.5 h-3.5 ${post.hasLiked ? 'fill-red-600' : ''}`} />
+                    <span>{post.likes}</span>
+                  </button>
+                  <span className="text-[11px] text-slate-400 font-medium">
+                    {post.views} просмотров
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 text-slate-400 text-xs">
+                  <MessageSquare className="w-3.5 h-3.5" />
+                  <span>Обсуждение в Telegram</span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* CREATE EVENT MODAL (Admin Only) */}
+      {isEventModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+          <div className="bg-white rounded-2xl border border-[#D6E2F5] shadow-2xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-[#D6E2F5] pb-3">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-[#0B3D91]" />
+                <h3 className="text-lg font-black text-[#0F1F3D]">Новое событие в Афишу</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsEventModalOpen(false)}
+                className="text-slate-400 hover:text-slate-600 p-1"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateEvent} className="space-y-3.5 text-xs">
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Название события *</label>
+                <input
+                  type="text"
+                  required
+                  value={newEventTitle}
+                  onChange={(e) => setNewEventTitle(e.target.value)}
+                  placeholder="Например: HackDay KBTU или Воркшоп по React"
+                  className="w-full px-3 py-2 border border-[#D6E2F5] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B3D91]"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Дата проведения</label>
+                  <input
+                    type="date"
+                    value={newEventDate}
+                    onChange={(e) => setNewEventDate(e.target.value)}
+                    className="w-full px-3 py-2 border border-[#D6E2F5] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B3D91]"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Время (начало – конец)</label>
+                  <input
+                    type="text"
+                    value={newEventTime}
+                    onChange={(e) => setNewEventTime(e.target.value)}
+                    placeholder="16:00 – 19:00"
+                    className="w-full px-3 py-2 border border-[#D6E2F5] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B3D91]"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Место / Локация</label>
+                  <input
+                    type="text"
+                    value={newEventLocation}
+                    onChange={(e) => setNewEventLocation(e.target.value)}
+                    placeholder="Hall 301, Атриум или онлайн"
+                    className="w-full px-3 py-2 border border-[#D6E2F5] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B3D91]"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Категория</label>
+                  <select
+                    value={newEventCategory}
+                    onChange={(e) => setNewEventCategory(e.target.value)}
+                    className="w-full px-3 py-2 border border-[#D6E2F5] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B3D91]"
+                  >
+                    <option value="Хакатон">Хакатон</option>
+                    <option value="Карьера">Карьера</option>
+                    <option value="Воркшоп">Воркшоп</option>
+                    <option value="Академическое">Академическое</option>
+                    <option value="Мероприятие">Мероприятие</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Организатор / Клуб</label>
+                <input
+                  type="text"
+                  value={newEventOrganizer}
+                  onChange={(e) => setNewEventOrganizer(e.target.value)}
+                  className="w-full px-3 py-2 border border-[#D6E2F5] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B3D91]"
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Описание события</label>
+                <textarea
+                  rows={3}
+                  value={newEventDesc}
+                  onChange={(e) => setNewEventDesc(e.target.value)}
+                  placeholder="Расскажите о программе, спикерах и требованиях..."
+                  className="w-full px-3 py-2 border border-[#D6E2F5] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B3D91]"
+                />
+              </div>
+
+              <div className="flex items-center justify-between pt-1">
+                <label className="flex items-center gap-2 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={newEventVolunteers}
+                    onChange={(e) => setNewEventVolunteers(e.target.checked)}
+                    className="w-4 h-4 rounded text-[#0B3D91]"
+                  />
+                  <span className="font-semibold text-slate-700">Требуются волонтёры</span>
+                </label>
+                <div className="flex items-center gap-2">
+                  <span className="font-semibold text-slate-700">Лимит мест:</span>
+                  <input
+                    type="number"
+                    value={newEventCapacity}
+                    onChange={(e) => setNewEventCapacity(e.target.value)}
+                    className="w-20 px-2 py-1 border border-[#D6E2F5] rounded-lg text-center"
+                  />
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-[#D6E2F5] flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsEventModalOpen(false)}
+                  className="px-4 py-2 border border-[#D6E2F5] rounded-xl font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                >
+                  Отмена
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 bg-[#0B3D91] hover:bg-[#0A3278] text-white rounded-xl font-bold shadow-xs cursor-pointer"
+                >
+                  Опубликовать в Афишу
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* CREATE NEWS POST MODAL (Admin Only) */}
+      {isNewsModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+          <div className="bg-white rounded-2xl border border-[#D6E2F5] shadow-2xl max-w-lg w-full p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#D6E2F5] pb-3">
+              <div className="flex items-center gap-2">
+                <Newspaper className="w-5 h-5 text-[#0B3D91]" />
+                <h3 className="text-lg font-black text-[#0F1F3D]">Новый пост в ленту новостей</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsNewsModalOpen(false)}
+                className="text-slate-400 hover:text-slate-600 p-1"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreatePost} className="space-y-3.5 text-xs">
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Заголовок новости *</label>
+                <input
+                  type="text"
+                  required
+                  value={newPostTitle}
+                  onChange={(e) => setNewPostTitle(e.target.value)}
+                  placeholder="Заголовок публикации..."
+                  className="w-full px-3 py-2 border border-[#D6E2F5] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B3D91]"
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Текст публикации *</label>
+                <textarea
+                  rows={4}
+                  required
+                  value={newPostContent}
+                  onChange={(e) => setNewPostContent(e.target.value)}
+                  placeholder="Что нового произошло на кампусе? Опишите подробнее..."
+                  className="w-full px-3 py-2 border border-[#D6E2F5] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B3D91]"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Метка (Тег)</label>
+                  <select
+                    value={newPostTag}
+                    onChange={(e) => setNewPostTag(e.target.value as any)}
+                    className="w-full px-3 py-2 border border-[#D6E2F5] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B3D91]"
+                  >
+                    <option value="Новости">Новости</option>
+                    <option value="Набор">Набор</option>
+                    <option value="Итоги">Итоги</option>
+                    <option value="Кастинг">Кастинг</option>
+                  </select>
+                </div>
+                <div className="flex items-center pt-5">
+                  <label className="flex items-center gap-2 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={newPostPinned}
+                      onChange={(e) => setNewPostPinned(e.target.checked)}
+                      className="w-4 h-4 rounded text-[#0B3D91]"
+                    />
+                    <span className="font-semibold text-slate-700">Закрепить наверху</span>
+                  </label>
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-[#D6E2F5] flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsNewsModalOpen(false)}
+                  className="px-4 py-2 border border-[#D6E2F5] rounded-xl font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                >
+                  Отмена
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 bg-[#0B3D91] hover:bg-[#0A3278] text-white rounded-xl font-bold shadow-xs cursor-pointer"
+                >
+                  Опубликовать новость
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
