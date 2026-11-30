@@ -15,7 +15,7 @@ export const USERS: User[] = [
     gpa: 2.81,
     creditsEnrolled: 18,
     department: 'School of Information Technology and Engineering',
-    phone: '+7 747 200 7309',
+    phone: '+7 701 555 1926',
   },
   {
     id: 'u-2',

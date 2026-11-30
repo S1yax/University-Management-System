@@ -39,7 +39,7 @@ erDiagram
         varchar major "6B06101 Информационные системы"
         int year_of_study "1..4"
         numeric gpa "2.81"
-        varchar phone "+7 747 200 7309"
+        varchar phone "+7 701 555 1926"
         timestamp created_at
     }
 
