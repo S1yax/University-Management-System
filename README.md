@@ -12,7 +12,7 @@
 | Student ID | GitHub username | My contribution |
 |---|---|---|
 | 24B031926 | S1yax | Systems analysis and requirements; Uninet-style portal interface, GPS attendance pages, system analysis document. |
-| 24B031901 | Nurlybay-Mubarak | Data and database: PostgreSQL schema, seed data, dashboard views, Express API for the hourly tracker, course registration and attestation, database tests. |
+| 24B031901 | Nurlybay-Mubarak | Data and database: PostgreSQL schema, seed data, dashboard views, Express API for the hourly tracker, course registration and attestation, login account and password tables (history of 3, lockout after 5 mistakes), database tests. |
 | 25B032145 | yuelrv | Application and development: shared Supabase data for the four role dashboards and portal authorization. |
 | 24B031666 | aluabagdat | Architecture and security: server-side authentication, password policy, roles (RBAC), account blocking and inactivity limit, profile and security pages. |
 | 24B031787 | AmirZholdasali | Testing, analytics and integration: GPS accuracy check, campus-network flag, 300-student load test, coordinate-match test, API tests. |
