@@ -465,11 +465,12 @@ export const CourseMaterialsPage: React.FC = () => {
 // ==========================================
 export const ExamSchedulePage: React.FC = () => {
   const exams = [
-    { course: 'BIS201 Basics of Information Systems', date: '14 Nov 2026', time: '10:00 – 12:00', room: 'Hall 301', type: 'Written & Project Defense', proctor: 'Ainur Issabek' },
-    { course: 'DB202 Database Systems & SQL', date: '16 Nov 2026', time: '14:00 – 16:00', room: 'Computer Lab 204', type: 'Computer SQL Test', proctor: 'Miras Asubay' },
-    { course: 'CS101 Introduction to Computer Science', date: '18 Nov 2026', time: '09:00 – 11:00', room: 'Auditorium 442', type: 'Written Examination', proctor: 'Arman Myrzakanurov' },
-    { course: 'MATH101 Discrete Mathematics', date: '20 Nov 2026', time: '11:00 – 13:00', room: 'Hall 301', type: 'Written Examination', proctor: 'Bolat Talgatov' },
-    { course: 'NET203 Computer Networks', date: '22 Nov 2026', time: '13:00 – 15:00', room: 'Lab 204', type: 'Packet Tracer Lab Exam', proctor: 'Arman Myrzakanurov' },
+    { code: 'CSCI2208', course: 'Software Engineering', date: '14 Dec 2026 (Mon)', time: '13:00 – 16:00', room: 'Independence Hall', type: 'In-person Written Exam', proctor: 'Aldamuratov Z.' },
+    { code: 'INFT3106', course: 'Fundamentals of Business for Information Systems', date: '17 Dec 2026 (Thu)', time: '17:00 – 20:00', room: 'Auditorium 444', type: 'In-person Final Assessment', proctor: 'Kuzbakov Y.' },
+    { code: 'CSCI1402', course: 'Unity Game Engine I', date: '18 Dec 2026 (Fri)', time: '17:00 – 20:00', room: 'Auditorium 404', type: 'In-person Lab Defense', proctor: 'Tuchashvili D.' },
+    { code: 'INFT4111.', course: 'Cyber Security Fundamentals', date: '25 Dec 2026 (Fri)', time: '17:00 – 20:00', room: 'Auditorium 365', type: 'In-person Examination', proctor: 'Davletov R.' },
+    { code: 'LAN11102', course: 'Academic Speaking (B1-B2)', date: '29 Dec 2026 (Tue)', time: '09:00 – 12:00', room: 'Auditorium 336', type: 'Oral Defense & Examination', proctor: 'Zhubanova S.' },
+    { code: 'INFT3107', course: 'Basics of Information Systems', date: '30 Dec 2026 (Wed)', time: '18:00 – 20:00', room: 'Онлайн (Online)', type: 'Online Project & Exam', proctor: 'Issabek A.' },
   ];
 
   return (
@@ -477,7 +478,7 @@ export const ExamSchedulePage: React.FC = () => {
       <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-black text-[#0F1F3D]">Midterm & Final Examination Timetable</h2>
-          <p className="text-xs text-slate-500 mt-1">Fall 2026 Official KBTU Exam Session • Main Campus (Tole Bi 59)</p>
+          <p className="text-xs text-slate-500 mt-1">Fall 2026–2027 Official KBTU Exam Session • Main Campus (Tole Bi 59)</p>
         </div>
         <div className="px-3 py-1.5 bg-blue-50 text-[#0B3D91] border border-blue-200 rounded-xl text-xs font-bold">
           ID Card Required
@@ -492,7 +493,10 @@ export const ExamSchedulePage: React.FC = () => {
                 <span className="text-xs font-extrabold text-[#0B3D91] bg-[#E8F0FE] px-2 py-0.5 rounded">
                   {ex.date}
                 </span>
-                <h3 className="text-sm font-bold text-[#0F1F3D] mt-2">{ex.course}</h3>
+                <h3 className="text-sm font-bold text-[#0F1F3D] mt-2">
+                  <span className="text-slate-400 font-mono text-xs mr-1.5">{ex.code}</span>
+                  {ex.course}
+                </h3>
               </div>
               <span className="text-xs font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
                 {ex.room}
@@ -510,7 +514,7 @@ export const ExamSchedulePage: React.FC = () => {
               </div>
               <div className="flex items-center gap-1.5">
                 <User className="w-3.5 h-3.5 text-[#0B3D91]" />
-                <span>Экзаменатор: <strong>{ex.proctor}</strong></span>
+                <span>Экзаменатор / Проктор: <strong>{ex.proctor}</strong></span>
               </div>
             </div>
           </div>
@@ -526,13 +530,12 @@ export const ExamSchedulePage: React.FC = () => {
 export const DisciplineSchedulePage: React.FC = () => {
   const [search, setSearch] = useState('');
   const allDisciplines = [
-    { code: 'BIS201', name: 'Basics of Information Systems', credits: 5, faculty: 'SITE', room: 'Hall 301', time: 'Mon 16:00 – 19:00', instructor: 'Ainur Issabek' },
-    { code: 'DB202', name: 'Database Systems & SQL', credits: 5, faculty: 'SITE', room: 'Lab 204', time: 'Tue 14:00 – 17:00', instructor: 'Miras Asubay' },
-    { code: 'CS101', name: 'Introduction to Computer Science', credits: 6, faculty: 'SITE', room: 'Aud 442', time: 'Wed 10:00 – 13:00', instructor: 'Arman Myrzakanurov' },
-    { code: 'NET203', name: 'Computer Networks', credits: 5, faculty: 'SITE', room: 'Aud 442', time: 'Thu 11:00 – 14:00', instructor: 'Arman Myrzakanurov' },
-    { code: 'MATH101', name: 'Discrete Mathematics', credits: 5, faculty: 'SITE', room: 'Hall 301', time: 'Fri 09:00 – 12:00', instructor: 'Ainur Issabek' },
-    { code: 'FIN201', name: 'Corporate Finance', credits: 5, faculty: 'Business School', room: 'Aud 210', time: 'Wed 14:00 – 17:00', instructor: 'Dana Sadykova' },
-    { code: 'ENG102', name: 'Academic English (Level B2)', credits: 3, faculty: 'General Education', room: 'Aud 118', time: 'Tue 09:00 – 12:00', instructor: 'Elena Kim' },
+    { code: 'LAN11102', name: 'Academic Speaking (B1-B2)', credits: 5, faculty: 'SITE', room: 'Room 228', time: 'Mon, Wed, Fri 08:00 – 09:00', instructor: 'Жубанова Ш.' },
+    { code: 'INFT3107', name: 'Basics of Information Systems', credits: 5, faculty: 'SITE', room: 'Room 726', time: 'Mon 16:00 – 19:00', instructor: 'Исабек А.' },
+    { code: 'INFT3106', name: 'Fundamentals of Business for Information Systems', credits: 5, faculty: 'SITE', room: 'Room 382', time: 'Tue 16:00 – 19:00', instructor: 'Кузбаков Е.' },
+    { code: 'CSCI2208', name: 'Software Engineering', credits: 5, faculty: 'SITE', room: 'Room 404', time: 'Thu 09:00 – 12:00', instructor: 'Алдамуратов Ж.' },
+    { code: 'CSCI1402', name: 'Unity Game Engine I', credits: 5, faculty: 'SITE', room: 'Room 280 / 428', time: 'Thu 17:00 – 18:00, Fri 19:00 – 21:00', instructor: 'Войтович И. / Тучашвили Д.' },
+    { code: 'INFT4111.', name: 'Cyber Security Fundamentals', credits: 5, faculty: 'SITE', room: 'Room 428 / UniX', time: 'Fri 11:00 – 13:00, Sun 16:00 – 17:00', instructor: 'Давлетов Р.' },
   ];
 
   const filtered = allDisciplines.filter(

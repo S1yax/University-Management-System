@@ -96,6 +96,74 @@
       }
     ]
   },
+  "examSchedule": [
+    {
+      "date": "2026-12-14",
+      "dayOfWeek": "Monday",
+      "startTime": "13:00",
+      "endTime": "16:00",
+      "courseCode": "CSCI2208",
+      "courseTitle": "Software Engineering",
+      "room": "Independence hall",
+      "deliveryMode": "in-person",
+      "teacherProctor": "Aldamuratov Z."
+    },
+    {
+      "date": "2026-12-17",
+      "dayOfWeek": "Thursday",
+      "startTime": "17:00",
+      "endTime": "20:00",
+      "courseCode": "INFT3106",
+      "courseTitle": "Fundamentals of Business for Information Systems",
+      "room": "Auditorium 444",
+      "deliveryMode": "in-person",
+      "teacherProctor": "Kuzbakov Y."
+    },
+    {
+      "date": "2026-12-18",
+      "dayOfWeek": "Friday",
+      "startTime": "17:00",
+      "endTime": "20:00",
+      "courseCode": "CSCI1402",
+      "courseTitle": "Unity Game Engine I",
+      "room": "Auditorium 404",
+      "deliveryMode": "in-person",
+      "teacherProctor": "Tuchashvili D."
+    },
+    {
+      "date": "2026-12-25",
+      "dayOfWeek": "Friday",
+      "startTime": "17:00",
+      "endTime": "20:00",
+      "courseCode": "INFT4111.",
+      "courseTitle": "Cyber Security Fundamentals",
+      "room": "Auditorium 365",
+      "deliveryMode": "in-person",
+      "teacherProctor": "Davletov R."
+    },
+    {
+      "date": "2026-12-29",
+      "dayOfWeek": "Tuesday",
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "courseCode": "LAN11102",
+      "courseTitle": "Academic Speaking (B1-B2)",
+      "room": "Auditorium 336",
+      "deliveryMode": "in-person",
+      "teacherProctor": "Zhubanova S."
+    },
+    {
+      "date": "2026-12-30",
+      "dayOfWeek": "Wednesday",
+      "startTime": "18:00",
+      "endTime": "20:00",
+      "courseCode": "INFT3107",
+      "courseTitle": "Basics of Information Systems",
+      "room": "Онлайн (Online)",
+      "deliveryMode": "online",
+      "teacherProctor": "Issabek A."
+    }
+  ],
   "weeklySchedule": [
     { "day": "Mon", "time": "08:00-09:00", "code": "LAN11102", "title": "Академиялық сөйлесу (B1-B2)", "instructor": "Жубанова Ш.А.", "type": "Practice", "room": "228" },
     { "day": "Mon", "time": "16:00-17:00", "code": "INFT3107", "title": "Ақпараттық жүйелер негіздері", "instructor": "Исабек А..", "type": "Lecture", "room": "726" },
