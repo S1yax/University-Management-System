@@ -30,7 +30,7 @@ A role-based portal for students, teachers, managers and administrators. Student
 | Search | Works: search in teacher attendance and audit pages | [LiveAttendancePage.tsx](src/components/teacher/LiveAttendancePage.tsx), [AuditLogPage.tsx](src/components/admin/AuditLogPage.tsx) |
 | Admin panel | Works: manage users, courses, rooms, schedules and other records | [ManagementPage.tsx](src/components/admin/ManagementPage.tsx) |
 
-How to run the system: see **Run locally** below. Demo data is in [database/02_seed.sql](database/02_seed.sql). AI use is described in [AI_USAGE.md](AI_USAGE.md).
+How to run the system: see **Run locally** below. Demo data is in [seed/](seed/) ([seed/02_seed.sql](seed/02_seed.sql)); documents (aim, competitors, SWOT, use-case and ER diagrams) are in [docs/](docs/). AI use is described in [AI_USAGE.md](AI_USAGE.md).
 
 ## About the project
 
