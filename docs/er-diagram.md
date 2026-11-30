@@ -1,224 +1,241 @@
-# Relational Data Model & ER Diagram (Database Schema & ERD)
-**Project:** KBTU University Management System (UMS)  
-**Team:** Team 39  
-**Course:** BIS201 — Basics of Information Systems  
-**RDBMS Target:** PostgreSQL 16+ / Supabase  
-**Normalization:** Third Normal Form (3NF)  
+# ER Diagram and Data Model
+
+**Project:** KBTU University Management System (UMS)
+**Team:** Team 39
+**Course:** BIS201 — Basics of Information Systems
+**Database:** PostgreSQL 16 / Supabase
+
+This diagram is made from the real database code:
+
+- academic tables: [`database/01_schema.sql`](../database/01_schema.sql)
+- portal tables: [`database/migrations/06_portal.sql`](../database/migrations/06_portal.sql)
+
+Demo data for these tables is in [`seed/02_seed.sql`](../seed/02_seed.sql).
 
 ---
 
-## 1. Entity-Relationship Diagram (Mermaid ERD)
+## 1. Academic database (`01_schema.sql`)
+
+10 tables: people, rooms, courses, registration, lessons, check-ins, grades and login accounts.
 
 ```mermaid
 erDiagram
-    PORTAL_USERS ||--o| USER_CREDENTIALS : "has security profile"
-    PORTAL_USERS ||--o{ PASSWORD_HISTORY : "retains previous hashes"
-    PORTAL_USERS ||--o{ ENROLLMENTS : "registers into"
-    PORTAL_USERS ||--o{ ATTENDANCE_RECORDS : "generates check-ins"
-    PORTAL_USERS ||--o{ ATTESTATIONS : "receives grades"
-    PORTAL_USERS ||--o{ AUDIT_LOGS : "triggers actions"
-    PORTAL_USERS ||--o{ AFISHA_EVENTS : "organizes / attends"
-    PORTAL_USERS ||--o{ NEWS_POSTS : "publishes"
-
+    TEACHERS ||--o{ COURSES : "teaches"
+    ROOMS ||--o{ COURSES : "weekly room"
     ROOMS ||--o{ CLASS_SESSIONS : "hosts"
-    ROOMS ||--o{ AFISHA_EVENTS : "locates"
+    COURSES ||--o{ CLASS_SESSIONS : "has lessons"
+    STUDENTS ||--o{ ENROLLMENTS : "registers"
+    COURSES ||--o{ ENROLLMENTS : "is taken in"
+    ENROLLMENTS ||--o| ATTESTATION : "gets points"
+    CLASS_SESSIONS ||--o{ ATTENDANCE_RECORDS : "check-ins in hours 1-3"
+    STUDENTS ||--o{ ATTENDANCE_RECORDS : "checks in"
+    STUDENTS ||--o| USER_CREDENTIALS : "login account"
+    TEACHERS ||--o| USER_CREDENTIALS : "login account"
+    USER_CREDENTIALS ||--o{ PASSWORD_HISTORY : "old passwords"
 
-    COURSES ||--o{ CLASS_SESSIONS : "schedules weekly"
-    COURSES ||--o{ ENROLLMENTS : "offers sections for"
-    COURSES ||--o{ ATTESTATIONS : "evaluates scores"
-
-    CLASS_SESSIONS ||--o{ ATTENDANCE_RECORDS : "records presence in slots 1-3"
-
-    PORTAL_USERS {
-        varchar user_id PK "u-1, u-2"
-        varchar username UK "s_niyazkhan"
-        varchar full_name "Saniya Niyazkhan"
-        varchar role "STUDENT, TEACHER, MANAGER, ADMIN"
-        varchar email "s_niyazkhan@kbtu.kz"
-        varchar student_id UK "24B031926"
-        varchar faculty "SITE (FIT)"
-        varchar major "6B06101 Information Systems"
-        int year_of_study "1..4"
-        numeric gpa "2.81"
-        varchar phone "+7 701 555 1926"
-        timestamp created_at
+    STUDENTS {
+        varchar student_id PK
+        varchar username UK
+        varchar full_name
+        varchar email UK
+        varchar major
+        int year "1-4"
+        numeric gpa "0-4"
     }
-
+    TEACHERS {
+        varchar teacher_id PK
+        varchar username UK
+        varchar full_name
+        varchar email UK
+        varchar department
+    }
+    ROOMS {
+        varchar room_id PK
+        varchar room_number
+        varchar building
+        int capacity
+        numeric centroid_lat
+        numeric centroid_lng
+        varchar wifi_bssid
+    }
+    COURSES {
+        varchar course_code PK
+        varchar title
+        int credits "for the 21-credit limit"
+        int ects_credits
+        int max_places
+        varchar teacher_id FK
+        smallint day_of_week
+        time start_time
+        time end_time
+        varchar room_id FK
+    }
+    ENROLLMENTS {
+        int enrollment_id PK
+        varchar student_id FK
+        varchar course_code FK
+        varchar semester
+        varchar status "Pending, Approved, Rejected"
+    }
+    CLASS_SESSIONS {
+        varchar session_id PK
+        varchar course_code FK
+        varchar room_id FK
+        int session_number "1-15"
+        date session_date
+        time start_time
+        time end_time
+        int allowed_campus_radius_m "default 150"
+        varchar status "OPEN, CLOSED"
+        smallint tracked_hours "1-3"
+    }
+    ATTENDANCE_RECORDS {
+        int attendance_id PK
+        varchar session_id FK
+        varchar student_id FK
+        smallint hour_slot "1-3"
+        timestamp check_in_time
+        numeric gps_latitude
+        numeric gps_longitude
+        numeric distance_to_center_m
+        varchar verification_status "PRESENT, REJECTED, MANUAL_REVIEW"
+        text rejection_reason
+        boolean is_override
+        varchar override_by
+        text override_reason
+    }
+    ATTESTATION {
+        varchar student_id PK, FK
+        varchar course_code PK, FK
+        varchar semester PK, FK
+        numeric attestation_1 "0-30"
+        numeric attestation_2 "0-30"
+        numeric final_exam "0-40"
+        varchar updated_by
+        timestamp updated_at
+    }
     USER_CREDENTIALS {
-        varchar username PK, FK
+        varchar username PK
+        varchar role "STUDENT, TEACHER, MANAGER, ADMIN"
+        varchar student_id FK, UK
+        varchar teacher_id FK, UK
         text password_hash "PBKDF2-SHA256"
-        text salt "16-byte random Base64"
-        int iterations "210000"
-        int failed_attempts "0..5"
-        timestamp locked_until "Null or lockout expiry"
-        timestamp password_changed_at "Semester rotation date"
+        text salt
+        int iterations "at least 100000"
+        timestamp password_changed_at
+        int failed_attempts
+        timestamp locked_until
     }
-
     PASSWORD_HISTORY {
-        bigserial history_id PK
+        int history_id PK
         varchar username FK
         text password_hash
         text salt
         int iterations
-        timestamp created_at
-    }
-
-    ROOMS {
-        varchar room_id PK "room-301, room-442, room-204"
-        varchar room_number "Hall 301, Aud 442"
-        varchar building "Main Building, Tole Bi 59"
-        int capacity "120"
-        numeric latitude "43.255320"
-        numeric longitude "76.943094"
-        varchar wifi_bssid "KBTU-STUDENT-AP-301"
-    }
-
-    COURSES {
-        varchar course_id PK "c-1, c-2"
-        varchar course_code UK "INFT3107, CSCI2208"
-        varchar course_title "Basics of Information Systems"
-        int credits "3"
-        int ects "5"
-        varchar department "SITE"
-        varchar instructor_id FK
-        varchar semester "Fall 2026"
-        int max_capacity "40"
-    }
-
-    CLASS_SESSIONS {
-        varchar session_id PK "ses-1, ses-2"
-        varchar course_code FK
-        int session_number "1..15 (Week)"
-        date session_date "2026-09-07"
-        varchar day_of_week "Monday"
-        time start_time "16:00"
-        time end_time "19:00"
-        varchar room_id FK
-        int allowed_radius_m "150"
-        numeric center_lat "43.255320"
-        numeric center_lng "76.943094"
-        varchar status "OPEN, CLOSED"
-    }
-
-    ENROLLMENTS {
-        bigserial enrollment_id PK
-        varchar student_id FK
-        varchar course_code FK
-        varchar semester "Fall 2026"
-        varchar status "Approved, Pending, Dropped"
-        timestamp enrolled_at
-    }
-
-    ATTENDANCE_RECORDS {
-        bigserial attendance_id PK
-        varchar session_id FK
-        varchar student_id FK
-        int hour_slot "1, 2, 3"
-        timestamp check_in_time "2026-09-07 16:05:22"
-        numeric gps_latitude "43.255318"
-        numeric gps_longitude "76.943090"
-        numeric distance_to_center_m "14.2"
-        numeric accuracy_m "12.5"
-        varchar verification_status "PRESENT, REJECTED, MANUAL_REVIEW, EXCUSED"
-        varchar rejection_reason "RADIUS_EXCEEDED, CLOSED"
-        boolean is_override "true / false"
-        varchar override_by "Ainur Issabek"
-        text override_reason "Oral defense of laboratory project"
-    }
-
-    ATTESTATIONS {
-        bigserial attestation_id PK
-        varchar student_id FK
-        varchar course_code FK
-        numeric attestation_1 "0.0 .. 30.0"
-        numeric attestation_2 "0.0 .. 30.0"
-        numeric final_exam "0.0 .. 40.0"
-        numeric total_score "0.0 .. 100.0"
-        varchar letter_grade "A, B+, B, C+, F"
-        numeric gpa_points "0.0 .. 4.0"
-    }
-
-    AUDIT_LOGS {
-        bigserial log_id PK
-        timestamp timestamp "ISO 8601"
-        varchar username FK
-        varchar user_role "STUDENT, TEACHER, ADMIN"
-        varchar action_type "CHECK_IN, OVERRIDE, LOCKOUT"
-        text details "IP, device, distance, justification"
-        varchar severity "INFO, WARNING, ERROR"
-        varchar ip_address "10.20.14.88"
-    }
-
-    AFISHA_EVENTS {
-        varchar event_id PK "ev-1, ev-2"
-        varchar title "HackDay KBTU 2026"
-        varchar organizer "SITE Faculty"
-        date event_date "2026-12-05"
-        varchar event_time "10:00 - 19:00"
-        varchar location "Independence Hall"
-        varchar category "Hackathon, Career"
-        text description
-        varchar price "Free"
-        int capacity "120"
-        int registered_count "84"
-        boolean needs_volunteers "true / false"
-        varchar created_by FK
-    }
-
-    NEWS_POSTS {
-        varchar post_id PK "post-1, post-2"
-        varchar title "Call for Mentors: Fall 2026"
-        text content
-        varchar tag "News, Recruitment, Results"
-        varchar author "SITE Faculty"
-        date post_date
-        boolean is_pinned "true / false"
-        int likes_count "42"
-        int views_count "380"
-        varchar created_by FK
+        timestamp used_until
     }
 ```
 
----
+## 2. Portal tables (`migrations/06_portal.sql`)
 
-## 2. Data Dictionary & Table Specifications
+8 tables for the web portal: managers and admins, portal login and sessions, the action log, messages, events and phone numbers. `portal_users` is a **view**, not a table: it joins `students`, `teachers` and `portal_staff` into one list of users.
 
-### 2.1. Table `PORTAL_USERS` (System Identities)
-* **Description:** Master identity table storing students, teachers, managers, and administrators.
-* **Primary Key:** `user_id` (VARCHAR(64)).
-* **Unique Constraints:** `username` (e.g. `s_niyazkhan`), `student_id` (e.g. `24B031926`).
-* **Role Check Constraint:** `CHECK (role IN ('STUDENT', 'TEACHER', 'MANAGER', 'ADMIN'))`.
+```mermaid
+erDiagram
+    PORTAL_CREDENTIALS ||--o{ PORTAL_SESSIONS : "open sessions"
+    PORTAL_EVENTS ||--o{ PORTAL_EVENT_REGISTRATIONS : "has sign-ups"
+    STUDENTS ||--o{ PORTAL_EVENT_REGISTRATIONS : "signs up"
 
-### 2.2. Table `ATTENDANCE_RECORDS` (Hourly Attendance Tracking)
-* **Description:** Records individual student presence for each 1-hour block within multi-hour sessions.
-* **Compound Unique Constraint (Anti-Duplication):**
-  ```sql
-  CONSTRAINT uq_session_student_hour UNIQUE (session_id, student_id, hour_slot)
-  ```
-  *Prevents duplicate check-ins by the same student within the same class hour.*
-* **Geospatial & Metric Attributes:**
-  * `gps_latitude`, `gps_longitude`: Client coordinates recorded during check-in (`NUMERIC(10, 7)`).
-  * `distance_to_center_m`: Computed distance in meters to classroom centroid (`NUMERIC(6, 2)`).
-  * `accuracy_m`: Browser-reported accuracy circle in meters (`NUMERIC(6, 2)`).
-  * `verification_status`: Status enum (`PRESENT`, `REJECTED`, `MANUAL_REVIEW`, `EXCUSED`, `ABSENT`).
-  * `override_by`, `override_reason`: Audit trail tracking manual instructor overrides.
+    PORTAL_STAFF {
+        text username PK
+        text full_name
+        text email UK
+        text role "MANAGER, ADMIN"
+    }
+    PORTAL_CREDENTIALS {
+        text username PK
+        text password_hash "scrypt"
+        boolean must_change "change on first login"
+    }
+    PORTAL_SESSIONS {
+        text token_hash PK
+        text username FK
+        timestamptz expires_at
+    }
+    PORTAL_AUDIT {
+        bigint id PK
+        timestamptz created_at
+        text username
+        text role
+        text action
+        text details
+        text status
+    }
+    PORTAL_NOTIFICATIONS {
+        bigint id PK
+        text recipient
+        text sender
+        text subject
+        text message
+        timestamptz created_at
+        timestamptz read_at
+    }
+    PORTAL_EVENTS {
+        bigint id PK
+        text title
+        text description
+        timestamptz starts_at
+        boolean volunteer
+    }
+    PORTAL_EVENT_REGISTRATIONS {
+        bigint event_id PK, FK
+        varchar student_id PK, FK
+        timestamptz created_at
+    }
+    PORTAL_PROFILES {
+        text username PK
+        text phone
+    }
+    STUDENTS {
+        varchar student_id PK
+    }
+```
 
-### 2.3. Table `CLASS_SESSIONS` (Scheduled Class Meetings)
-* **Description:** Timetable instances mapping courses to specific rooms, calendar dates, and geofence coordinates.
-* **Attributes:**
-  * `session_id`: Unique session identifier (`ses-1`, `ses-2`).
-  * `course_code`: Foreign key referencing `COURSES(course_code)`.
-  * `room_id`: Foreign key referencing `ROOMS(room_id)`.
-  * `center_lat`, `center_lng`: Target classroom centroid coordinates.
-  * `allowed_radius_m`: Permitted check-in perimeter (default: 150 meters).
-  * `status`: Session state (`OPEN`, `CLOSED`).
+## 3. Main rules inside the database
 
-### 2.4. Table `ATTESTATIONS` (Academic Performance)
-* **Description:** Continuous academic assessments following KBTU grading policies.
-* **Grading Formula:**
-  $$\text{Total Score} = \text{Attestation 1 (0..30)} + \text{Attestation 2 (0..30)} + \text{Final Exam (0..40)}$$
-* **Computed Outputs:** Total numerical score (0..100), Letter Grade (`A`, `B+`, `B`, `C+`, `F`), and GPA Quality Points (0.00..4.00).
+| Rule | Where |
+|---|---|
+| One check-in per student per hour of a lesson | `UNIQUE (session_id, student_id, hour_slot)` in `attendance_records` |
+| A student registers for a course only once per semester | `UNIQUE (student_id, course_code, semester)` in `enrollments` |
+| Points only for a student registered for the course | `attestation` → `enrollments` (composite foreign key) |
+| Final exam only with at least 30 points for the two attestations | `CHECK` in `attestation` |
+| A teacher's override must have a reason | `CHECK chk_override_reason` in `attendance_records` |
+| A login belongs to the right person (student → `student_id`, teacher → `teacher_id`, manager/admin → none) | `CHECK chk_account_owner` in `user_credentials` |
+| Registration checks free places, the 21-credit limit and time clashes | function `register_for_course()` |
+| Lock after 5 wrong passwords for 30 seconds | function `login_failed()` |
+| The last 3 passwords cannot be used again | function `set_password()` and table `password_history` |
 
-### 2.5. Table `AUDIT_LOGS` (Immutable Security Trail)
-* **Description:** Non-repudiable audit log recording security, authentication, and attendance events.
-* **Attributes:** Event timestamp, user ID, user role, action type (`CHECK_IN`, `OVERRIDE`, `LOCKOUT`, `LOGIN`), IP address, user-agent string, and contextual payload.
+## 4. Why it is in third normal form (3NF)
+
+- Every table has one primary key, and every column depends only on that key.
+- Course data (title, credits, teacher, room) is stored once in `courses`. Enrollments and lessons only keep `course_code`.
+- Room coordinates are stored once in `rooms`. Lessons only keep `room_id`.
+- Passwords are kept apart from personal data: `user_credentials` and `password_history` do not repeat names or e-mails.
+
+## 5. Indexes
+
+| Index | Table and columns | Used for |
+|---|---|---|
+| `idx_attendance_student` | `attendance_records (student_id)` | a student's attendance |
+| `idx_enrollments_course_sem` | `enrollments (course_code, semester)` | a teacher's class list |
+| `idx_enrollments_student` | `enrollments (student_id, semester)` | a student's courses |
+| `idx_sessions_course` | `class_sessions (course_code)` | lessons of a course |
+| `idx_courses_room_day` | `courses (room_id, day_of_week)` | room clash checks |
+| `idx_password_history_user` | `password_history (username)` | old-password check |
+| `idx_sessions_semester_course` | `class_sessions (semester, course_code)` | lessons of a semester |
+| `portal_sessions_user`, `portal_sessions_expiry` | `portal_sessions` | finding and expiring sessions |
+| `portal_notifications_recipient` | `portal_notifications (recipient, created_at)` | a user's messages |
+
+## 6. Not in the database yet
+
+The campus news feed and the event poster on the website use demo data in the browser. Only events and event sign-ups (`portal_events`, `portal_event_registrations`) are stored in the database.
