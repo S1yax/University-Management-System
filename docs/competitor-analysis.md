@@ -1,83 +1,85 @@
-# Анализ конкурентов: Системы управления учебным процессом и посещаемостью
-**Проект:** KBTU University Management System (UMS)  
-**Команда:** Team 39  
-**Дата актуализации:** Ноябрь 2026  
+# Competitor Analysis: Academic Management & Attendance Systems
+**Project:** KBTU University Management System (UMS)  
+**Team:** Team 39  
+**Course:** BIS201 — Basics of Information Systems  
+**Date of Review:** November 2026  
 
 ---
 
-## 1. Обзор предметной области и конкурентной среды
+## 1. Domain Overview and Competitive Landscape
 
-Учет посещаемости и управление академическим циклом в высших учебных заведениях реализуется через системы класса **LMS** (Learning Management System), **SIS** (Student Information System) или специализированные решения по геолокационному учету.
+Academic progress monitoring and classroom attendance tracking in higher education institutions are typically addressed through **LMS** (Learning Management Systems), **SIS** (Student Information Systems), or specialized classroom geofencing platforms.
 
-Для выявления сильных и слабых сторон существующих решений был проведен бенчмаркинг 5 ключевых систем, используемых в Казахстане и мире:
-1. **Legacy KBTU WSP (Web Student Portal):** Историческая система КБТУ на базе Vaadin Framework (`wsp.kbtu.kz`).
-2. **АИС «Платонус» (Platonus):** Самая распространенная государственная и коммерческая SIS в вузах и колледжах Казахстана.
-3. **Canvas LMS / Moodle:** Ведущие международные системы управления дистанционным и смешанным обучением с модулями учета посещаемости (Attendance plugins).
-4. **iClicker / Top Hat / Arlo:** Специализированные западные платформы для интерактивного опроса и геолокационного чекина в аудиториях.
-5. **KBTU App (@KBTUappBot / `kbtu.sow.kz`):** Недавно запущенное мобильное веб-приложение для студентов КБТУ (фокус на клубах, афише и кампусных событиях).
+To evaluate strengths, limitations, and technological gaps, a benchmark analysis was performed across five relevant platforms utilized in Kazakhstan and internationally:
+1. **Legacy KBTU WSP (Web Student Portal):** KBTU's historical portal built on the Vaadin Framework (`wsp.kbtu.kz`).
+2. **AIS Platonus:** The most widespread commercial SIS across colleges and universities in the Republic of Kazakhstan.
+3. **Canvas LMS / Moodle:** Leading global learning management platforms equipped with standard attendance logging plugins.
+4. **iClicker / Top Hat / Arlo:** Specialized commercial platforms providing interactive polling and classroom geofencing.
+5. **KBTU App (@KBTUappBot / `kbtu.sow.kz`):** Mobile student application focused on campus clubs, event feeds, and student activities.
 
 ---
 
-## 2. Детальный разбор решений-аналогов
+## 2. In-Depth Solution Analysis
 
 ### 2.1. Legacy KBTU WSP (`wsp.kbtu.kz`)
-* **Преимущества:** Полная интеграция с базой данных университета; наличие официальных данных по грантам, приказам, транскриптам и расписанию.
-* **Недостатки:**
-  * Устаревший интерфейс на Vaadin, медленная работа на смартфонах.
-  * Ручное проставление посещаемости преподавателем в конце пары или в конце недели.
-  * Раздел «Отметка посещения занятия» (`/RegistrationOnline`) не имеет геолокационной привязки и часто выдает статус *«Нет доступных дисциплин»*.
-  * Отсутствие прозрачных автоматических уведомлений студентов о приближении к порогу отчисления ($<80\%$).
+* **Strengths:** Full integration with the university's historical database; official management of scholarships, rector decrees, transcripts, and schedules.
+* **Weaknesses:**
+  * Outdated user interface based on the Vaadin framework, resulting in sluggish performance on mobile devices.
+  * Manual instructor mark entry at the end of class or retroactively at the end of the week.
+  * The "Register Online" (`/RegistrationOnline`) section lacks real-time geolocation validation and frequently returns errors or "No disciplines available".
+  * Lacks automated, proactive student warning systems when nearing the 80% absence threshold.
 
-### 2.2. АИС «Платонус» (Platonus)
-* **Преимущества:** Государственная сертификация в Республике Казахстан, поддержка типовых учебных планов МОН РК, интеграция с НОБД.
-* **Недостатки:**
-  * Крайне высокая нагрузка на серверы в период аттестаций и экзаменов, частые тайм-ауты («Ошибка 504»).
-  * Полное отсутствие мобильного GPS-чекина: преподаватели вынуждены вручную кликать галочки «НБ» (не был) по 30–50 раз на каждом занятии.
-  * Закрытая архитектура, затрудняющая расширение и интеграцию с современными API.
+### 2.2. AIS Platonus
+* **Strengths:** Standardized compliance with Ministry of Education regulations across Kazakhstan; comprehensive transcript, diploma, and state reporting tools.
+* **Weaknesses:**
+  * Monolithic and rigid enterprise architecture with slow deployment cycles.
+  * No native mobile geofencing or real-time physical presence verification.
+  * Instructors must manually input attendance records per student, consuming valuable instructional time.
+  * Vulnerable to retroactive grade/attendance editing without detailed audit trails.
 
-### 2.3. Canvas LMS & Moodle (с плагином Attendance)
-* **Преимущества:** Высокая масштабируемость, развитые модули онлайн-тестирования, форумов и сдачи лабораторных работ.
-* **Недостатки:**
-  * Системы ориентированы на оценку сданных домашних заданий, а не на очное физическое присутствие.
-  * Плагин посещаемости Moodle базируется на вводе студентами одноразового 4-значного пароля, который моментально пересылается в групповые чаты отсутствующим однокурсникам.
-  * Отсутствует встроенный тригонометрический расчет радиуса аудитории на местности.
+### 2.3. Canvas LMS & Moodle (Attendance Modules)
+* **Strengths:** Flexible assignment, quiz, and syllabus integration; extensive open-source plugin ecosystem.
+* **Weaknesses:**
+  * Built primarily for online, remote, or hybrid coursework rather than physical in-person classroom verification.
+  * Default attendance modules rely on static PIN codes or optical QR codes, which are easily captured and forwarded via Telegram or WhatsApp to off-campus students.
+  * Limited fine-grained support for multi-hour blocks (e.g., 3-hour laboratory slots).
 
-### 2.4. Зарубежные коммерческие решения (Top Hat / iClicker)
-* **Преимущества:** Наличие алгоритмов геолокации и Bluetooth Low Energy (BLE) маячков; богатый интерактивный опыт.
-* **Недостатки:**
-  * Очень высокая стоимость коммерческой подписки (от \$20 до \$40 в год на каждого студента).
-  * Не соответствуют законодательству РК «О персональных данных и их защите» (хранение данных граждан РК на зарубежных серверах в США).
-  * Отсутствие адаптации под специфику 3-часовых пар КБТУ и правила аттестации (30 + 30 + 40).
+### 2.4. iClicker / Top Hat
+* **Strengths:** Native mobile GPS geofencing; high classroom interactivity through real-time polling.
+* **Weaknesses:**
+  * High commercial licensing costs per enrolled student.
+  * Proprietary international cloud systems with no integration into KBTU academic rules (80% retake rule, 30+30+40 attestation breakdown).
+  * Require instructors to maintain separate disconnected gradebooks outside the university registrar.
 
-### 2.5. KBTU App (`kbtu.sow.kz` / @KBTUappBot)
-* **Преимущества:** Современный мобильный UI/UX в Telegram, отличная вовлеченность студентов, удобная афиша мероприятий и клубов.
-* **Недостатки:**
-  * Отсутствие модуля академического журнала, официального учета посещаемости и геозон.
-  * Не предназначен для выставления аттестаций и контроля соблюдения 80% порога допуска к экзаменам.
-
----
-
-## 3. Сравнительная матрица функциональности (Comparison Matrix)
-
-| Критерий сравнения | Legacy KBTU WSP | АИС Платонус | Moodle / Canvas | Top Hat / iClicker | KBTU App (sow.kz) | **KBTU UMS (Team 39)** |
-|---|:---:|:---:|:---:|:---:|:---:|:---:|
-| **Аппаратный GPS-чекин (Geofencing)** | ❌ Нет | ❌ Нет | ❌ Нет | ⚠️ Частично | ❌ Нет | **✅ Да ($\le 150$ м)** |
-| **Вычисление по формуле Haversine** | ❌ Нет | ❌ Нет | ❌ Нет | ❌ Нет | ❌ Нет | **✅ Да (субметровая точность)** |
-| **Защита от фейкового GPS (0 м точность)** | ❌ Нет | ❌ Нет | ❌ Нет | ⚠️ Базовая | ❌ Нет | **✅ Да (проверка accuracy)** |
-| **Почасовой трекер пар (Час 1, 2, 3)** | ❌ Нет | ❌ Нет | ❌ Нет | ❌ Нет | ❌ Нет | **✅ Да (3 слота на пару)** |
-| **Контроль порога 80% посещаемости** | ⚠️ Постфактум | ⚠️ Постфактум | ❌ Нет | ❌ Нет | ❌ Нет | **✅ Да (Real-time At-Risk)** |
-| **Рассылка ранних предупреждений (Early Warning)** | ❌ Нет | ❌ Нет | ❌ Нет | ❌ Нет | ❌ Нет | **✅ Да (SMS / Email / Log)** |
-| **Неизменяемый журнал аудита (NIST SP 800-63B)** | ❌ Нет | ❌ Нет | ⚠️ Базовый | ⚠️ Частичный | ❌ Нет | **✅ Да (Все действия ролей)** |
-| **Автономный демо-режим без интернета/БД** | ❌ Нет | ❌ Нет | ❌ Нет | ❌ Нет | ❌ Нет | **✅ Да (100% Mock Fallback)** |
-| **Студенческая Афиша и Новости кампуса** | ⚠️ Устаревшая | ❌ Нет | ❌ Нет | ❌ Нет | ✅ Да | **✅ Да (встроена в портал)** |
-| **Защита от перебора паролей (Lockout)** | ❌ Нет | ⚠️ Капча | ⚠️ Базовая | ✅ Да | ❌ Нет | **✅ Да (5 попыток $\rightarrow$ 30 с)** |
-| **Стоимость лицензирования** | Бесплатно (Legacy) | Дорого (лицензия) | Open-Source / Cloud | Очень дорого (\$30/студ) | Бесплатно (бот) | **Бесплатно (собственная разработка)** |
+### 2.5. KBTU App (@KBTUappBot / `kbtu.sow.kz`)
+* **Strengths:** Modern responsive mobile UI; convenient student engagement around campus clubs, announcements, and events.
+* **Weaknesses:**
+  * Focuses solely on extracurricular and social activities.
+  * No academic registrar integration, no gradebook, and no geolocation attendance verification.
 
 ---
 
-## 4. Ключевые конкурентные преимущества KBTU UMS Team 39
+## 3. Comparative Benchmark Matrix
 
-1. **Двухуровневая гибридная архитектура:** Система способна функционировать как полнофункциональный облачный портал с базой данных PostgreSQL/Supabase, так и как мгновенное клиентское веб-приложение, гарантирующее работу даже при обрыве связи с бэкендом.
-2. **Точная тригонометрическая привязка к аудиториям КБТУ:** Центроиды аудиторий зала 301, аудитории 442 и лаборатории 204 точно замерены и верифицируются тригонометрически с радиусом 150 метров, что исключает фальсификацию из близлежащих кафе (Starbucks, Coffeemania на Панфилова).
-3. **Соответствие академическому регламенту КБТУ:** Встроенный расчет 1-й и 2-й аттестаций (до 30 баллов каждая), предэкзаменационного допуска ($\ge 30$ суммарно) и финального экзамена ($\ge 20$ баллов) избавляет преподавателей от необходимости дублировать оценки в Excel.
-4. **Объединение академической строгости и студенческой жизни:** Совмещение официального журнала и транскрипта с яркой Афишей и Новостями кампуса (события, хакатоны, запись «Иду!») создает единое окно для студента КБТУ.
+| Feature / Criteria | Legacy KBTU WSP | AIS Platonus | Canvas / Moodle | Top Hat / iClicker | **KBTU UMS (Team 39)** |
+|---|:---:|:---:|:---:|:---:|:---:|
+| **Real-time Geofencing (GPS 150m)** | ❌ No | ❌ No | ❌ No | ✅ Yes | **✅ Yes (Haversine)** |
+| **Hourly Slot Tracking (Slots 1, 2, 3)** | ❌ No | ❌ No | ⚠️ Partial | ❌ No | **✅ Yes (3-Hour Slots)** |
+| **Anti-Spoofing & Accuracy Filter** | ❌ No | ❌ No | ❌ No | ⚠️ Basic | **✅ Yes (Accuracy & Latency)** |
+| **KBTU 80% Rule Compliance** | ⚠️ Manual | ⚠️ Manual | ❌ No | ❌ No | **✅ Yes (Automatic Alerts)** |
+| **KBTU Grading Scale (30+30+40)** | ✅ Yes | ✅ Yes | ⚠️ Configurable | ❌ No | **✅ Yes (Native Built-in)** |
+| **Campus Wi-Fi Fallback Verification**| ❌ No | ❌ No | ❌ No | ❌ No | **✅ Yes (Campus Subnets)** |
+| **NIST SP 800-63B Auth & Lockout** | ❌ Basic | ⚠️ Basic | ⚠️ Configurable | ✅ Good | **✅ Yes (PBKDF2 210k)** |
+| **Integrated Campus News & Events** | ❌ No | ❌ No | ❌ No | ❌ No | **✅ Yes (KBTU App Style)** |
+| **Modern Responsive Mobile UX** | ❌ Outdated | ⚠️ Average | ✅ Good | ✅ Good | **✅ Yes (Tailwind / React 19)** |
+| **Immutable Audit Logging** | ⚠️ Partial | ⚠️ Partial | ⚠️ Basic | ⚠️ Basic | **✅ Yes (Action & IP Audit)** |
+| **Standalone Demo / Offline Mode** | ❌ No | ❌ No | ❌ No | ❌ No | **✅ Yes (Mock Fallback)** |
+
+---
+
+## 4. Key Competitive Advantages of KBTU UMS (Team 39)
+
+1. **Precision Geofencing without Proprietary Hardware:** Employs the spherical Haversine formula directly in the browser with sub-50ms execution, removing the need for costly external hardware, Bluetooth beacons, or paid third-party vendor licenses.
+2. **Elimination of Proxy Signing ("Buddy Punching"):** Enforces physical proximity within a 150-meter radius of the classroom centroid combined with single-device authentication, eliminating QR sharing and proxy RFID swiping.
+3. **Tailored to KBTU Academic Framework:** Built specifically around the KBTU academic calendar, 15-week semesters, 3-hour course blocks, and the 80% attendance requirement.
+4. **All-in-One Academic & Social Hub:** Unifies official academic workflows (schedules, attendance, grades, transcripts) with campus life (events, hackathons, club recruitment) in a single modern interface.

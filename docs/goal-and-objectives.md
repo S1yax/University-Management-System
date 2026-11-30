@@ -1,85 +1,80 @@
-# Цель и задачи проекта: KBTU University Management System (UMS)
-**Команда:** Team 39  
-**Дисциплина:** BIS201 — Основы информационных систем (Basics of Information Systems)  
-**Учебное заведение:** Казахстанско-Британский Технический Университет (КБТУ)  
-**Факультет:** Школа информационных технологий и инженерии (SITE / ШИТиИ)  
-**Семестр:** Осенний семестр 2026–2027  
+# Project Goal and Objectives: KBTU University Management System (UMS)
+**Team:** Team 39  
+**Course:** BIS201 — Basics of Information Systems  
+**Institution:** Kazakh-British Technical University (KBTU)  
+**Faculty:** School of Information Technology and Engineering (SITE)  
+**Academic Term:** Fall Semester 2026–2027  
 
 ---
 
-## 1. Введение и актуальность проекта
+## 1. Introduction and Project Relevance
 
-Казахстанско-Британский Технический Университет предъявляет строгие академические требования к студентам очной формы обучения: согласно регламенту КБТУ, студент обязан присутствовать минимум на **80% занятий** (лекций, семинаров и лабораторных работ) по каждой дисциплине семестра. Несоблюдение этого порога влечет недопуск к финальному экзамену и направление на повторное прохождение курса (Retake).
+Kazakh-British Technical University enforces rigorous academic standards for full-time students: in accordance with KBTU academic policy, students must maintain a minimum of **80% attendance** across all lectures, seminars, and laboratory sessions in each registered course. Failure to meet this requirement results in automatic disqualification from the final examination and referral to a mandatory course retake.
 
-Традиционные методы учета посещаемости обладают систематическими уязвимостями:
-1. **Бумажные списки и журналы:** Отнимают от 10 до 15 минут учебного времени преподавателя, подвержены механическим ошибкам, потере и фальсификации подписей («buddy punching» — студент подписывает список за отсутствующего однокурсника).
-2. **Турникеты на входе в кампус:** Фиксируют лишь факт прохода через главный вход университета, но не гарантируют присутствие студента в конкретной лекционной аудитории (например, в зале 301 или лаборатории 204).
-3. **Статичные QR-коды:** Преподаватели транслируют проектором QR-код, который мгновенно фотографируется присутствующими студентами и пересылается через мессенджеры (Telegram, WhatsApp) студентам, находящимся вне кампуса.
-4. **Физические RFID-карты:** Студенты передают свои ID-карты одногруппникам для группового прикладывания к считывателям.
-
----
-
-## 2. Главная цель проекта (Project Goal)
-
-> **Цель проекта:**  
-> Разработка и внедрение отказоустойчивой, кроссплатформенной веб-ориентированной университетской информационной системы **KBTU UMS**, обеспечивающей **автоматизированный учет посещаемости в реальном времени с криптографической и геопространственной валидацией (Geofencing)**, прозрачный мониторинг академической успеваемости (GPA, аттестации, транскрипт) и студенческой жизни кампуса в соответствии с регламентом КБТУ.
+Traditional university attendance tracking methodologies exhibit severe systematic vulnerabilities:
+1. **Paper Attendance Sheets and Sign-in Rosters:** Consume 10 to 15 minutes of instructional lecture time, are vulnerable to clerical errors and loss, and facilitate proxy-signing ("buddy punching" — students signing on behalf of absent peers).
+2. **Campus Turnstiles / Entry Gates:** Only record perimeter entry into the university building, failing to confirm physical presence within a specific classroom or lab (e.g., Hall 301 or Lab 204).
+3. **Static Optical QR Codes:** Projected on screens, these codes are instantly photographed and redistributed via instant messengers (Telegram, WhatsApp) to individuals outside the university.
+4. **Physical RFID Student ID Cards:** Students frequently pass their RFID cards to classmates for batch-tapping at terminal readers.
 
 ---
 
-## 3. Задачи проекта (Project Objectives)
+## 2. Project Goal
 
-Для достижения поставленной цели проект разделен на шесть ключевых инженерных этапов:
-
-### 3.1. Этап 1: Системный и предметный анализ
-* Провести анализ бизнес-процессов академического учета КБТУ (офис регистратора, деканаты, кафедры, преподаватели, студенты).
-* Определить границы допустимой погрешности мобильного GPS в условиях плотной городской застройки и толстых каменных стен исторического здания КБТУ (Толе би, 59).
-* Сформировать каталог функциональных (FR) и нефункциональных (NFR) требований по модели FURPS+.
-
-### 3.2. Этап 2: Архитектурное и математическое проектирование
-* Разработать математический аппарат валидации на базе сферической тригонометрической **формулы гаверсинусов (Haversine Formula)** с вычислением дугового расстояния в метрах до эталонных центроидов аудиторий (зал 301: `43.255320° N, 76.943094° E`, радиус 150 м).
-* Спроектировать многоуровневую систему ролевого доступа (RBAC) для 4 категорий пользователей:
-  * **Студент (Student):** личный чекин, просмотр расписания, транскрипта, журнала и афиши.
-  * **Преподаватель (Teacher):** управление окном отметки, журнал по часам (1, 2, 3), ручные корректировки с обязательным обоснованием.
-  * **Менеджер (Registrar/Manager):** автоматический контроль группы риска ($<80\%$), рассылка ранних предупреждений, утверждение регистраций.
-  * **Администратор (Admin):** системный аудит, параметры геозон, управление учетными записями, публикация официальных новостей и событий.
-* Построить реляционную модель базы данных в 3-й нормальной форме (3NF) с триггерами и хранимыми процедурами.
-
-### 3.3. Этап 3: Разработка серверной платформы (Backend)
-* Реализовать REST API на базе Node.js/Express и PostgreSQL/Supabase.
-* Настроить серверную верификацию GPS-координат, проверку точности (accuracy check: отсечение фейковых координат с точностью 0 м и подавление слабого сигнала с направлением на ручной пересмотр).
-* Реализовать пошаговый почасовой трекер для пар длительностью 3 академических часа (слоты 1, 2, 3 с 16:00 до 19:00).
-* Внедрить защиту от перебора паролей (блокировка на 30 секунд после 5 неудачных попыток) и сохранение истории паролей.
-
-### 3.4. Этап 4: Разработка клиентского веб-приложения (Frontend)
-* Спроектировать адаптивный интерфейс в корпоративной стилистике КБТУ Uninet (глубокий индиго `#0B3D91`, `#12162A`, `#E8F0FE`).
-* Интегрировать W3C Geolocation API с фильтрацией погрешности и режимом симуляции для лабораторного тестирования.
-* Реализовать полную структуру официального меню KBTU Uninet:
-  * **ACADEMIC:** Transcript, Journal, Syllabus, Attestation, Course Materials.
-  * **SCHEDULE:** Schedule, Exam Schedule, Discipline Schedule.
-  * **FINANCIAL:** Financial Cabinet, Billing.
-  * **REGISTRATION:** Course Registration, Schedule Creation, Add/Drop.
-  * **REQUESTS:** Подача цифровых заявлений со статусами.
-  * **INTERACTIVE:** Surveys, Entry tests, Mobility, Dormitory.
-  * **PERSONAL:** User profile, News & Afisha, Files.
-* Внедрить интерактивную систему «Новости и Афиша» в стиле KBTU App с возможностью публикации и управления событиями только для авторизованных администраторов и руководителей факультета.
-
-### 3.5. Этап 5: Автоматизированное тестирование и QA
-* Написать и автоматизировать модульные и интеграционные тесты с полным покрытием (более 250 unit-тестов в Vitest).
-* Реализовать по 10 независимых стресс-тестов на каждую из 14 функций меню студентов и преподавателей.
-* Провести нагрузочное тестирование алгоритма Haversine при одновременной отметке 100+ студентов в течение первой минуты пары.
-
-### 3.6. Этап 6: Развертывание и документация
-* Настроить непрерывную интеграцию (CI/CD) и деплой на Vercel.
-* Подготовить эксплуатационную, архитектурную и академическую документацию.
+> **Primary Goal:**  
+> Design and deploy a resilient, cross-platform, web-oriented university management platform, **KBTU UMS**, providing **automated real-time attendance verification with cryptographic geospatial geofencing**, transparent tracking of student academic progression (GPA, attestations, official transcripts), and campus student life management compliant with KBTU academic regulations.
 
 ---
 
-## 4. Ожидаемые результаты и метрики успеха
+## 3. Project Objectives
 
-| Метрика | До внедрения (Legacy) | После внедрения (KBTU UMS) |
+To achieve this goal, the project is structured across six key engineering and analytical stages:
+
+### 3.1. Stage 1: Domain and Systems Analysis
+* Analyze the operational academic workflows of KBTU (Office of the Registrar, Dean's Offices, academic departments, instructors, students).
+* Establish the tolerance limits of mobile GPS hardware within dense urban environments and the thick stone masonry of KBTU's historic campus (59 Tole Bi Street).
+* Formulate functional (FR) and non-functional requirements (NFR) following the FURPS+ framework.
+
+### 3.2. Stage 2: Architectural and Mathematical Design
+* Formulate the geospatial verification model based on the spherical **Haversine formula**, computing the great-circle distance in meters between the student's live location and official classroom centroids (e.g., Hall 301: `43.255320° N, 76.943094° E`, radius: 150 m).
+* Design a comprehensive Role-Based Access Control (RBAC) architecture for four user tiers:
+  * **Student:** Self-service check-in, personal timetable, unofficial transcript, continuous gradebook, and campus event feed.
+  * **Teacher:** Dynamic attendance check-in window management, hourly slot tracking (Hours 1, 2, 3), and justified manual record overrides.
+  * **Manager (Registrar):** Automated early-warning risk monitoring for students falling below the 80% threshold, registration approvals, and aggregate reporting.
+  * **Administrator:** System audit logging, geofence perimeter tuning, account management, and institutional announcements publishing.
+* Construct a normalized relational database schema in Third Normal Form (3NF) equipped with integrity constraints, indexes, and triggers.
+
+### 3.3. Stage 3: Backend Platform Development
+* Implement a robust RESTful API leveraging Node.js/Express with PostgreSQL (Supabase).
+* Engineer server-side geolocation validation, accuracy sanity checks (filtering spoofed coordinates with 0 m accuracy and handling excessive GPS drift via a `MANUAL_REVIEW` queue).
+* Build an hourly slot attendance tracker accommodating multi-hour blocks (Slots 1, 2, 3 from 16:00 to 19:00).
+* Implement NIST SP 800-63B compliant authentication with salted PBKDF2-SHA256 password hashing (210,000 iterations), brute-force lockout safeguards, and mandatory semester password rotation.
+
+### 3.4. Stage 4: Frontend Application Development
+* Build a high-performance Single Page Application (SPA) using React 19, TypeScript, Vite, and Tailwind CSS.
+* Integrate the W3C Geolocation API with graceful fallbacks for campus Wi-Fi subnet verification (`CAMPUS_SUBNETS`).
+* Faithfully reproduce the Uninet / WSP portal visual hierarchy (sidebar navigation, color palette `#0B3D91`, official KBTU branding, responsive mobile layouts).
+* Incorporate an interactive Campus News & Events module inspired by modern university mobile apps.
+
+### 3.5. Stage 5: Quality Assurance, Testing, and Verification
+* Author and execute a comprehensive suite of automated unit tests covering core mathematical and business algorithms (Haversine calculations, RBAC permissions, password policies, lockouts, grade calculations).
+* Achieve 100% pass rate across 140 targeted menu function tests (7 student + 7 teacher functions) and over 250 unit tests across the repository.
+* Execute end-to-end user scenario validation across all four user roles.
+
+### 3.6. Stage 6: Deployment, Documentation, and Delivery
+* Deploy the application to cloud hosting platforms (Render / Vercel) with managed PostgreSQL.
+* Generate complete project specifications and architectural documentation in both Markdown (`docs/`) and Microsoft Word (`.docx`) formats.
+* Ensure absolute data privacy compliance: zero credentials, secrets, or real student PII stored in public repositories.
+
+---
+
+## 4. Key Performance Indicators (KPIs) and Expected Outcomes
+
+| Metric / Objective | Target Value | Verification Method |
 |---|---|---|
-| **Время отметки студентов на паре** | 10–15 минут занятия | $< 5$ секунд на студента (параллельно) |
-| **Вероятность фиктивной отметки («buddy punching»)** | Высокая ($> 25\%$) | Стремится к 0 (аппаратный GPS + радиус 150 м) |
-| **Скорость выявления студентов группы риска ($<80\%$)** | В конце семестра (постфактум) | Мгновенно после каждого занятия |
-| **Прозрачность академических данных для студента** | Разрозненные системы | Единое окно (GPA, аттестация, расписание, журнал) |
-| **Надежность аудита изменений** | Отсутствует (ручные правки ручкой) | Неизменяемый лог аудита NIST SP 800-63B |
+| **Attendance Verification Latency** | $< 50$ ms | Client-side Haversine computation test |
+| **Attendance Fraud Mitigation** | $100\%$ elimination of optical QR forwarding & proxy card swiping | Dual-constraint geofence validation + unique compound database keys |
+| **Instructional Time Saved** | $10–15$ minutes per 3-hour class block | Automated batch check-in vs. manual paper calling |
+| **Academic Rule Compliance** | $100\%$ compliance with KBTU 80% attendance rule | Automated threshold alerts and registrar exports |
+| **Unit Test Coverage** | $\ge 250$ passing tests | Vitest automated test suite |
+| **Security Compliance** | NIST SP 800-63B | PBKDF2 (210k iterations), lockout, 0 PII leak |

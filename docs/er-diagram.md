@@ -1,12 +1,13 @@
-# Реляционная модель данных и ER-диаграмма (Database Schema & ERD)
-**Проект:** KBTU University Management System (UMS)  
-**Команда:** Team 39  
-**СУБД:** PostgreSQL 16+ / Supabase  
-**Нормальная форма:** 3-я нормальная форма (3NF)  
+# Relational Data Model & ER Diagram (Database Schema & ERD)
+**Project:** KBTU University Management System (UMS)  
+**Team:** Team 39  
+**Course:** BIS201 — Basics of Information Systems  
+**RDBMS Target:** PostgreSQL 16+ / Supabase  
+**Normalization:** Third Normal Form (3NF)  
 
 ---
 
-## 1. ER-диаграмма сущностей (Mermaid ER Diagram)
+## 1. Entity-Relationship Diagram (Mermaid ERD)
 
 ```mermaid
 erDiagram
@@ -29,14 +30,14 @@ erDiagram
     CLASS_SESSIONS ||--o{ ATTENDANCE_RECORDS : "records presence in slots 1-3"
 
     PORTAL_USERS {
-        varchar user_id PK "UUID / u-1"
-        varchar username UK "s_niyazkhan, t_issabek"
-        varchar full_name "Ниязхан Сәния Берікқызы"
+        varchar user_id PK "u-1, u-2"
+        varchar username UK "s_niyazkhan"
+        varchar full_name "Saniya Niyazkhan"
         varchar role "STUDENT, TEACHER, MANAGER, ADMIN"
         varchar email "s_niyazkhan@kbtu.kz"
         varchar student_id UK "24B031926"
-        varchar faculty "SITE (ШИТиИ)"
-        varchar major "6B06101 Информационные системы"
+        varchar faculty "SITE (FIT)"
+        varchar major "6B06101 Information Systems"
         int year_of_study "1..4"
         numeric gpa "2.81"
         varchar phone "+7 701 555 1926"
@@ -122,7 +123,7 @@ erDiagram
         varchar rejection_reason "RADIUS_EXCEEDED, CLOSED"
         boolean is_override "true / false"
         varchar override_by "Ainur Issabek"
-        text override_reason "Защита проекта у доски"
+        text override_reason "Oral defense of laboratory project"
     }
 
     ATTESTATIONS {
@@ -151,13 +152,13 @@ erDiagram
     AFISHA_EVENTS {
         varchar event_id PK "ev-1, ev-2"
         varchar title "HackDay KBTU 2026"
-        varchar organizer "ШИТиИ"
+        varchar organizer "SITE Faculty"
         date event_date "2026-12-05"
         varchar event_time "10:00 - 19:00"
         varchar location "Independence Hall"
-        varchar category "Хакатон, Карьера"
+        varchar category "Hackathon, Career"
         text description
-        varchar price "Бесплатно"
+        varchar price "Free"
         int capacity "120"
         int registered_count "84"
         boolean needs_volunteers "true / false"
@@ -166,10 +167,10 @@ erDiagram
 
     NEWS_POSTS {
         varchar post_id PK "post-1, post-2"
-        varchar title "Открыт набор в менторы"
+        varchar title "Call for Mentors: Fall 2026"
         text content
-        varchar tag "Новости, Набор, Итоги, Кастинг"
-        varchar author "ШИТиИ"
+        varchar tag "News, Recruitment, Results"
+        varchar author "SITE Faculty"
         date post_date
         boolean is_pinned "true / false"
         int likes_count "42"
@@ -180,72 +181,44 @@ erDiagram
 
 ---
 
-## 2. Словарь данных и спецификация таблиц (Data Dictionary)
+## 2. Data Dictionary & Table Specifications
 
-### 2.1. Таблица `PORTAL_USERS` (Пользователи портала)
-* **Назначение:** Мастер-таблица участников академического процесса КБТУ.
-* **Первичный ключ:** `user_id` (VARCHAR(64)).
-* **Уникальные индексы:** `username` (например `s_niyazkhan`), `student_id` (например `24B031926`).
-* **Ограничение ролей:** `CHECK (role IN ('STUDENT', 'TEACHER', 'MANAGER', 'ADMIN'))`.
+### 2.1. Table `PORTAL_USERS` (System Identities)
+* **Description:** Master identity table storing students, teachers, managers, and administrators.
+* **Primary Key:** `user_id` (VARCHAR(64)).
+* **Unique Constraints:** `username` (e.g. `s_niyazkhan`), `student_id` (e.g. `24B031926`).
+* **Role Check Constraint:** `CHECK (role IN ('STUDENT', 'TEACHER', 'MANAGER', 'ADMIN'))`.
 
-### 2.2. Таблица `ATTENDANCE_RECORDS` (Посещаемость по часам)
-* **Назначение:** Фиксация каждого факта чекина в разрезе 1, 2 и 3 академического часа.
-* **Составной уникальный ключ защиты от дублей:**
+### 2.2. Table `ATTENDANCE_RECORDS` (Hourly Attendance Tracking)
+* **Description:** Records individual student presence for each 1-hour block within multi-hour sessions.
+* **Compound Unique Constraint (Anti-Duplication):**
   ```sql
   CONSTRAINT uq_session_student_hour UNIQUE (session_id, student_id, hour_slot)
   ```
-  *Гарантирует, что студент не сможет повторно отметиться за один и тот же час занятия.*
-* **Поля координат и метрик:**
-  * `gps_latitude`, `gps_longitude`: координаты точки отметки (NUMERIC(10, 7)).
-  * `distance_to_center_m`: вычисленное расстояние до центроида (NUMERIC(6, 2)).
-  * `accuracy_m`: радиус неопределенности мобильного GPS (NUMERIC(6, 2)).
-* **Статусы верификации:** `CHECK (verification_status IN ('PRESENT', 'REJECTED', 'MANUAL_REVIEW', 'EXCUSED'))`.
+  *Prevents duplicate check-ins by the same student within the same class hour.*
+* **Geospatial & Metric Attributes:**
+  * `gps_latitude`, `gps_longitude`: Client coordinates recorded during check-in (`NUMERIC(10, 7)`).
+  * `distance_to_center_m`: Computed distance in meters to classroom centroid (`NUMERIC(6, 2)`).
+  * `accuracy_m`: Browser-reported accuracy circle in meters (`NUMERIC(6, 2)`).
+  * `verification_status`: Status enum (`PRESENT`, `REJECTED`, `MANUAL_REVIEW`, `EXCUSED`, `ABSENT`).
+  * `override_by`, `override_reason`: Audit trail tracking manual instructor overrides.
 
-### 2.3. Таблица `ROOMS` (Аудиторный фонд кампуса КБТУ)
-* **Назначение:** Координатная привязка лекционных залов и лабораторий.
-* **Эталонные центроиды кампуса (Толе би, 59):**
-  * `Hall 301`: `latitude = 43.255320`, `longitude = 76.943094`.
-  * `Auditorium 442`: `latitude = 43.255410`, `longitude = 76.943180`.
-  * `Computer Lab 204`: `latitude = 43.255280`, `longitude = 76.942950`.
+### 2.3. Table `CLASS_SESSIONS` (Scheduled Class Meetings)
+* **Description:** Timetable instances mapping courses to specific rooms, calendar dates, and geofence coordinates.
+* **Attributes:**
+  * `session_id`: Unique session identifier (`ses-1`, `ses-2`).
+  * `course_code`: Foreign key referencing `COURSES(course_code)`.
+  * `room_id`: Foreign key referencing `ROOMS(room_id)`.
+  * `center_lat`, `center_lng`: Target classroom centroid coordinates.
+  * `allowed_radius_m`: Permitted check-in perimeter (default: 150 meters).
+  * `status`: Session state (`OPEN`, `CLOSED`).
 
-### 2.4. Таблицы безопасности: `USER_CREDENTIALS` и `PASSWORD_HISTORY`
-* **Соответствие стандарту NIST SP 800-63B:**
-  * Пароли в открытом виде **никогда не сохраняются**.
-  * Алгоритм хеширования: `PBKDF2-SHA256` с индивидуальной 16-байтовой солью и 210 000 итераций.
-  * `PASSWORD_HISTORY`: хранит хеши 2 предыдущих паролей пользователя. При смене пароля триггер запрещает повторное использование последних 3 паролей.
-  * Брутфорс-защита: счетчик `failed_attempts` увеличивается при ошибке; на 5-й раз взводится тайм-аут `locked_until = now() + interval '30 seconds'`.
+### 2.4. Table `ATTESTATIONS` (Academic Performance)
+* **Description:** Continuous academic assessments following KBTU grading policies.
+* **Grading Formula:**
+  $$\text{Total Score} = \text{Attestation 1 (0..30)} + \text{Attestation 2 (0..30)} + \text{Final Exam (0..40)}$$
+* **Computed Outputs:** Total numerical score (0..100), Letter Grade (`A`, `B+`, `B`, `C+`, `F`), and GPA Quality Points (0.00..4.00).
 
-### 2.5. Таблица `AUDIT_LOGS` (Неизменяемый журнал аудита)
-* **Назначение:** Юридически значимый журнал всех критических действий.
-* **Принцип:** Только операция `INSERT` (запрещены `UPDATE` и `DELETE` на уровне прав роли базы данных).
-* **Фиксируемые события:**
-  * `CHECK_IN_SUCCESS`, `CHECK_IN_REJECTED` (с указанием расстояния в метрах).
-  * `MANUAL_OVERRIDE` (ФИО преподавателя, целевой статус, обязательный текст обоснования).
-  * `EARLY_WARNING_SENT` (дата отправки предупреждения студенту $< 80\%$).
-  * `ACCOUNT_LOCKED`, `PASSWORD_CHANGED`.
-
----
-
-## 3. Обоснование третьей нормальной формы (3NF)
-
-1. **1NF (Первая нормальная форма):**
-   * Все атрибуты атомарны (отсутствуют массивы или повторяющиеся группы столбцов типа `phone_1`, `phone_2`).
-   * Каждая строка однозначно идентифицируется первичным ключом.
-2. **2NF (Вторая нормальная форма):**
-   * Устранены частичные функциональные зависимости от составных ключей. Все неключевые поля зависят от первичного ключа целиком.
-3. **3NF (Третья нормальная форма):**
-   * Устранены транзитивные зависимости. Например, в `ATTENDANCE_RECORDS` хранится только внешний ключ `session_id`, а не дублируются название курса, преподаватель или аудитория (они извлекаются через `JOIN class_sessions JOIN courses`).
-
----
-
-## 4. Индексы производительности
-
-Для обеспечения отклика API $< 20$ мс при одновременной отметке 500+ студентов настроены B-Tree индексы:
-```sql
-CREATE INDEX idx_attendance_session ON attendance_records (session_id);
-CREATE INDEX idx_attendance_student ON attendance_records (student_id);
-CREATE INDEX idx_attendance_status  ON attendance_records (verification_status);
-CREATE INDEX idx_audit_timestamp    ON audit_logs (timestamp DESC);
-CREATE INDEX idx_audit_username     ON audit_logs (username);
-CREATE INDEX idx_sessions_date_time ON class_sessions (session_date, start_time, end_time);
-```
+### 2.5. Table `AUDIT_LOGS` (Immutable Security Trail)
+* **Description:** Non-repudiable audit log recording security, authentication, and attendance events.
+* **Attributes:** Event timestamp, user ID, user role, action type (`CHECK_IN`, `OVERRIDE`, `LOCKOUT`, `LOGIN`), IP address, user-agent string, and contextual payload.

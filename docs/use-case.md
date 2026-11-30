@@ -1,51 +1,51 @@
-# Спецификация прецедентов (Use-Case Model & Diagrams)
-**Проект:** KBTU University Management System (UMS)  
-**Команда:** Team 39  
-**Стандарт:** UML 2.5 / FURPS+  
+# Use-Case Model & UML Specifications
+**Project:** KBTU University Management System (UMS)  
+**Team:** Team 39  
+**Course:** BIS201 — Basics of Information Systems  
+**Standards:** UML 2.5 / FURPS+  
 
 ---
 
-## 1. Диаграмма прецедентов (Mermaid Use-Case Diagram)
+## 1. Use-Case Diagram (Mermaid Diagram)
 
 ```mermaid
 flowchart TD
     %% Actors
-    subgraph Actors["Пользователи системы (RBAC)"]
-        Student["👨‍🎓 Студент (Student)"]
-        Teacher["👩‍🏫 Преподаватель (Teacher)"]
-        Manager["📋 Академический менеджер (Manager)"]
-        Admin["🛠 Системный администратор (Admin)"]
+    subgraph Actors["System Actors (RBAC)"]
+        Student["👨‍🎓 Student"]
+        Teacher["👩‍🏫 Teacher / Instructor"]
+        Manager["📋 Academic Registrar / Manager"]
+        Admin["🛠 System Administrator"]
     end
 
     %% Use Cases Subsystem
-    subgraph UMS["Платформа KBTU UMS & Uninet"]
-        subgraph CoreAuth["Аутентификация и безопасность"]
-            UC_Auth["UC-01: Авторизация в портале (SSO / Логин-Пароль)"]
-            UC_Lock["UC-02: Защита от брутфорса (Lockout 30 сек)"]
-            UC_ChangePwd["UC-03: Смена пароля раз в семестр"]
+    subgraph UMS["KBTU UMS & Uninet Platform"]
+        subgraph CoreAuth["Authentication & Security"]
+            UC_Auth["UC-01: Authenticate into Portal (SSO / Login)"]
+            UC_Lock["UC-02: Brute-Force Protection (30s Lockout)"]
+            UC_ChangePwd["UC-03: Mandatory Password Rotation"]
         end
 
-        subgraph AttendanceMod["Геолокационный учет (Geofencing)"]
-            UC_CheckIn["UC-04: Отметка посещения по GPS (150м)"]
-            UC_HourSlot["UC-05: Почасовой чекин (Часы 1, 2, 3)"]
-            UC_Drift["UC-06: Запрос на ручной пересмотр (Indoor Drift)"]
-            UC_Window["UC-07: Управление окном отметки (OPEN/CLOSED)"]
-            UC_Override["UC-08: Ручная корректировка с обоснованием"]
+        subgraph AttendanceMod["Geospatial Attendance (Geofencing)"]
+            UC_CheckIn["UC-04: Submit GPS Check-In (150m Haversine)"]
+            UC_HourSlot["UC-05: Hourly Check-In (Slots 1, 2, 3)"]
+            UC_Wi-Fi["UC-06: Campus Wi-Fi Subnet Verification"]
+            UC_Override["UC-07: Teacher Manual Override with Justification"]
+            UC_Review["UC-08: Review Flagged GPS Drift Records"]
         end
 
-        subgraph AcademicMod["Академический цикл"]
-            UC_Transcript["UC-09: Просмотр транскрипта и расчет GPA"]
-            UC_Attestation["UC-10: Просмотр и выставление аттестаций (30+30+40)"]
-            UC_Schedule["UC-11: Просмотр расписания пар и экзаменов"]
-            UC_AtRisk["UC-12: Мониторинг группы риска (&lt; 80% посещаемости)"]
-            UC_Warning["UC-13: Рассылка предупреждений (Early Warning)"]
-            UC_Reg["UC-14: Регистрация на курсы и контроль ECTS"]
+        subgraph AcademicMod["Academic Governance & Registrar"]
+            UC_Timetable["UC-09: View Class & Exam Timetable"]
+            UC_Gradebook["UC-10: Manage Gradebook (30+30+40)"]
+            UC_Attestation["UC-11: View Attestation & Transcript"]
+            UC_Threshold["UC-12: Monitor 80% Attendance Threshold"]
+            UC_Enrollment["UC-13: Process Course Registrations"]
         end
 
-        subgraph CampusMod["Кампусная жизнь и события"]
-            UC_AfishaView["UC-15: Просмотр афиши и запись на событие (Иду!)"]
-            UC_NewsPost["UC-16: Публикация афиши и новостей кампуса"]
-            UC_Audit["UC-17: Просмотр журнала аудита (NIST SP 800-63B)"]
+        subgraph CampusLife["Campus Life & Administration"]
+            UC_Afisha["UC-14: Browse & Register for Campus Events"]
+            UC_CreatePost["UC-15: Publish Official News & Announcements"]
+            UC_Audit["UC-16: Review Immutable System Audit Logs"]
         end
     end
 
@@ -53,150 +53,124 @@ flowchart TD
     Student --> UC_Auth
     Student --> UC_CheckIn
     Student --> UC_HourSlot
-    Student --> UC_Drift
-    Student --> UC_Transcript
-    Student --> UC_Schedule
-    Student --> UC_AfishaView
-    Student --> UC_Reg
+    Student --> UC_Wi-Fi
+    Student --> UC_Timetable
+    Student --> UC_Attestation
+    Student --> UC_Afisha
 
     %% Teacher Connections
     Teacher --> UC_Auth
-    Teacher --> UC_Window
+    Teacher --> UC_Timetable
+    Teacher --> UC_Gradebook
     Teacher --> UC_Override
-    Teacher --> UC_Attestation
-    Teacher --> UC_Schedule
+    Teacher --> UC_Review
 
     %% Manager Connections
     Manager --> UC_Auth
-    Manager --> UC_AtRisk
-    Manager --> UC_Warning
-    Manager --> UC_Reg
+    Manager --> UC_Threshold
+    Manager --> UC_Enrollment
+    Manager --> UC_Audit
 
     %% Admin Connections
     Admin --> UC_Auth
-    Admin --> UC_Audit
-    Admin --> UC_NewsPost
     Admin --> UC_Lock
+    Admin --> UC_ChangePwd
+    Admin --> UC_CreatePost
+    Admin --> UC_Audit
 
     %% Relationships
-    UC_CheckIn -.->|«include»| UC_HourSlot
-    UC_CheckIn -.->|«extend»| UC_Drift
-    UC_Override -.->|«include»| UC_Audit
-    UC_AtRisk -.->|«extend»| UC_Warning
+    UC_CheckIn -.->|<<include>>| UC_Auth
+    UC_CheckIn -.->|<<extend>>| UC_Review
+    UC_Override -.->|<<include>>| UC_Audit
 ```
 
 ---
 
-## 2. Диаграмма последовательности чекина (Sequence Diagram)
+## 2. Actor Specifications
+
+1. **Student (👨‍🎓):** Enrolled undergraduate or graduate student. Submits real-time GPS check-ins, tracks hourly attendance, checks academic timetables, inspects GPA and attestations, and registers for campus events.
+2. **Teacher (👩‍🏫):** Course instructor. Configures attendance check-in windows, evaluates students according to the 30+30+40 framework, reviews flagged records, and applies manual overrides with written audit justification.
+3. **Academic Registrar / Manager (📋):** Responsible for academic compliance across faculties. Tracks students at risk of violating the 80% attendance rule, approves course registrations, and exports compliance rosters.
+4. **System Administrator (🛠):** Manages user accounts, enforces NIST SP 800-63B password policies, configures classroom geofence perimeters, oversees system audit trails, and publishes university announcements.
+
+---
+
+## 3. Detailed Use-Case Specifications
+
+### 3.1. UC-04: Submit GPS Geofence Check-In
+* **Primary Actor:** Student
+* **Preconditions:**
+  1. Student is authenticated and possesses active enrollment in the course.
+  2. The current dated session is in `OPEN` status.
+  3. The current hourly slot has not been checked in previously by this student.
+* **Main Success Scenario:**
+  1. The student selects the active session in the attendance module.
+  2. The browser requests high-accuracy geolocation via the W3C Geolocation API.
+  3. The client computes the spherical Haversine distance $d$ to the classroom centroid (e.g., Hall 301).
+  4. The client verifies that $d \le 150$ meters and accuracy is within tolerance ($< 100$ m and $\ne 0$ m).
+  5. The client submits coordinates, computed distance, accuracy, and slot number to `/api/attendance/check-in`.
+  6. The server validates constraints and inserts an `ATTENDANCE_RECORDS` row with status `PRESENT`.
+  7. The student receives immediate visual confirmation with a green badge and distance indicator.
+* **Alternative Flows:**
+  * **3a. Distance exceeds 150m:** The system flags `RADIUS_EXCEEDED` and marks the record `REJECTED`.
+  * **3b. High GPS inaccuracy ($> 100$m):** The system routes the check-in to `MANUAL_REVIEW`.
+  * **3c. Duplicate slot check-in:** The database compound unique key rejects the request with code `409 Conflict`.
+
+---
+
+### 3.2. UC-07: Teacher Manual Override
+* **Primary Actor:** Teacher / Instructor
+* **Preconditions:** Teacher is assigned as the course instructor and an attendance session has occurred.
+* **Main Success Scenario:**
+  1. The teacher navigates to the session roster and locates the student's entry.
+  2. The teacher selects the override action and chooses the target status (`PRESENT`, `EXCUSED`, `ABSENT`).
+  3. The teacher enters a mandatory textual justification (e.g., "Student defended course project at whiteboard").
+  4. The system updates the record: sets `is_override = true`, records `override_by` and `override_reason`.
+  5. An immutable entry is written to `AUDIT_LOGS` with the teacher's identity, IP address, and timestamp.
+
+---
+
+### 3.3. UC-12: Monitor 80% Attendance Threshold
+* **Primary Actor:** Academic Registrar / Manager
+* **Preconditions:** Active academic semester with recorded attendance entries.
+* **Main Success Scenario:**
+  1. The manager navigates to the Registrar Attendance Risk dashboard.
+  2. The system computes attendance percentages across all enrolled students: $\text{Attendance \%} = \frac{\text{Attended Hours}}{\text{Total Scheduled Hours}} \times 100\%$.
+  3. The system highlights students falling below 80% in amber (Warning, 80–84%) and red (Critical Risk, $< 80\%$).
+  4. The manager exports the at-risk student list for notification and dean referral.
+
+---
+
+## 4. Sequence Diagram: Geofence Check-In Flow
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor S as Студент (Student)
-    participant B as Клиентский браузер (UMS Web)
-    participant GPS as W3C Geolocation API
-    participant API as Сервер UMS (Node.js/Express)
-    participant DB as База данных (PostgreSQL)
-    actor T as Преподаватель (Teacher)
+    actor Student as 👨‍🎓 Student
+    participant Browser as 🌐 Client SPA (React 19)
+    participant GeoAPI as 🛰 W3C Geolocation API
+    participant Server as ⚡ Backend (Node.js/Express)
+    participant DB as 🗄 PostgreSQL (Supabase)
 
-    T->>API: PATCH /sessions/:id { status: 'OPEN' }
-    API->>DB: UPDATE class_sessions SET status = 'OPEN'
-    DB-->>API: 200 OK
-
-    S->>B: Нажимает «Отметиться через GPS»
-    B->>GPS: navigator.geolocation.getCurrentPosition()
-    GPS-->>B: { lat: 43.255320, lng: 76.943094, accuracy: 12.5 }
+    Student->>Browser: Click "Check In (Slot 1)"
+    Browser->>GeoAPI: getCurrentPosition({enableHighAccuracy: true})
+    GeoAPI-->>Browser: Coordinates (Lat: 43.255318, Lng: 76.943090, Acc: 12.5m)
     
-    B->>B: Проверка accuracy: &gt;= 1.0м (не спуфинг)
-    B->>API: POST /api/checkin { sessionId, studentId, lat, lng, hourSlot: 1 }
+    rect rgb(240, 245, 255)
+        Note over Browser: Haversine Calculation<br/>d = 2R · asin(sqrt(h))<br/>Result: d = 14.2m (<= 150m)
+    end
 
-    API->>DB: SELECT * FROM class_sessions WHERE id = sessionId
-    DB-->>API: session data (Hall 301, 43.255320, 76.943094, status: 'OPEN')
-
-    API->>API: Расчет расстояния по формуле Haversine
-    Note over API: Distance = 14.2m &lt;= 150m (УСПЕХ)
-
-    API->>DB: INSERT INTO attendance_records (status: 'PRESENT', hour_slot: 1, dist: 14.2)
-    DB-->>API: 201 Created
-    API->>DB: INSERT INTO audit_logs (CHECK_IN_SUCCESS)
+    Browser->>Server: POST /api/attendance/check-in<br/>{sessionId, slot: 1, lat, lng, dist: 14.2}
     
-    API-->>B: { status: 'PRESENT', message: 'Вы успешно отмечены (14 м до зала 301)' }
-    B-->>S: Отображение зелёной плашки «PRESENT • Час 1»
+    Server->>DB: Check enrollment & duplicate slot
+    DB-->>Server: Valid enrollment, no prior check-in
+    
+    Server->>DB: INSERT INTO attendance_records (status: 'PRESENT')
+    DB-->>Server: 201 Created (record_id: 1042)
+    
+    Server->>DB: INSERT INTO audit_logs (action: 'CHECK_IN')
+    DB-->>Server: OK
+    
+    Server-->>Browser: 200 OK {status: 'PRESENT', distance: 14.2}
+    Browser-->>Student: Display Green Confirmation Badge
 ```
-
----
-
-## 3. Детальные спецификации прецедентов
-
-### UC-04: Геолокационный чекин студента (GPS Check-in)
-* **Основной актер:** Студент (`role = 'STUDENT'`).
-* **Предусловия:** 
-  1. Студент успешно авторизован в портале.
-  2. У студента есть утвержденная регистрация на курс (`status = 'Approved'`).
-  3. Текущее время попадает в расписание пары.
-  4. Преподаватель открыл окно приема отметок (`status = 'OPEN'`).
-* **Основной сценарий:**
-  1. Студент переходит в раздел «Journal» или «Attendance Check-in».
-  2. Браузер запрашивает координаты через Geolocation API.
-  3. Студент разрешает доступ к геопозиции.
-  4. Система определяет текущий академический час (Час 1: 16:00–17:00, Час 2: 17:00–18:00, Час 3: 18:00–19:00).
-  5. Координаты передаются в модуль верификации Haversine.
-  6. Расстояние до центроида зала 301 составляет $\le 150$ м, точность $\ge 1.0$ м.
-  7. Система создает запись со статусом `PRESENT`.
-  8. В журнале аудита фиксируется событие `CHECK_IN_SUCCESS`.
-* **Альтернативные сценарии:**
-  * **3а (Пользователь отклонил доступ к геопозиции):** Система выдает ошибку: *«Доступ к геолокации запрещен в браузере. Разрешите доступ в настройках»*.
-  * **6а (Расстояние $> 150$ метров):** Статус фиксируется как `REJECTED (Радиус превышен)`. Студенту выводится расстояние до аудитории (например, *«Вы находитесь в 1.3 км от зала 301»*).
-  * **6б (GPS-дрейф / погрешность $> 100$ м):** Кнопка чекина предлагает переключиться в режим `MANUAL_REVIEW` с отправкой пояснительной записки преподавателю.
-  * **7а (Повторная отметка в том же часе):** Система блокирует дубликат с сообщением: *«Вы уже отметились в этом академическом часе»*.
-
----
-
-### UC-08: Ручной оверрайд посещаемости преподавателем (Manual Override)
-* **Основной актер:** Преподаватель (`role = 'TEACHER'`).
-* **Предусловия:** 
-  1. Преподаватель назначен лектором или практиком по данному курсу.
-  2. Открыто окно сессии или активен текущий день занятия.
-* **Основной сценарий:**
-  1. Преподаватель открывает «Live Attendance Roster» по курсу.
-  2. В списке студентов находит студента со статусом `ABSENT` или `MANUAL_REVIEW`.
-  3. Выбирает целевой статус: `PRESENT` или `EXCUSED` (по уважительной причине).
-  4. Заполняет обязательное текстовое поле «Обоснование» (минимум 5 символов, например: *«Студент защищал проект у доски, разрядился телефон»*).
-  5. Нажимает «Применить оверрайд».
-  6. Статус мгновенно обновляется в базе данных.
-  7. В неизменяемый аудит-лог пишется запись: кем изменен статус, когда, кому, для какого часа и с какой причиной.
-* **Исключительный сценарий:**
-  * **4а (Поле обоснования оставлено пустым):** Система отклоняет операцию и подсвечивает поле красным: *«Укажите причину ручной корректировки для аудита»*.
-
----
-
-### UC-12: Мониторинг группы риска академическим менеджером (At-Risk Attendance)
-* **Основной актер:** Менеджер офиса регистратора (`role = 'MANAGER'`).
-* **Предусловия:** 
-  1. Менеджер авторизован в системе.
-* **Основной сценарий:**
-  1. Менеджер открывает раздел «At-Risk Attendance».
-  2. Система сканирует все текущие академические потоки и вычисляет процент посещаемости:
-     $$\text{Attendance \%} = \frac{\text{Посещенные часы}}{\text{Всего проведенных часов}} \times 100\%$$
-  3. Студенты с показателем $< 80\%$ автоматически попадают в предупреждающий список с цветовой дифференциацией:
-     * $70\% - 79.9\%$: Желтая зона (Предупреждение).
-     * $< 70\%$: Красная зона (Критический риск недопуска).
-  4. Для каждого студента отображается расчет: сколько часов необходимо отработать для восстановления статуса.
-  5. Менеджер нажимает «Отправить Early Warning уведомление».
-  6. Система генерирует уведомление на корпоративную почту студента и фиксирует отправку в аудит-логе.
-
----
-
-### UC-16: Публикация афиши и новостей (Admin News & Afisha Posting)
-* **Основной актер:** Системный администратор (`ADMIN`) или Руководитель факультета (`HEAD · ШИТиИ`).
-* **Предусловия:** Авторизация под учетной записью с административными правами.
-* **Основной сценарий публикации события в Афишу:**
-  1. Пользователь переходит в раздел «News & Afisha» $\rightarrow$ вкладка «Афиша».
-  2. Нажимает кнопку «+ Создать событие».
-  3. Заполняет форму: название (например, *«HackDay KBTU 2026»*), дата, время, аудитория (*Independence Hall*), категория, описание, лимит мест.
-  4. Нажимает «Опубликовать в Афишу».
-  5. Событие мгновенно отображается у всех студентов с возможностью записи («Иду!»).
-* **Сценарий публикации новости:**
-  1. Вкладка «Новости» $\rightarrow$ кнопка «+ Новый пост».
-  2. Заполнение заголовка, текста, выбор метки (*Новости / Набор / Итоги / Кастинг*), тумблер *«Закрепить наверху»*.
-  3. Публикация в общую ленту университета.
