@@ -35,6 +35,7 @@ import {
   PerformanceReportsPage,
   MentorsPage,
   RolesPermissionsPage,
+  NewsPage,
 } from './components/pages/AdditionalPages';
 import {
   SyllabusPage,
@@ -87,8 +88,10 @@ export const App: React.FC = () => {
         return t('messages');
       case 'teacher-ratings':
         return t('teacherRatings');
+      case 'afisha':
+        return 'Афиша событий (Campus Events)';
       case 'news':
-        return t('news');
+        return 'Новости & Афиша (Campus News)';
       case 'live-attendance':
         return t('liveAttendance');
       case 'gradebook':
@@ -282,8 +285,10 @@ export const App: React.FC = () => {
         return currentUser.role === 'ADMIN' ? <ManagementPage key="courses" initial="courses" /> : <CoursesCatalogPage />;
       case 'messages':
         return <MessagesPage />;
+      case 'afisha':
+        return <NewsPage initialTab="afisha" />;
       case 'news':
-        return <EventsPage />;
+        return <NewsPage initialTab="news" />;
 
       default:
         return <AccessDeniedPage />;

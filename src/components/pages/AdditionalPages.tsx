@@ -433,10 +433,20 @@ export const TeacherRatingsPage: React.FC = () => {
   );
 };
 
+interface NewsPageProps {
+  initialTab?: 'afisha' | 'news';
+}
+
 // NEWS & AFISHA PAGE (KBTU App Style with Admin Posting)
-export const NewsPage: React.FC = () => {
+export const NewsPage: React.FC<NewsPageProps> = ({ initialTab = 'afisha' }) => {
   const { currentUser } = useApp();
-  const [activeTab, setActiveTab] = useState<'afisha' | 'news'>('afisha');
+  const [activeTab, setActiveTab] = useState<'afisha' | 'news'>(initialTab);
+
+  React.useEffect(() => {
+    if (initialTab) {
+      setActiveTab(initialTab);
+    }
+  }, [initialTab]);
   const [filterCategory, setFilterCategory] = useState<string>('ALL');
 
   // Admin / Faculty / Club Head permission check

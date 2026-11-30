@@ -33,6 +33,7 @@ import {
   AlertTriangle,
   ClipboardList,
   ShieldAlert,
+  Sparkles,
 } from 'lucide-react';
 import { UserRole } from '../../types';
 
@@ -138,7 +139,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onCloseMobile })
       title: 'PERSONAL',
       items: [
         { id: 'user-profile', label: 'User profile', icon: User },
-        { id: 'news', label: 'News', icon: Newspaper },
+        { id: 'afisha', label: 'Афиша (Afisha)', icon: Sparkles, badge: 'Events', badgeColor: 'bg-emerald-500/20 text-emerald-300' },
+        { id: 'news', label: 'News & Announcements', icon: Newspaper },
         { id: 'files', label: 'Files', icon: Folder },
       ],
     },
