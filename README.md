@@ -1,6 +1,38 @@
 # KBTU University Management System
 
-Team 39 · Kazakhstan-British Technical University · BIS201
+| | |
+|---|---|
+| Lecture day and time | Monday, 16:00–19:00 (Almaty time) |
+| Group | BIS201, Basics of Information Systems, Monday group |
+| Team number | 39 |
+| Project name | KBTU University Management System |
+
+## Team and contributions
+
+| Student ID | GitHub username | My contribution |
+|---|---|---|
+| 24B031926 | S1yax | Systems analysis and requirements; Uninet-style portal interface, GPS attendance pages, system analysis document. |
+| 24B031901 | Nurlybay-Mubarak | Data and database: PostgreSQL schema, seed data, dashboard views, Express API for the hourly tracker, course registration and attestation, database tests. |
+| 25B032145 | yuelrv | Application and development: shared Supabase data for the four role dashboards and portal authorization. |
+| 24B031666 | aluabagdat | Architecture and security: server-side authentication, password policy, roles (RBAC), account blocking and inactivity limit, profile and security pages. |
+| 24B031787 | AmirZholdasali | Testing, analytics and integration: GPS accuracy check, campus-network flag, 300-student load test, coordinate-match test, API tests. |
+
+## What the system does
+
+A role-based portal for students, teachers, managers and administrators. Students see courses, attendance, grades and deadlines, register for courses (seat, ECTS and timetable checks) and check in once per class hour with GPS. Teachers review check-ins and update assessments. Managers see attendance reports. Administrators manage users, courses, rooms and schedules. The backend decides access by role and course.
+
+## Status of the 4 demo components
+
+| Component | Status | Code |
+|---|---|---|
+| 5 or more functions | Works: sign-in, course registration, GPS check-in, gradebook, timetable, surveys | [src/components](src/components), [server/src](server/src) |
+| Multi-language | Partly: EN, RU and KZ for shared controls; some pages still use English labels | [src/utils/i18n.ts](src/utils/i18n.ts) |
+| Search | Works: search in teacher attendance and audit pages | [LiveAttendancePage.tsx](src/components/teacher/LiveAttendancePage.tsx), [AuditLogPage.tsx](src/components/admin/AuditLogPage.tsx) |
+| Admin panel | Works: manage users, courses, rooms, schedules and other records | [ManagementPage.tsx](src/components/admin/ManagementPage.tsx) |
+
+How to run the system: see **Run locally** below. Demo data is in [database/02_seed.sql](database/02_seed.sql). AI use is described in [AI_USAGE.md](AI_USAGE.md).
+
+## About the project
 
 The portal uses React, TypeScript and Vite for the frontend, Express for the API, and a shared Supabase PostgreSQL database. The backend enforces account and course scope for students, teachers, managers and administrators.
 
