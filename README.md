@@ -11,7 +11,7 @@ The portal uses React, TypeScript and Vite for the frontend, Express for the API
 3. For a fresh development database only, run `database/01_schema.sql`, `database/02_seed.sql`, and `database/03_dashboards.sql` in order. Then run `npm run migrate` from `server/`. On an existing database, use only the migrations.
 4. If the database is fresh, provision credentials with `scripts/bootstrap.ps1` on Windows or `npm run provision -- <username>` from `server/`, with the password supplied privately over standard input.
 5. Copy `.env.example` to `.env.local` in the repository root. `VITE_API_URL=auto` uses the local backend on port 4000.
-6. Start the backend with `npm start` in `server/` and the frontend with `npm run dev` in the repository root.
+6. Run `npm run dev` in the repository root to start both Vite and the API. Keep the terminal open. The launcher restarts the API if it exits. To run the processes separately, use `npm run dev:frontend` in the root and `npm start` in `server/`.
 
 On Windows, if npm reports a malformed ComSpec path, set `$env:ComSpec = "$env:SystemRoot\System32\cmd.exe"` in the current PowerShell session.
 
