@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { formatDistance } from '../../utils/geo';
 import { VerificationStatus, AttendanceRecord } from '../../types';
+import { tr } from '../../utils/i18n';
 
 export const LiveAttendancePage: React.FC = () => {
   const {
@@ -37,10 +38,12 @@ export const LiveAttendancePage: React.FC = () => {
     createManualAttendance,
     currentUser,
     t,
+    language,
     timeSimulationMode,
     setTimeSimulationMode,
     checkSessionTime,
   } = useApp();
+  const L = (en: string, ru: string, kz: string) => tr(language, en, ru, kz);
 
   const teacherCourses = courses;
   const [courseChoice, setSelectedCourseCode] = useState('');
@@ -221,7 +224,7 @@ export const LiveAttendancePage: React.FC = () => {
     if (!currentSession) return;
 
     if (!overrideReason.trim()) {
-      setOverrideError('Обязательно укажите причину ручного изменения отметки (требование аудита).');
+      setOverrideError(L('A reason is required for manual attendance override (audit requirement).', 'Обязательно укажите причину ручного изменения отметки (требование аудита).', 'Қолмен өзгерту себебін көрсету міндетті (аудит талабы).'));
       return;
     }
 
@@ -249,7 +252,7 @@ export const LiveAttendancePage: React.FC = () => {
             <BookOpen className="w-5 h-5 text-[#0B3D91]" />
             <div>
               <h2 className="text-sm sm:text-base font-extrabold text-[#0F1F3D]">
-                Расписание занятий преподавателя Ainur Issabek
+                {L(`Instructor Schedule: ${currentUser?.fullName ?? 'Ainur Issabek'}`, `Расписание занятий преподавателя ${currentUser?.fullName ?? 'Ainur Issabek'}`, `Оқытушы кестесі: ${currentUser?.fullName ?? 'Ainur Issabek'}`)}
               </h2>
               <p className="text-xs text-slate-500">
                 Choose an assigned course and a session to see its roster.
@@ -288,7 +291,7 @@ export const LiveAttendancePage: React.FC = () => {
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#E8F0FE] text-[#0B3D91] border border-[#D6E2F5]">
-                {currentSession?.courseCode} • Урок #{currentSession?.sessionNumber}
+                {currentSession?.courseCode} • {L('Session', 'Урок', 'Сабақ')} #{currentSession?.sessionNumber}
               </span>
               <span
                 className={`text-xs font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 ${
@@ -298,7 +301,7 @@ export const LiveAttendancePage: React.FC = () => {
                 }`}
               >
                 <Radio className={`w-3 h-3 ${isSessionOpen && sessionTimeStatus.active ? 'animate-pulse text-emerald-600' : ''}`} />
-                {isSessionOpen && sessionTimeStatus.active ? 'ОКНО ОТКРЫТО' : 'ОКНО ЗАКРЫТО'}
+                {isSessionOpen && sessionTimeStatus.active ? L('WINDOW OPEN', 'ОКНО ОТКРЫТО', 'ТЕРЕЗЕ АШЫҚ') : L('WINDOW CLOSED', 'ОКНО ЗАКРЫТО', 'ТЕРЕЗЕ ЖАБЫҚ')}
               </span>
               <span
                 className={`text-xs font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 ${
@@ -310,8 +313,8 @@ export const LiveAttendancePage: React.FC = () => {
                 <Clock className="w-3 h-3" />
                 <span>
                   {sessionTimeStatus.active
-                    ? `Lesson in progress (${currentSession?.dayOfWeek} ${currentSession?.startTime}–${currentSession?.endTime})`
-                    : `Вне времени урока`}
+                    ? L(`Lesson in progress (${currentSession?.dayOfWeek} ${currentSession?.startTime}–${currentSession?.endTime})`, `Урок идет (${currentSession?.dayOfWeek} ${currentSession?.startTime}–${currentSession?.endTime})`, `Сабақ өтіп жатыр (${currentSession?.dayOfWeek} ${currentSession?.startTime}–${currentSession?.endTime})`)
+                    : L('Outside class hours', 'Вне времени урока', 'Сабақ уақытынан тыс')}
                 </span>
               </span>
             </div>
@@ -321,14 +324,14 @@ export const LiveAttendancePage: React.FC = () => {
             <div className="text-xs text-slate-500 flex flex-wrap items-center gap-3">
               <span className="flex items-center gap-1">
                 <Building className="w-3.5 h-3.5 text-slate-400" />
-                {currentSession?.roomName} (Толе би, 59)
+                {currentSession?.roomName} ({L('59 Tole Bi', 'Толе би, 59', 'Төле би, 59')})
               </span>
               <span>•</span>
               <span className="font-semibold text-[#0B3D91]">
                 {currentSession?.dayOfWeek} {currentSession?.startTime}–{currentSession?.endTime}
               </span>
               <span>•</span>
-              <span>Радиус геозоны: 150м</span>
+              <span>{L('Geofence radius: 150m', 'Радиус геозоны: 150м', 'Геоаймақ радиусы: 150м')}</span>
             </div>
           </div>
 
@@ -345,7 +348,7 @@ export const LiveAttendancePage: React.FC = () => {
               }`}
             >
               <Power className="w-4 h-4" />
-              <span>{isSessionOpen ? 'Закрыть окно отметки' : 'Открыть окно отметки'}</span>
+              <span>{isSessionOpen ? L('Close check-in window', 'Закрыть окно отметки', 'Терезені жабу') : L('Open check-in window', 'Открыть окно отметки', 'Терезені ашу')}</span>
             </button>
 
             <button
@@ -365,12 +368,12 @@ export const LiveAttendancePage: React.FC = () => {
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4 text-amber-700 shrink-0" />
               <span>
-                <strong>Внимание:</strong> Занятие {selectedCourseCode} проводится по расписанию: <strong>{currentSession?.dayOfWeek} {currentSession?.startTime}–{currentSession?.endTime}</strong>.
-                Сейчас в системе: {sessionTimeStatus.currentDay} {sessionTimeStatus.currentTime}. Журнал в режиме только для чтения.
+                <strong>{L('Notice:', 'Внимание:', 'Назар аударыңыз:')}</strong> {L(`Session ${selectedCourseCode} is scheduled for`, `Занятие ${selectedCourseCode} проводится по расписанию:`, `${selectedCourseCode} сабағының кестесі:`)} <strong>{currentSession?.dayOfWeek} {currentSession?.startTime}–{currentSession?.endTime}</strong>.{' '}
+                {L(`System time: ${sessionTimeStatus.currentDay} ${sessionTimeStatus.currentTime}. Roster is in read-only mode.`, `Сейчас в системе: ${sessionTimeStatus.currentDay} ${sessionTimeStatus.currentTime}. Журнал в режиме только для чтения.`, `Жүйе уақыты: ${sessionTimeStatus.currentDay} ${sessionTimeStatus.currentTime}. Тек оқу режимі.`)}
               </span>
             </div>
             <span className="text-[10px] bg-amber-200 text-amber-900 font-bold px-2 py-0.5 rounded-full shrink-0">
-              Только чтение
+              {L('Read-only', 'Только чтение', 'Тек оқу')}
             </span>
           </div>
         )}
@@ -380,10 +383,10 @@ export const LiveAttendancePage: React.FC = () => {
           <div className="flex items-center justify-between text-xs font-bold">
             <span className="text-[#0F1F3D] flex items-center gap-2">
               <Users className="w-4 h-4 text-[#0B3D91]" />
-              <span>Почасовой счетчик присутствия для {selectedCourseCode} ({currentSession?.dayOfWeek})</span>
+              <span>{L(`Hourly attendance counter for ${selectedCourseCode} (${currentSession?.dayOfWeek})`, `Почасовой счетчик присутствия для ${selectedCourseCode} (${currentSession?.dayOfWeek})`, `${selectedCourseCode} сағаттық қатысу есептегіші (${currentSession?.dayOfWeek})`)}</span>
             </span>
             <span className="text-[#0B3D91] text-sm">
-              {totalHourlyPointsAttended} из {maxPossiblePoints} часов отмечено ({Math.round((totalHourlyPointsAttended / maxPossiblePoints) * 100)}%)
+              {L(`${totalHourlyPointsAttended} of ${maxPossiblePoints} hours marked`, `${totalHourlyPointsAttended} из ${maxPossiblePoints} часов отмечено`, `${totalHourlyPointsAttended} / ${maxPossiblePoints} сағат белгіленді`)} ({Math.round((totalHourlyPointsAttended / maxPossiblePoints) * 100)}%)
             </span>
           </div>
 
@@ -401,13 +404,13 @@ export const LiveAttendancePage: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 className="text-base font-extrabold text-[#0F1F3D] flex items-center gap-2">
-              <span>Журнал посещаемости: {selectedCourseCode}</span>
+              <span>{L(`Attendance Roster: ${selectedCourseCode}`, `Журнал посещаемости: ${selectedCourseCode}`, `Қатысу журналы: ${selectedCourseCode}`)}</span>
               <span className="text-xs font-semibold px-2 py-0.5 bg-blue-100 text-[#0B3D91] rounded-full">
                 {currentSession?.dayOfWeek} {currentSession?.startTime}–{currentSession?.endTime}
               </span>
             </h3>
             <p className="text-xs text-slate-500">
-              Показывает персональный список студентов группы и точное время отметки каждого ученика.
+              {L('Displays the enrolled student roster and exact check-in timestamp for each student.', 'Показывает персональный список студентов группы и точное время отметки каждого ученика.', 'Топ студенттерінің тізімі мен әр студенттің белгіленген нақты уақытын көрсетеді.')}
             </p>
           </div>
 
@@ -419,7 +422,7 @@ export const LiveAttendancePage: React.FC = () => {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Поиск по имени или ID..."
+                placeholder={L('Search by name or ID...', 'Поиск по имени или ID...', 'Аты немесе ID бойынша іздеу...')}
                 className="w-full h-9 pl-9 pr-3 text-xs bg-white border border-[#D6E2F5] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B3D91]"
               />
             </div>
@@ -432,9 +435,9 @@ export const LiveAttendancePage: React.FC = () => {
                 className={`px-2 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
                   sortBy === 'TIME_ASC' ? 'bg-[#0B3D91] text-white shadow-xs' : 'text-slate-600 hover:text-[#0B3D91]'
                 }`}
-                title="Сортировать по времени: кто раньше отметился"
+                title={L('Sort chronologically by check-in time', 'Сортировать по времени: кто раньше отметился', 'Уақыт бойынша сұрыптау')}
               >
-                По времени
+                {L('By time', 'По времени', 'Уақыт бойынша')}
               </button>
               <button
                 type="button"
@@ -443,7 +446,7 @@ export const LiveAttendancePage: React.FC = () => {
                   sortBy === 'NAME_ASC' ? 'bg-[#0B3D91] text-white shadow-xs' : 'text-slate-600 hover:text-[#0B3D91]'
                 }`}
               >
-                А–Я
+                {L('A–Z', 'А–Я', 'А–Я')}
               </button>
             </div>
           </div>
@@ -463,12 +466,12 @@ export const LiveAttendancePage: React.FC = () => {
               }`}
             >
               {filterVal === 'ALL'
-                ? `Все студенты группы (${roster.length})`
+                ? L(`All students (${roster.length})`, `Все студенты группы (${roster.length})`, `Барлық студенттер (${roster.length})`)
                 : filterVal === 'PRESENT'
-                ? `Присутствуют (${roster.filter((r) => r.status === 'PRESENT').length})`
+                ? L(`Present (${roster.filter((r) => r.status === 'PRESENT').length})`, `Присутствуют (${roster.filter((r) => r.status === 'PRESENT').length})`, `Қатысқандар (${roster.filter((r) => r.status === 'PRESENT').length})`)
                 : filterVal === 'REJECTED'
-                ? `Отклонено (${roster.filter((r) => r.status === 'REJECTED').length})`
-                : `Не отметились (${roster.filter((r) => r.status === 'NOT_YET').length})`}
+                ? L(`Rejected (${roster.filter((r) => r.status === 'REJECTED').length})`, `Отклонено (${roster.filter((r) => r.status === 'REJECTED').length})`, `Қабылданбады (${roster.filter((r) => r.status === 'REJECTED').length})`)
+                : L(`Not checked in (${roster.filter((r) => r.status === 'NOT_YET').length})`, `Не отметились (${roster.filter((r) => r.status === 'NOT_YET').length})`, `Белгіленбегендер (${roster.filter((r) => r.status === 'NOT_YET').length})`)}
             </button>
           ))}
         </div>
@@ -478,13 +481,13 @@ export const LiveAttendancePage: React.FC = () => {
           <table className="w-full text-xs text-left">
             <thead className="bg-[#E8F0FE] text-[#0B3D91] font-bold uppercase tracking-wider sticky top-0 border-b border-[#D6E2F5]">
               <tr>
-                <th className="py-3 px-3 text-center w-12">№</th>
-                <th className="py-3 px-4">Студент</th>
-                <th className="py-3 px-3">Час 1 (16:00–17:00)</th>
-                <th className="py-3 px-3">Час 2 (17:00–18:00)</th>
-                <th className="py-3 px-3">Час 3 (18:00–19:00)</th>
-                <th className="py-3 px-3 text-center">Итого (из 3)</th>
-                <th className="py-3 px-4 text-right">Действие</th>
+                <th className="py-3 px-3 text-center w-12">#</th>
+                <th className="py-3 px-4">{t('roleStudent')}</th>
+                <th className="py-3 px-3">{L('Hour 1 (16:00–17:00)', 'Час 1 (16:00–17:00)', '1-сағат (16:00–17:00)')}</th>
+                <th className="py-3 px-3">{L('Hour 2 (17:00–18:00)', 'Час 2 (17:00–18:00)', '2-сағат (17:00–18:00)')}</th>
+                <th className="py-3 px-3">{L('Hour 3 (18:00–19:00)', 'Час 3 (18:00–19:00)', '3-сағат (18:00–19:00)')}</th>
+                <th className="py-3 px-3 text-center">{L('Total (of 3)', 'Итого (из 3)', 'Барлығы (3-тен)')}</th>
+                <th className="py-3 px-4 text-right">{t('actions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#D6E2F5]/70">
@@ -608,10 +611,10 @@ export const LiveAttendancePage: React.FC = () => {
                             ? 'text-[#0B3D91] hover:bg-[#E8F0FE] border-[#D6E2F5]'
                             : 'text-slate-400 border-slate-200 hover:bg-slate-100'
                         }`}
-                        title={!sessionTimeStatus.active ? 'Отметку можно ставить только во время урока' : 'Поставить/изменить отметку'}
+                        title={!sessionTimeStatus.active ? L('Attendance can only be marked during class hours', 'Отметку можно ставить только во время урока', 'Белгілеу тек сабақ уақытында мүмкін') : L('Mark / edit attendance', 'Поставить/изменить отметку', 'Белгіні қою / өзгерту')}
                       >
                         {!sessionTimeStatus.active ? <Lock className="w-3.5 h-3.5" /> : <Edit3 className="w-3.5 h-3.5" />}
-                        <span>{sessionTimeStatus.active ? 'Отметка' : 'Вне урока'}</span>
+                        <span>{sessionTimeStatus.active ? L('Mark', 'Отметка', 'Белгі') : L('Out of class', 'Вне урока', 'Сабақтан тыс')}</span>
                       </button>
                     </td>
                   </tr>
@@ -660,19 +663,19 @@ export const LiveAttendancePage: React.FC = () => {
 
             <form onSubmit={handleSaveOverride} className="space-y-4">
               <div>
-                <span className="text-xs text-slate-500">Студент:</span>
+                <span className="text-xs text-slate-500">{t('roleStudent')}:</span>
                 <p className="text-sm font-bold text-[#0F1F3D]">
                   {overrideModal.studentName}
                 </p>
                 <span className="text-[11px] text-[#0B3D91] font-semibold">
-                  Предмет: {selectedCourseCode} ({currentSession?.dayOfWeek} {currentSession?.startTime}–{currentSession?.endTime})
+                  {L('Course', 'Предмет', 'Пән')}: {selectedCourseCode} ({currentSession?.dayOfWeek} {currentSession?.startTime}–{currentSession?.endTime})
                 </span>
               </div>
 
               {/* Hour Slot Switcher (Hour 1, 2, or 3) */}
               <div>
                 <label className="block text-xs font-bold text-[#0F1F3D] mb-1.5">
-                  Выберите час занятия для выставления отметки
+                  {L('Select class hour slot', 'Выберите час занятия для выставления отметки', 'Сабақ сағатын таңдаңыз')}
                 </label>
                 <div className="grid grid-cols-3 gap-1.5">
                   {hourSlots.map((slot) => {
@@ -697,7 +700,7 @@ export const LiveAttendancePage: React.FC = () => {
                             : 'bg-[#F5F8FD] text-slate-700 border-[#D6E2F5] hover:bg-slate-100'
                         }`}
                       >
-                        <div className="font-bold text-xs">Час {slot}</div>
+                        <div className="font-bold text-xs">{L(`Hour ${slot}`, `Час ${slot}`, `${slot}-сағат`)}</div>
                         <div className="text-[9px] opacity-90">
                           {currentSession?.startTime}–{currentSession?.endTime}
                         </div>
@@ -709,7 +712,7 @@ export const LiveAttendancePage: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-[#0F1F3D] mb-1.5">
-                  Статус для Часа {overrideModal.hourSlot}
+                  {L(`Status for Hour ${overrideModal.hourSlot}`, `Статус для Часа ${overrideModal.hourSlot}`, `${overrideModal.hourSlot}-сағат мәртебесі`)}
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
@@ -722,7 +725,7 @@ export const LiveAttendancePage: React.FC = () => {
                     }`}
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>Присутствует</span>
+                    <span>{t('present')}</span>
                   </button>
                   <button
                     type="button"
@@ -734,14 +737,14 @@ export const LiveAttendancePage: React.FC = () => {
                     }`}
                   >
                     <XCircle className="w-3.5 h-3.5" />
-                    <span>Отклонено</span>
+                    <span>{t('rejected')}</span>
                   </button>
                 </div>
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-[#0F1F3D] mb-1.5">
-                  Обязательная причина изменения (для журнала аудита) <span className="text-red-500">*</span>
+                  {L('Mandatory override reason (logged to Audit Trail)', 'Обязательная причина изменения (для журнала аудита)', 'Өзгерту себебі (аудит журналына жазылады)')} <span className="text-red-500">*</span>
                 </label>
                 <textarea
                   rows={2}
@@ -750,7 +753,7 @@ export const LiveAttendancePage: React.FC = () => {
                     setOverrideReason(e.target.value);
                     if (overrideError) setOverrideError(null);
                   }}
-                  placeholder="Например: Студент лично присутствует на занятии в аудитории..."
+                  placeholder={L('e.g., Student is physically present in the auditorium...', 'Например: Студент лично присутствует на занятии в аудитории...', 'Мысалы: Студент аудиторияда сабаққа қатысып отыр...')}
                   className="w-full p-2.5 text-xs bg-white border border-[#D6E2F5] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B3D91]"
                 />
               </div>
@@ -768,14 +771,14 @@ export const LiveAttendancePage: React.FC = () => {
                   onClick={() => setOverrideModal({ isOpen: false, studentId: '', studentName: '', hourSlot: 1, initialStatus: 'NOT_YET' })}
                   className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl cursor-pointer"
                 >
-                  Отмена
+                  {t('cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={!currentSession}
                   className="px-4 py-2 text-xs font-bold bg-[#0B3D91] hover:bg-[#0A3278] disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-xl shadow-xs transition-colors cursor-pointer"
                 >
-                  {sessionTimeStatus.active ? 'Сохранить (Записать в аудит)' : 'Заблокировано по времени'}
+                  {sessionTimeStatus.active ? L('Save (Log to Audit)', 'Сохранить (Записать в аудит)', 'Сақтау (Аудитке жазу)') : L('Locked by schedule', 'Заблокировано по времени', 'Уақыт бойынша жабық')}
                 </button>
               </div>
             </form>

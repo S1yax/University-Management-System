@@ -489,6 +489,12 @@ export const translations = {
   },
 };
 
+export function tr(lang: Language, en: string, ru: string, kz: string): string {
+  if (lang === 'RU') return ru;
+  if (lang === 'KZ') return kz;
+  return en;
+}
+
 export function getTranslation(lang: Language, key: keyof typeof translations['EN'], params?: Record<string, string | number>): string {
   const dictionary = translations[lang] || translations['EN'];
   let text: string = dictionary[key] || translations['EN'][key] || String(key);
