@@ -203,10 +203,21 @@ const ACADEMIC_CALENDAR_ROWS: CalendarRow[] = [
   },
 ];
 
+export function getVisibleExamsForUser(role?: string | null, fullName?: string | null): FinalExamItem[] {
+  if (role !== 'TEACHER') return FINAL_EXAMS_DEC_2026;
+  const surname = (fullName ?? '').trim().split(/\s+/).pop()?.toLowerCase() ?? '';
+  const matched = surname
+    ? FINAL_EXAMS_DEC_2026.filter((ex) => ex.proctor.toLowerCase().includes(surname))
+    : [];
+  // Default teacher demo account (e.g., Ainur Issabek) sees only her assigned BIS course exam
+  return matched.length > 0 ? matched : FINAL_EXAMS_DEC_2026.filter((ex) => ex.code === 'INFT3107');
+}
+
 export const AcademicCalendarPage: React.FC = () => {
-  const { language } = useApp();
+  const { language, currentUser } = useApp();
   const L = (en: string, ru: string, kz: string) => tr(language, en, ru, kz);
-  const [selectedDay, setSelectedDay] = useState<number>(14);
+  const visibleExams = getVisibleExamsForUser(currentUser?.role, currentUser?.fullName);
+  const [selectedDay, setSelectedDay] = useState<number>(visibleExams[0]?.day ?? 14);
 
   // December 2026 starts on Tuesday (index 1 in Mon..Sun grid)
   const leadingBlanks = 1;
@@ -224,7 +235,7 @@ export const AcademicCalendarPage: React.FC = () => {
       ? ['Дс', 'Сс', 'Ср', 'Бс', 'Жм', 'Сб', 'Жс']
       : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-  const selectedExam = FINAL_EXAMS_DEC_2026.find((e) => e.day === selectedDay);
+  const selectedExam = visibleExams.find((e) => e.day === selectedDay);
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-12">
@@ -284,7 +295,7 @@ export const AcademicCalendarPage: React.FC = () => {
             if (day === null) {
               return <div key={`blank-${idx}`} className="min-h-16 sm:min-h-24 rounded-xl bg-slate-50/60" />;
             }
-            const exam = FINAL_EXAMS_DEC_2026.find((e) => e.day === day);
+            const exam = visibleExams.find((e) => e.day === day);
             const isHoliday = day === 16;
             const isVacation = day === 31;
             const isSelected = selectedDay === day;

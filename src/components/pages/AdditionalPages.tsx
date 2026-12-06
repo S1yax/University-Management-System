@@ -86,8 +86,59 @@ export const MyCoursesPage: React.FC = () => {
 
 // SCHEDULE PAGE
 export const SchedulePage: React.FC = () => {
+  const { currentUser, language } = useApp();
+  const isTeacher = currentUser?.role === 'TEACHER';
   const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
-  const timetable = [
+
+  const teacherTimetable = [
+    {
+      id: 't-mon',
+      code: 'INFT3107',
+      day: 'Monday',
+      time: '16:00 – 19:00',
+      course: 'BIS (Basics of Information Systems) • Group IS-24A',
+      room: 'Hall 301',
+      teacher: currentUser?.fullName ?? 'Ainur Issabek',
+    },
+    {
+      id: 't-tue',
+      code: 'INFT3107',
+      day: 'Tuesday',
+      time: '17:00 – 20:00',
+      course: 'BIS (Basics of Information Systems) • Group IS-24B',
+      room: 'Auditorium 442',
+      teacher: currentUser?.fullName ?? 'Ainur Issabek',
+    },
+    {
+      id: 't-wed',
+      code: 'INFT3107',
+      day: 'Wednesday',
+      time: '16:00 – 19:00',
+      course: 'BIS (Basics of Information Systems) • Group IS-24C',
+      room: 'Room 726 (Abay Press Center)',
+      teacher: currentUser?.fullName ?? 'Ainur Issabek',
+    },
+    {
+      id: 't-thu',
+      code: 'INFT3107',
+      day: 'Thursday',
+      time: '17:00 – 20:00',
+      course: 'BIS (Basics of Information Systems) • Group IS-24D',
+      room: 'Computer Lab 204',
+      teacher: currentUser?.fullName ?? 'Ainur Issabek',
+    },
+    {
+      id: 't-fri',
+      code: 'INFT3107',
+      day: 'Friday',
+      time: '16:00 – 19:00',
+      course: 'BIS (Basics of Information Systems) • Group IS-24E',
+      room: 'Auditorium 404',
+      teacher: currentUser?.fullName ?? 'Ainur Issabek',
+    },
+  ];
+
+  const studentTimetable = [
     // Monday
     {
       id: 'mon-1',
@@ -176,11 +227,20 @@ export const SchedulePage: React.FC = () => {
     },
   ];
 
+  const timetable = isTeacher ? teacherTimetable : studentTimetable;
+  const subtitle = isTeacher
+    ? language === 'RU'
+      ? `Расписание преподавателя (${currentUser?.fullName}) • Пн/Ср/Пт 16:00–19:00, Вт/Чт 17:00–20:00`
+      : language === 'KZ'
+      ? `Оқытушы кестесі (${currentUser?.fullName}) • Дс/Ср/Жм 16:00–19:00, Сс/Бс 17:00–20:00`
+      : `Instructor Teaching Schedule (${currentUser?.fullName}) • Mon/Wed/Fri 16:00–19:00, Tue/Thu 17:00–20:00`
+    : 'Fall 2026 • Main Campus (Tole Bi 59)';
+
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-12">
       <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 sm:p-6 shadow-sm">
         <h2 className="text-xl font-extrabold text-[#0F1F3D]">Weekly Academic Timetable</h2>
-        <p className="text-xs text-slate-500 mt-1">Fall 2026 • Main Campus (Tole Bi 59)</p>
+        <p className="text-xs text-slate-500 mt-1">{subtitle}</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-5 gap-3">

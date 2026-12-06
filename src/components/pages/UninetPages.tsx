@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { tr } from '../../utils/i18n';
-import { FINAL_EXAMS_DEC_2026 } from './AcademicCalendarPage';
+import { getVisibleExamsForUser } from './AcademicCalendarPage';
 import {
   FileText,
   BookOpen,
@@ -466,8 +466,10 @@ export const CourseMaterialsPage: React.FC = () => {
 // 5. EXAM SCHEDULE PAGE
 // ==========================================
 export const ExamSchedulePage: React.FC = () => {
-  const { language, setActivePath } = useApp();
+  const { language, setActivePath, currentUser } = useApp();
   const L = (en: string, ru: string, kz: string) => tr(language, en, ru, kz);
+  const visibleExams = getVisibleExamsForUser(currentUser?.role, currentUser?.fullName);
+  const isTeacher = currentUser?.role === 'TEACHER';
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-12">
@@ -496,8 +498,8 @@ export const ExamSchedulePage: React.FC = () => {
 
       {/* Visual WSP-Style Exam Day Columns */}
       <div className="bg-white rounded-2xl border border-[#D6E2F5] p-4 sm:p-5 shadow-xs overflow-x-auto">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 min-w-[640px]">
-          {FINAL_EXAMS_DEC_2026.map((ex) => (
+        <div className={`grid gap-3 ${isTeacher ? 'grid-cols-1 max-w-sm' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 min-w-[640px]'}`}>
+          {visibleExams.map((ex) => (
             <div key={ex.code} className="rounded-xl border border-[#D6E2F5] bg-[#F5F8FD] p-3 flex flex-col justify-between space-y-2">
               <div className="text-center pb-2 border-b border-[#D6E2F5]">
                 <div className="text-xs font-extrabold text-[#0B3D91]">{ex.dateLabel[language]}</div>
@@ -515,8 +517,8 @@ export const ExamSchedulePage: React.FC = () => {
       </div>
 
       {/* Detailed Exam Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {FINAL_EXAMS_DEC_2026.map((ex) => (
+      <div className={`grid grid-cols-1 ${isTeacher ? '' : 'md:grid-cols-2'} gap-4`}>
+        {visibleExams.map((ex) => (
           <div key={ex.code} className="bg-white rounded-2xl border border-[#D6E2F5] p-5 shadow-xs space-y-3">
             <div className="flex items-start justify-between gap-2">
               <div>
