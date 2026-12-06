@@ -28,6 +28,7 @@ export const ROLE_PATHS: Record<UserRole, string[]> = {
     'mobility',
     'dormitory',
     'user-profile',
+    'afisha',
     'news',
     'files',
     // Backwards compatibility
@@ -49,6 +50,7 @@ export const ROLE_PATHS: Record<UserRole, string[]> = {
     'schedule',
     'exam-schedule',
     'messages',
+    'afisha',
     'news',
     'files',
     'user-profile',
@@ -63,6 +65,7 @@ export const ROLE_PATHS: Record<UserRole, string[]> = {
     'audit-log',
     'mentors',
     'messages',
+    'afisha',
     'news',
     'schedule',
     'user-profile',
@@ -75,6 +78,8 @@ export const ROLE_PATHS: Record<UserRole, string[]> = {
     'courses',
     'applications',
     'system-settings',
+    'afisha',
+    'news',
     'user-profile',
   ],
 };

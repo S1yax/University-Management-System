@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { useApp } from '../../context/AppContext';
+import { canAccess } from '../../utils/rbac';
 import { api } from '../../api/portalApi';
 import { NEWS_ITEMS, ROOMS } from '../../data/mockData';
 import {
@@ -222,7 +223,8 @@ export const TopBar: React.FC<TopBarProps> = ({ onToggleMobileSidebar, pageTitle
     return results.slice(0, 18);
   }, [searchQuery, courses, users, currentUser?.role]);
 
-  const combinedResults = remoteResults && remoteResults.length > 0 ? remoteResults : localResults;
+  const rawCombined = remoteResults && remoteResults.length > 0 ? remoteResults : localResults;
+  const combinedResults = rawCombined.filter((item) => canAccess(currentUser?.role, item.targetPath));
   const filteredResults =
     searchFilter === 'all' ? combinedResults : combinedResults.filter((item) => item.category === searchFilter);
 

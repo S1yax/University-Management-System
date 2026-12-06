@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
+import { canAccess } from '../../utils/rbac';
 import {
   LayoutGrid,
   FileText,
@@ -170,7 +171,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onCloseMobile })
   };
 
   const roleItems: NavItem[] = [
-    { id: 'dashboard', label: t('dashboard'), icon: BookOpen },
     ...(currentUser.role === 'TEACHER' ? [
       { id: 'gradebook', label: t('gradebook'), icon: BarChart3 },
       { id: 'live-attendance', label: t('liveAttendance'), icon: Radio },
@@ -193,7 +193,24 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onCloseMobile })
       { id: 'messages', label: t('messages'), icon: Mail },
     ]),
   ];
-  const allSections = [{ id: 'role-tools', title: t('sectionPortal'), items: roleItems }, ...uninetSections, projectSection];
+
+  // Strictly hide any menu item or section not allowed for the current user's role (RBAC)
+  const seenIds = new Set<string>(['dashboard']);
+  const allSections = [
+    { id: 'role-tools', title: t('sectionPortal'), items: roleItems },
+    ...uninetSections,
+    projectSection,
+  ]
+    .map((section) => ({
+      ...section,
+      items: section.items.filter((item) => {
+        if (!canAccess(currentUser.role, item.id)) return false;
+        if (seenIds.has(item.id)) return false;
+        seenIds.add(item.id);
+        return true;
+      }),
+    }))
+    .filter((section) => section.items.length > 0);
 
   const sidebarContent = (
     <div className="h-full flex flex-col bg-[#12162A] text-slate-200 select-none border-r border-[#1E2540]">
