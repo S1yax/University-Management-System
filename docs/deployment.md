@@ -6,6 +6,14 @@ Use the direct PostgreSQL connection or the IPv4 session pooler on port 5432. Do
 
 The portal administrator can manage students, teachers, staff, classrooms, assignments, dated sessions, events and volunteer registrations. Use `scripts/bootstrap.ps1` on Windows to create initial credentials for identities that do not have an account password yet. The script stores new passwords in the local DPAPI vault under `%LOCALAPPDATA%\KBTU UMS`. The bootstrap script preserves existing passwords. The account owner chooses a new password during first sign-in.
 
+### Password links by email
+
+An administrator can email a one-time link instead of handing out an initial password. In **Student Management**, **Teacher Management** or **Staff and Roles**, keep *Email a link so the person sets the password* checked when creating an account, or press **Send password link** on an existing row (also a reset). The person opens the link, sees their username and chooses the password under the normal rules (8–20 characters, letters and digits, history of 3). Nobody else sees that password.
+
+- The link works once and for 30 minutes (`PASSWORD_LINK_MINUTES`). A new link replaces the unused one. Only a SHA-256 hash of the token is stored (`portal_password_links`), and the token sits after `#` in the address, so it does not reach server logs.
+- Set `APP_URL=https://<frontend-host>` on Express so the link points to the website. Set `SMTP_URL` (for example `smtps://user:password@smtp.example.com:465`) and `MAIL_FROM`. In production without `SMTP_URL` the server refuses to create a link (503) instead of showing it anywhere else. In development the email is printed in the server console.
+- Sending a link, using it and every password set this way are written to the audit log.
+
 Give each authorized participant a separate identity and share initial access with the account holder through an approved private channel. The vault owner can use `scripts/copy-initial-password.ps1 -Username <username>` to pass one initial password through the Windows clipboard. Supabase project access is needed only for team members performing database maintenance.
 
 ## HTTPS hosting
@@ -43,6 +51,14 @@ The repository contains an [encrypted backup workflow](../.github/workflows/data
 
 Configure the workflow's repository secrets and keep its encryption key in the team password manager. Set the repository variable `UMS_BACKUPS_ENABLED=true` when ready. Run the workflow manually and confirm the expected table inventory. The workflow encrypts the archive, verifies decryption and retains the encrypted artifact for 14 days.
 
-Run a recovery drill using a disposable database. Decrypt the archive locally, inspect it with `pg_restore --list`, and restore it with `pg_restore --no-owner --no-acl --exit-on-error -d <test-database> university.dump`. Run the additive migrations to restore the application access policy. Verify academic row counts and fresh sign-in before ending the drill.
+Run a recovery drill with `server/scripts/restore-drill.sh`. It never touches the real database: it restores into a new throwaway database, runs the migrations on it, prints the row counts, starts the API against the copy and checks `/api/health`, then deletes the copy (`--keep` keeps it).
 
-The backup workflow is prepared. A scheduled run and full restore still need verification.
+```bash
+cd server
+./scripts/restore-drill.sh --from-current                       # dump the configured database and restore the copy; counts must match
+BACKUP_KEY=... ./scripts/restore-drill.sh university.dump.gpg   # an archive from the backup workflow
+```
+
+To restore by hand: `createdb <test-database>`, then `psql -d <test-database> -c 'DROP SCHEMA public'` (the archive creates the schema itself, and `--exit-on-error` stops on "schema public already exists"), then `pg_restore --no-owner --no-acl --exit-on-error -d <test-database> university.dump` and `npm run migrate` against it.
+
+A local drill passed on 06.12.2026 (PostgreSQL 16): all 14 university tables were in the archive, the restore took about 1 second, every row count matched the source, and the API answered on the copy. The scheduled run of the hosted workflow and a drill with a hosted archive still need the repository secrets.

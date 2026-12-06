@@ -48,7 +48,8 @@ Yugai Elya's existing registrations total 14 approved and 6 pending internal cre
 | Persistence | Pass across a service listener restart and fresh sign-in. Tested authenticated browser reload. |
 | Authorization | Pass for anonymous protected routes, student separation, and the teacher assignment boundary. |
 | Physical phone and public HTTPS hosting | Pending an authorized hosting connection and a check-in from a phone in a configured classroom. |
-| Scheduled backup and recovery | Workflow prepared. A hosted scheduled run and restore drill have not been performed. |
+| Scheduled backup and recovery | Local restore drill passed on 06.12.2026 with `server/scripts/restore-drill.sh` (14 tables, row counts matched, API healthy on the copy). The hosted scheduled run still needs the repository secrets. |
+| Password links by email | 11 automated checks: admin only, token stored as a hash, one use, 30-minute expiry, a new link replaces the old one, password rules and history, account created without a password, no link in production without SMTP. Checked in the browser: rule errors, success, reused link rejected. |
 
 Supabase role checks also confirmed that `anon` cannot select the students table and `authenticated` cannot select the assessment view.
 
