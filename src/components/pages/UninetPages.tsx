@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
+import { tr } from '../../utils/i18n';
+import { FINAL_EXAMS_DEC_2026 } from './AcademicCalendarPage';
 import {
   FileText,
   BookOpen,
@@ -464,57 +466,85 @@ export const CourseMaterialsPage: React.FC = () => {
 // 5. EXAM SCHEDULE PAGE
 // ==========================================
 export const ExamSchedulePage: React.FC = () => {
-  const exams = [
-    { code: 'CSCI2208', course: 'Software Engineering', date: '14 Dec 2026 (Mon)', time: '13:00 – 16:00', room: 'Independence Hall', type: 'In-person Written Exam', proctor: 'Aldamuratov Z.' },
-    { code: 'INFT3106', course: 'Fundamentals of Business for Information Systems', date: '17 Dec 2026 (Thu)', time: '17:00 – 20:00', room: 'Auditorium 444', type: 'In-person Final Assessment', proctor: 'Kuzbakov Y.' },
-    { code: 'CSCI1402', course: 'Unity Game Engine I', date: '18 Dec 2026 (Fri)', time: '17:00 – 20:00', room: 'Auditorium 404', type: 'In-person Lab Defense', proctor: 'Tuchashvili D.' },
-    { code: 'INFT4111.', course: 'Cyber Security Fundamentals', date: '25 Dec 2026 (Fri)', time: '17:00 – 20:00', room: 'Auditorium 365', type: 'In-person Examination', proctor: 'Davletov R.' },
-    { code: 'LAN11102', course: 'Academic Speaking (B1-B2)', date: '29 Dec 2026 (Tue)', time: '09:00 – 12:00', room: 'Auditorium 336', type: 'Oral Defense & Examination', proctor: 'Zhubanova S.' },
-    { code: 'INFT3107', course: 'Basics of Information Systems', date: '30 Dec 2026 (Wed)', time: '18:00 – 20:00', room: 'Онлайн (Online)', type: 'Online Project & Exam', proctor: 'Issabek A.' },
-  ];
+  const { language, setActivePath } = useApp();
+  const L = (en: string, ru: string, kz: string) => tr(language, en, ru, kz);
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto pb-12">
+    <div className="space-y-6 max-w-6xl mx-auto pb-12">
       <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-black text-[#0F1F3D]">Midterm & Final Examination Timetable</h2>
-          <p className="text-xs text-slate-500 mt-1">Fall 2026–2027 Official KBTU Exam Session • Main Campus (Tole Bi 59)</p>
+          <h2 className="text-xl font-black text-[#0F1F3D]">
+            {L('Final Examination Timetable — Fall 2026–2027', 'Расписание финальных экзаменов — Осень 2026–2027', 'Қорытынды емтихандар кестесі — Күз 2026–2027')}
+          </h2>
+          <p className="text-xs text-slate-500 mt-1">
+            {L('Official KBTU Exam Session (Dec 14 – Dec 30, 2026) • Main Campus (59 Tole Bi)', 'Официальная сессия КБТУ (14 – 30 декабря 2026) • Главный корпус (Толе би, 59)', 'ҚБТУ ресми емтихан сессиясы (14 – 30 желтоқсан 2026) • Бас ғимарат (Төле би, 59)')}
+          </p>
         </div>
-        <div className="px-3 py-1.5 bg-blue-50 text-[#0B3D91] border border-blue-200 rounded-xl text-xs font-bold">
-          ID Card Required
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setActivePath('academic-calendar')}
+            className="px-3 py-1.5 bg-[#0B3D91] hover:bg-[#0A3278] text-white rounded-xl text-xs font-bold transition-colors cursor-pointer"
+          >
+            {L('Open in Academic Calendar', 'Открыть в Академ. календаре', 'Академ. күнтізбеден көру')}
+          </button>
+          <div className="px-3 py-1.5 bg-blue-50 text-[#0B3D91] border border-blue-200 rounded-xl text-xs font-bold">
+            {L('ID Card Required', 'При себе иметь ID-карту', 'ID-карта міндетті')}
+          </div>
         </div>
       </div>
 
+      {/* Visual WSP-Style Exam Day Columns */}
+      <div className="bg-white rounded-2xl border border-[#D6E2F5] p-4 sm:p-5 shadow-xs overflow-x-auto">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 min-w-[640px]">
+          {FINAL_EXAMS_DEC_2026.map((ex) => (
+            <div key={ex.code} className="rounded-xl border border-[#D6E2F5] bg-[#F5F8FD] p-3 flex flex-col justify-between space-y-2">
+              <div className="text-center pb-2 border-b border-[#D6E2F5]">
+                <div className="text-xs font-extrabold text-[#0B3D91]">{ex.dateLabel[language]}</div>
+                <div className="text-[11px] font-bold text-slate-600 mt-0.5">{ex.time}</div>
+              </div>
+              <div className="rounded-lg bg-gradient-to-b from-[#E8F0FE] to-[#DCE8FD] border border-[#0B3D91]/25 p-2.5 space-y-1 flex-1">
+                <div className="text-[10px] font-mono font-extrabold text-[#0B3D91]">{ex.code}</div>
+                <div className="text-xs font-bold text-[#0F1F3D] leading-snug">{ex.title[language]}</div>
+                <div className="text-[10px] text-slate-600 pt-1">{ex.proctor}</div>
+                <div className="text-[10px] font-bold text-[#0B3D91]">{ex.room[language]}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Detailed Exam Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {exams.map((ex, idx) => (
-          <div key={idx} className="bg-white rounded-2xl border border-[#D6E2F5] p-5 shadow-xs space-y-3">
-            <div className="flex items-start justify-between">
+        {FINAL_EXAMS_DEC_2026.map((ex) => (
+          <div key={ex.code} className="bg-white rounded-2xl border border-[#D6E2F5] p-5 shadow-xs space-y-3">
+            <div className="flex items-start justify-between gap-2">
               <div>
                 <span className="text-xs font-extrabold text-[#0B3D91] bg-[#E8F0FE] px-2 py-0.5 rounded">
-                  {ex.date}
+                  {ex.dateLabel[language]} • 2026
                 </span>
                 <h3 className="text-sm font-bold text-[#0F1F3D] mt-2">
                   <span className="text-slate-400 font-mono text-xs mr-1.5">{ex.code}</span>
-                  {ex.course}
+                  {ex.title[language]}
                 </h3>
               </div>
-              <span className="text-xs font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
-                {ex.room}
+              <span className="text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded shrink-0">
+                {ex.room[language]}
               </span>
             </div>
 
             <div className="p-3 bg-[#F5F8FD] rounded-xl border border-[#D6E2F5] space-y-1.5 text-xs text-slate-600">
               <div className="flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-[#0B3D91]" />
-                <span>Время экзамена: <strong>{ex.time}</strong></span>
+                <span>{L('Exam time', 'Время экзамена', 'Емтихан уақыты')}: <strong>{ex.time}</strong></span>
               </div>
               <div className="flex items-center gap-1.5">
                 <Award className="w-3.5 h-3.5 text-[#0B3D91]" />
-                <span>Формат: <strong>{ex.type}</strong></span>
+                <span>{L('Format', 'Формат', 'Формат')}: <strong>{ex.format[language]}</strong></span>
               </div>
               <div className="flex items-center gap-1.5">
                 <User className="w-3.5 h-3.5 text-[#0B3D91]" />
-                <span>Экзаменатор / Проктор: <strong>{ex.proctor}</strong></span>
+                <span>{L('Examiner / Proctor', 'Экзаменатор / Проктор', 'Емтихан қабылдаушы')}: <strong>{ex.proctor}</strong></span>
               </div>
             </div>
           </div>

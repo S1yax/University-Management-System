@@ -35,6 +35,7 @@ import {
   ClipboardList,
   ShieldAlert,
   Sparkles,
+  MapPin,
 } from 'lucide-react';
 import { UserRole } from '../../types';
 
@@ -98,6 +99,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onCloseMobile })
       items: [
         { id: 'schedule', label: t('schedule'), icon: Calendar },
         { id: 'exam-schedule', label: t('examSchedule'), icon: CalendarDays },
+        { id: 'academic-calendar', label: t('academicCalendar'), icon: CalendarPlus },
+        { id: 'kbtu-map', label: t('kbtuMap'), icon: MapPin, badge: '0–4', badgeColor: 'bg-blue-500/20 text-blue-300' },
         { id: 'discipline-schedule', label: t('courses'), icon: Search },
       ],
     },

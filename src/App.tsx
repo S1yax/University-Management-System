@@ -18,6 +18,8 @@ import { Team39Page } from './components/project/Team39Page';
 import { ProjectStatusPage } from './components/project/ProjectStatusPage';
 import { AccessDeniedPage } from './components/common/AccessDeniedPage';
 import { AssessmentsPage, EventsPage } from './components/pages/AcademicPages';
+import { KbtuMapPage } from './components/pages/KbtuMapPage';
+import { AcademicCalendarPage } from './components/pages/AcademicCalendarPage';
 import { ManagementPage } from './components/admin/ManagementPage';
 import { ChangePasswordPage } from './components/auth/ChangePasswordPage';
 import {
@@ -92,6 +94,10 @@ export const App: React.FC = () => {
         return t('afisha');
       case 'news':
         return t('newsAndAnnouncements');
+      case 'kbtu-map':
+        return t('kbtuMap');
+      case 'academic-calendar':
+        return t('academicCalendar');
       case 'live-attendance':
         return t('liveAttendance');
       case 'gradebook':
@@ -253,6 +259,10 @@ export const App: React.FC = () => {
         return <CourseMaterialsPage />;
       case 'exam-schedule':
         return <ExamSchedulePage />;
+      case 'academic-calendar':
+        return <AcademicCalendarPage />;
+      case 'kbtu-map':
+        return <KbtuMapPage />;
       case 'discipline-schedule':
         return <SchedulePage />;
       case 'financial-cabinet':

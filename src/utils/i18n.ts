@@ -126,6 +126,8 @@ export const translations = {
     userProfile: 'User profile',
     afisha: 'Campus Events (Afisha)',
     newsAndAnnouncements: 'News & Announcements',
+    kbtuMap: 'KBTU Map',
+    academicCalendar: 'Academic Calendar',
     files: 'Files',
 
     // Admin Panel CRUD
@@ -288,6 +290,8 @@ export const translations = {
     userProfile: 'Профиль пользователя',
     afisha: 'Афиша событий',
     newsAndAnnouncements: 'Новости и объявления',
+    kbtuMap: 'Карта КБТУ',
+    academicCalendar: 'Академ. календарь',
     files: 'Файлы',
 
     // Admin Panel CRUD
@@ -450,6 +454,8 @@ export const translations = {
     userProfile: 'Пайдаланушы профилі',
     afisha: 'Іс-шаралар афишасы',
     newsAndAnnouncements: 'Жаңалықтар мен хабарландырулар',
+    kbtuMap: 'ҚБТУ картасы',
+    academicCalendar: 'Академ. күнтізбе',
     files: 'Файлдар',
 
     // Admin Panel CRUD

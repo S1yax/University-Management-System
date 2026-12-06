@@ -84,8 +84,8 @@ export const ROLE_PATHS: Record<UserRole, string[]> = {
   ],
 };
 
-/** Pages every signed-in role may open ('change-password' and 'profile' are account pages, the rest are project pages). */
-export const SHARED_PATHS = ['database-erd', 'team-39', 'project-status', 'change-password', 'profile'];
+/** Pages every signed-in role may open ('change-password', 'profile', 'kbtu-map', 'academic-calendar', and project pages). */
+export const SHARED_PATHS = ['database-erd', 'team-39', 'project-status', 'change-password', 'profile', 'kbtu-map', 'academic-calendar'];
 
 /** True when this role may open this page. Anything unknown is denied. */
 export function canAccess(role: UserRole | null | undefined, path: string): boolean {
