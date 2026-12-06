@@ -10,6 +10,8 @@ import {
 } from '../auth.js';
 import { CURRENT_SEMESTER, reply, route } from '../http.js';
 import { transaction } from '../transaction.js';
+import { issuePasswordLink } from '../passwordLinks.js';
+import { MailNotConfigured } from '../mailer.js';
 
 const resources = {
   students: { table: 'students', key: 'student_id', fields: ['username','full_name','email','major','year'], account: true },
@@ -52,6 +54,27 @@ admin.get('/api/admin/volunteers', route(async (_req, res) => {
   res.json({ rows });
 }));
 
+// Email a one-time link so the person sets the password (first password or a reset).
+admin.post('/api/admin/password-links', route(async (req, res) => {
+  const username = req.body?.username;
+  if (typeof username !== 'string' || !username.trim() || username.length > 50) {
+    return reply(res, 400, 'BAD_REQUEST', 'Choose an account.');
+  }
+  try {
+    const link = await transaction(async (db) => {
+      const result = await issuePasswordLink(db, username.trim().toLowerCase(), req.user.username);
+      if (result) await audit(req.user, 'PASSWORD_LINK_SENT', result.username + ' / ' + result.sentTo, db);
+      return result;
+    });
+    if (!link) return reply(res, 404, 'NOT_FOUND', 'No account with an email address was found.');
+    res.json({ ...link, message: 'Link sent to ' + link.sentTo + '. It works once for 30 minutes.' });
+  } catch (error) {
+    if (error instanceof MailNotConfigured) return reply(res, 503, 'MAIL_NOT_CONFIGURED', 'Email is not configured on the server (SMTP_URL).');
+    if (error.code === 'EAUTH' || error.code === 'ECONNECTION' || error.code === 'EENVELOPE') return reply(res, 502, 'MAIL_FAILED', 'The email could not be sent. Try again later.');
+    throw error;
+  }
+}));
+
 admin.get('/api/admin/:resource', route(async (req, res) => {
   const spec = Object.hasOwn(resources, req.params.resource) ? resources[req.params.resource] : null;
   if (!spec) return reply(res, 404, 'NOT_FOUND', 'Unknown resource.');
@@ -74,11 +97,13 @@ async function writeResource(req, res) {
   const editable = fields;
   const defaults = { semester: CURRENT_SEMESTER };
   let values = [];
+  const sendLink = spec.account && !remove && body.sendSetupLink === true;
   if (!remove) {
     try {
-      if (!editable.length && !(spec.account && body.password)) throw new Error('Enter at least one change.');
-      if (spec.account && (create || body.password !== undefined) && !validPassword(body.password)) {
-        throw new Error('Choose an initial password of 12 to 128 characters.');
+      if (!editable.length && !(spec.account && (body.password || sendLink))) throw new Error('Enter at least one change.');
+      if (spec.account && sendLink && body.password) throw new Error('Choose either a password or an email link.');
+      if (spec.account && !sendLink && (create || body.password !== undefined) && !validPassword(body.password)) {
+        throw new Error('Choose an initial password of 12 to 128 characters, or send a link by email.');
       }
       if (!create && spec.account && spec.key !== 'username' && 'username' in body) throw new Error('Existing usernames are fixed.');
       values = editable.map((field) => validate(field, (body[field] === '' && field === 'semester' ? defaults[field] : body[field]) ?? defaults[field] ?? (optional.has(field) ? null : undefined)));
@@ -124,6 +149,7 @@ async function writeResource(req, res) {
           await db.query('DELETE FROM user_credentials WHERE username = $1', [name]);
           await db.query('DELETE FROM portal_profiles WHERE username = $1', [name]);
           await db.query('DELETE FROM portal_notifications WHERE recipient = $1', [name]);
+          await db.query('DELETE FROM portal_password_links WHERE username = $1', [name]);
 }
         await audit(req.user, 'ADMIN_DELETE', resource + ' / ' + id, db);
         return { id };
@@ -174,12 +200,22 @@ async function writeResource(req, res) {
     [name]
   );
 }
+      let link = null;
+      if (sendLink) {
+        link = await issuePasswordLink(db, row.username.toLowerCase(), req.user.username);
+        if (!link) throw Object.assign(new Error(), { code: 'NO_EMAIL' });
+        await audit(req.user, 'PASSWORD_LINK_SENT', row.username.toLowerCase() + ' / ' + link.sentTo, db);
+      }
       await audit(req.user, create ? 'ADMIN_CREATE' : 'ADMIN_UPDATE', resource + ' / ' + row[spec.key], db);
-      return { id: row[spec.key] };
+      return { id: row[spec.key], ...(link ? { linkSentTo: link.sentTo } : {}) };
     });
     if (!result) return reply(res, 404, 'NOT_FOUND', 'Record not found.');
-    res.status(create ? 201 : 200).json({ ...result, message: remove ? 'Record deleted.' : 'Record saved.' });
+    res.status(create ? 201 : 200).json({ ...result, message: remove ? 'Record deleted.'
+      : result.linkSentTo ? 'Record saved. Password link sent to ' + result.linkSentTo + '.' : 'Record saved.' });
   } catch (error) {
+    if (error instanceof MailNotConfigured) return reply(res, 503, 'MAIL_NOT_CONFIGURED', 'Email is not configured on the server (SMTP_URL). Nothing was saved.');
+    if (error.code === 'NO_EMAIL') return reply(res, 400, 'BAD_VALUE', 'The account has no email address for the link.');
+    if (['EAUTH', 'ECONNECTION', 'EENVELOPE'].includes(error.code)) return reply(res, 502, 'MAIL_FAILED', 'The email could not be sent. Nothing was saved.');
     if (error.code === '23503') return reply(res, 409, 'DEPENDENCY', 'This change conflicts with existing academic records or a referenced record is missing.');
     if (error.code === '23505') return reply(res, 409, 'DUPLICATE', 'A matching record already exists.');
     if (error.code === 'ADMIN_REQUIRED') return reply(res, 409, 'ADMIN_REQUIRED', 'Another administrator must make this change.');

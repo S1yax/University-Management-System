@@ -21,6 +21,7 @@ import { attestation } from './routes/attestation.js';
 import { authenticate, auth, roles, ownStudent, assignedSession, audit } from './auth.js';
 import { admin } from './routes/admin.js';
 import { portal } from './routes/portal.js';
+import { passwordLinks } from './passwordLinks.js';
 import { campusDateSQL } from './http.js';
 
 // Demo mode: the website can send a "time" so we can test lessons in the past
@@ -54,6 +55,7 @@ app.get('/api/health', route(async (_req, res) => {
 }));
 
 app.use(auth);
+app.use(passwordLinks);
 app.use('/api', authenticate, (req, res, next) => {
   if (req.user.passwordChangeRequired && req.path !== '/workspace') {
     return reply(res, 403, 'PASSWORD_CHANGE_REQUIRED', 'Change your initial password to continue.');
