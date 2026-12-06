@@ -195,3 +195,58 @@ portal.post('/api/events/:id/register', roles('STUDENT'), route(async (req, res)
   if (!result.rowCount) return reply(res, 409, 'UNAVAILABLE', 'Registration is closed or you are already registered.');
   res.json({ message: 'Event registration confirmed.' });
 }));
+
+portal.get('/api/search', route(async (req, res) => {
+  const raw = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+  if (!raw || raw.length > 100) {
+    return res.json({ query: raw, courses: [], users: [], events: [], rooms: [] });
+  }
+  const pattern = `%${raw}%`;
+  const staff = req.user.role === 'ADMIN' || req.user.role === 'MANAGER';
+
+  const [coursesRes, usersRes, eventsRes, roomsRes] = await Promise.all([
+    pool.query(
+      `SELECT c.course_code AS id, c.course_code AS code, c.title, c.faculty AS department,
+              c.credits, t.full_name AS instructor_name, r.room_number AS room
+       FROM courses c
+       LEFT JOIN teachers t USING (teacher_id)
+       LEFT JOIN rooms r USING (room_id)
+       WHERE c.course_code ILIKE $1 OR c.title ILIKE $1 OR c.faculty ILIKE $1 OR t.full_name ILIKE $1
+       ORDER BY c.course_code LIMIT 8`,
+      [pattern]
+    ),
+    pool.query(
+      `SELECT * FROM portal_users
+       WHERE full_name ILIKE $1 OR username ILIKE $1 OR COALESCE(student_id, '') ILIKE $1 OR role ILIKE $1
+       ORDER BY full_name LIMIT 8`,
+      [pattern]
+    ),
+    pool.query(
+      `SELECT id::text, title, description, starts_at
+       FROM portal_events
+       WHERE title ILIKE $1 OR COALESCE(description, '') ILIKE $1
+       ORDER BY starts_at DESC LIMIT 8`,
+      [pattern]
+    ),
+    pool.query(
+      `SELECT room_id AS id, room_number, building, capacity
+       FROM rooms
+       WHERE room_number ILIKE $1 OR building ILIKE $1
+       ORDER BY room_number LIMIT 6`,
+      [pattern]
+    ),
+  ]);
+
+  res.json({
+    query: raw,
+    courses: coursesRes.rows,
+    users: usersRes.rows.map((r) => {
+      const u = publicUser(r);
+      return staff || u.username === req.user.username
+        ? u
+        : { id: u.id, fullName: u.fullName, role: u.role, studentId: u.studentId };
+    }),
+    events: eventsRes.rows,
+    rooms: roomsRes.rows,
+  });
+}));

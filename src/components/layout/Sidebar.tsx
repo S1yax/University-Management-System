@@ -78,94 +78,94 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onCloseMobile })
     onCloseMobile();
   };
 
-  // Official KBTU Uninet Menu Structure (Matching screenshots 1:1)
+  // Official KBTU Uninet Menu Structure (Translated EN / RU / KZ)
   const uninetSections: NavSection[] = [
     {
       id: 'academic',
-      title: 'ACADEMIC',
+      title: t('sectionStudy'),
       items: [
-        { id: 'transcript', label: 'Transcript', icon: FileText },
-        { id: 'journal', label: 'Journal', icon: BookOpen },
-        { id: 'syllabus', label: 'Syllabus', icon: FileSpreadsheet },
-        { id: 'attestation', label: 'Attestation', icon: BarChart3 },
-        { id: 'course-materials', label: 'Course Materials', icon: FolderArchive },
+        { id: 'transcript', label: t('transcript'), icon: FileText },
+        { id: 'journal', label: t('journal'), icon: BookOpen },
+        { id: 'syllabus', label: t('syllabus'), icon: FileSpreadsheet },
+        { id: 'attestation', label: t('attestation'), icon: BarChart3 },
+        { id: 'course-materials', label: t('courseMaterials'), icon: FolderArchive },
       ],
     },
     {
       id: 'schedule-group',
-      title: 'SCHEDULE',
+      title: t('schedule').toUpperCase(),
       items: [
-        { id: 'schedule', label: 'Schedule', icon: Calendar },
-        { id: 'exam-schedule', label: 'Exam Schedule', icon: CalendarDays },
-        { id: 'discipline-schedule', label: 'Discipline Schedule', icon: Search },
+        { id: 'schedule', label: t('schedule'), icon: Calendar },
+        { id: 'exam-schedule', label: t('examSchedule'), icon: CalendarDays },
+        { id: 'discipline-schedule', label: t('courses'), icon: Search },
       ],
     },
     {
       id: 'financial',
-      title: 'FINANCIAL',
+      title: t('sectionFinances'),
       items: [
-        { id: 'financial-cabinet', label: 'Financial Cabinet', icon: Wallet },
-        { id: 'billing', label: 'Billing', icon: Receipt },
+        { id: 'financial-cabinet', label: t('financialCabinet'), icon: Wallet },
+        { id: 'billing', label: t('billing'), icon: Receipt },
       ],
     },
     {
       id: 'registration',
-      title: 'REGISTRATION',
+      title: t('courseRegistration').toUpperCase(),
       items: [
-        { id: 'course-registration', label: 'Course Registration', icon: Edit3 },
-        { id: 'schedule-creation', label: 'Schedule Creation', icon: CalendarPlus },
-        { id: 'add-drop', label: 'Add/Drop', icon: ArrowLeftRight },
+        { id: 'course-registration', label: t('courseRegistration'), icon: Edit3 },
+        { id: 'schedule-creation', label: t('scheduleCreation'), icon: CalendarPlus },
+        { id: 'add-drop', label: t('addDrop'), icon: ArrowLeftRight },
       ],
     },
     {
       id: 'requests-group',
-      title: 'REQUESTS',
+      title: t('requests').toUpperCase(),
       items: [
-        { id: 'requests', label: 'Requests', icon: Mail },
+        { id: 'requests', label: t('requests'), icon: Mail },
       ],
     },
     {
       id: 'interactive',
-      title: 'INTERACTIVE',
+      title: t('sectionInteractive'),
       items: [
-        { id: 'surveys', label: 'Surveys', icon: ClipboardCheck },
-        { id: 'entry-tests', label: 'Entry tests', icon: HelpCircle },
-        { id: 'mobility', label: 'Mobility', icon: Plane },
-        { id: 'dormitory', label: 'Dormitory', icon: Building2 },
+        { id: 'surveys', label: t('surveys'), icon: ClipboardCheck },
+        { id: 'entry-tests', label: t('entryTests'), icon: HelpCircle },
+        { id: 'mobility', label: t('mobility'), icon: Plane },
+        { id: 'dormitory', label: t('dormitory'), icon: Building2 },
       ],
     },
     {
       id: 'personal',
-      title: 'PERSONAL',
+      title: t('sectionPersonal'),
       items: [
-        { id: 'user-profile', label: 'User profile', icon: User },
-        { id: 'afisha', label: 'Афиша (Afisha)', icon: Sparkles, badge: 'Events', badgeColor: 'bg-emerald-500/20 text-emerald-300' },
-        { id: 'news', label: 'News & Announcements', icon: Newspaper },
-        { id: 'files', label: 'Files', icon: Folder },
+        { id: 'user-profile', label: t('userProfile'), icon: User },
+        { id: 'afisha', label: t('afisha'), icon: Sparkles, badge: 'Events', badgeColor: 'bg-emerald-500/20 text-emerald-300' },
+        { id: 'news', label: t('newsAndAnnouncements'), icon: Newspaper },
+        { id: 'files', label: t('files'), icon: Folder },
       ],
     },
   ];
 
   // Additional sections for Project Team 39 and Faculty/Admin roles
   const projectItems: NavItem[] = [
-    { id: 'database-erd', label: 'Database & ERD', icon: Database },
-    { id: 'team-39', label: 'Team 39', icon: Users2 },
-    { id: 'project-status', label: 'Project Status', icon: CheckCircle2 },
-    { id: 'change-password', label: 'Change Password', icon: KeyRound },
+    { id: 'database-erd', label: t('databaseErd'), icon: Database },
+    { id: 'team-39', label: t('team39'), icon: Users2 },
+    { id: 'project-status', label: t('projectStatus'), icon: CheckCircle2 },
+    { id: 'change-password', label: t('changePassword'), icon: KeyRound },
   ];
 
   // Specific role views
   if (currentUser.role === 'ADMIN') {
-    projectItems.push({ id: 'audit-log', label: 'Audit Log (NIST)', icon: ClipboardList, badge: 'Admin', badgeColor: 'bg-purple-500/20 text-purple-300' });
+    projectItems.push({ id: 'audit-log', label: t('auditLog'), icon: ClipboardList, badge: 'Admin', badgeColor: 'bg-purple-500/20 text-purple-300' });
   } else if (currentUser.role === 'MANAGER') {
-    projectItems.push({ id: 'at-risk-attendance', label: 'At-Risk (< 80%)', icon: AlertTriangle, badge: 'Alert', badgeColor: 'bg-amber-500/20 text-amber-300' });
+    projectItems.push({ id: 'at-risk-attendance', label: t('atRiskAttendance'), icon: AlertTriangle, badge: 'Alert', badgeColor: 'bg-amber-500/20 text-amber-300' });
   } else if (currentUser.role === 'TEACHER') {
-    projectItems.push({ id: 'live-attendance', label: 'Live Attendance Roster', icon: Radio, badge: 'Live', badgeColor: 'bg-emerald-500/20 text-emerald-300' });
+    projectItems.push({ id: 'live-attendance', label: t('liveAttendance'), icon: Radio, badge: 'Live', badgeColor: 'bg-emerald-500/20 text-emerald-300' });
   }
 
   const projectSection: NavSection = {
     id: 'project-team39',
-    title: 'PROJECT (TEAM 39)',
+    title: t('sectionProject'),
     items: projectItems,
   };
 
@@ -193,7 +193,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onCloseMobile })
       { id: 'messages', label: t('messages'), icon: Mail },
     ]),
   ];
-  const allSections = [{ id: 'role-tools', title: 'PORTAL', items: roleItems }, ...uninetSections, projectSection];
+  const allSections = [{ id: 'role-tools', title: t('sectionPortal'), items: roleItems }, ...uninetSections, projectSection];
 
   const sidebarContent = (
     <div className="h-full flex flex-col bg-[#12162A] text-slate-200 select-none border-r border-[#1E2540]">
@@ -208,7 +208,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onCloseMobile })
               KBTU UNINET
             </span>
             <span className="text-[10px] text-slate-400 font-medium tracking-tight">
-              Academic Portal
+              {t('academicPortal')}
             </span>
           </div>
         </div>
@@ -237,7 +237,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onCloseMobile })
             }`}
           >
             <LayoutGrid className={`w-4 h-4 shrink-0 ${activePath === 'dashboard' ? 'text-[#4C82F7]' : 'text-[#8A98B8]'}`} />
-            <span>Dashboard</span>
+            <span>{t('dashboard')}</span>
           </button>
         </div>
 

@@ -26,13 +26,13 @@ export const AdminDashboard: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="text-xs font-bold uppercase tracking-wider text-[#0B3D91] mb-1">
-              Infrastructure & System Administration
+              {t('infraAdminTitle')}
             </div>
             <h2 className="text-2xl font-extrabold text-[#0F1F3D]">
               {currentUser?.fullName}
             </h2>
             <p className="text-xs text-slate-500 mt-1">
-              KBTU IT Infrastructure • Production Geolocation Nodes & Audit System
+              {t('infraAdminSub')}
             </p>
           </div>
 
@@ -42,7 +42,7 @@ export const AdminDashboard: React.FC = () => {
             className="px-4 py-2.5 bg-[#0B3D91] hover:bg-[#0A3278] text-white text-xs font-bold rounded-xl flex items-center gap-2 shadow-sm transition-all shrink-0"
           >
             <ClipboardList className="w-4 h-4" />
-            <span>Open System Audit Log</span>
+            <span>{t('openAuditLog')}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -52,51 +52,51 @@ export const AdminDashboard: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
         <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 shadow-sm space-y-1">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            Provisioned Users
+            {t('provisionedUsers')}
           </span>
           <div className="text-3xl font-extrabold text-[#0B3D91]">
             {users.length}
           </div>
-          <p className="text-[11px] text-slate-500">{users.filter((user) => user.role === 'STUDENT').length} students · {users.filter((user) => user.role === 'TEACHER').length} teachers</p>
+          <p className="text-[11px] text-slate-500">{users.filter((user) => user.role === 'STUDENT').length} {t('students').toLowerCase()} · {users.filter((user) => user.role === 'TEACHER').length} {t('roleTeacher').toLowerCase()}</p>
         </div>
 
         <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 shadow-sm space-y-1">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            Recent Audit Records
+            {t('recentAuditRecords')}
           </span>
           <div className="text-3xl font-extrabold text-[#0F1F3D]">
             {activeAuditCount}
           </div>
-          <p className="text-[11px] text-emerald-600 font-bold">Latest 200 records</p>
+          <p className="text-[11px] text-emerald-600 font-bold">NIST SP 800-63B</p>
         </div>
 
         <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 shadow-sm space-y-1">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            Security Interventions
+            {t('securityInterventions')}
           </span>
           <div className="text-3xl font-extrabold text-amber-600">
             {recentSecurityEvents}
           </div>
-          <p className="text-[11px] text-amber-600 font-medium">Rejections & lockouts</p>
+          <p className="text-[11px] text-amber-600 font-medium">{t('rejected')}</p>
         </div>
 
         <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 shadow-sm space-y-1">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            Active Geofence Nodes
+            {t('activeGeofenceNodes')}
           </span>
           <div className="text-3xl font-extrabold text-emerald-600">
             {new Set(classSessions.map((session) => session.roomId)).size}
           </div>
-          <p className="text-[11px] text-slate-500">Classrooms with scheduled sessions</p>
+          <p className="text-[11px] text-slate-500">{t('searchRooms')}</p>
         </div>
       </div>
 
       <div className="flex flex-wrap gap-3">
         {[
-          ['users', 'Manage Students, Teachers and Staff'],
-          ['courses', 'Manage Courses'],
-          ['applications', 'Review Enrollments'],
-          ['system-settings', 'Manage Classrooms, Sessions and Events'],
+          ['users', t('manageUsersBtn')],
+          ['courses', t('manageCoursesBtn')],
+          ['applications', t('reviewEnrollmentsBtn')],
+          ['system-settings', t('manageClassroomsBtn')],
         ].map(([path, title]) => <button key={path} type="button" onClick={() => setActivePath(path)}
           className="rounded-xl border border-[#D6E2F5] bg-white px-4 py-3 text-sm font-semibold text-[#0B3D91]">{title}</button>)}
       </div>

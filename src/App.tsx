@@ -89,9 +89,9 @@ export const App: React.FC = () => {
       case 'teacher-ratings':
         return t('teacherRatings');
       case 'afisha':
-        return 'Афиша событий (Campus Events)';
+        return t('afisha');
       case 'news':
-        return 'Новости & Афиша (Campus News)';
+        return t('newsAndAnnouncements');
       case 'live-attendance':
         return t('liveAttendance');
       case 'gradebook':
