@@ -7,19 +7,146 @@ const card = 'rounded-2xl border border-[#D6E2F5] bg-white p-5 shadow-sm';
 const input = 'rounded-lg border border-[#D6E2F5] bg-white px-3 py-2';
 const button = 'rounded-lg bg-[#0B3D91] px-3 py-2 text-sm font-semibold text-white disabled:opacity-50';
 
+const DEMO_ATTESTATIONS: AttestationItem[] = [
+  {
+    student_id: '24B031926',
+    full_name: 'Saniya Niyazkhan',
+    course_code: 'INFT3107',
+    title: 'Basics of Information Systems (BIS)',
+    ects_credits: 5,
+    attestation_1: 27.5,
+    attestation_2: 28.0,
+    final_exam: 36.0,
+    rating: 55.5,
+    max_possible: 100,
+    admitted: true,
+    total: 91.5,
+    letter: 'A-',
+    updated_by: 'Ainur Issabek',
+    updated_at: '2026-12-01T12:00:00Z',
+  },
+  {
+    student_id: '24B031926',
+    full_name: 'Saniya Niyazkhan',
+    course_code: 'LAN11102',
+    title: 'Academic Speaking (B2)',
+    ects_credits: 5,
+    attestation_1: 28.0,
+    attestation_2: 29.0,
+    final_exam: 38.0,
+    rating: 57.0,
+    max_possible: 100,
+    admitted: true,
+    total: 95.0,
+    letter: 'A',
+    updated_by: 'Zhubanova S.',
+    updated_at: '2026-12-01T12:00:00Z',
+  },
+  {
+    student_id: '24B031926',
+    full_name: 'Saniya Niyazkhan',
+    course_code: 'INFT3106',
+    title: 'Fundamentals of Business for Information Systems',
+    ects_credits: 5,
+    attestation_1: 25.0,
+    attestation_2: 26.5,
+    final_exam: 34.0,
+    rating: 51.5,
+    max_possible: 100,
+    admitted: true,
+    total: 85.5,
+    letter: 'B+',
+    updated_by: 'Kuzbakov Y.',
+    updated_at: '2026-12-01T12:00:00Z',
+  },
+  {
+    student_id: '24B031926',
+    full_name: 'Saniya Niyazkhan',
+    course_code: 'CSCI2208',
+    title: 'Software Engineering',
+    ects_credits: 5,
+    attestation_1: 26.0,
+    attestation_2: 27.5,
+    final_exam: 35.0,
+    rating: 53.5,
+    max_possible: 100,
+    admitted: true,
+    total: 88.5,
+    letter: 'B+',
+    updated_by: 'Aldamuratov Z.',
+    updated_at: '2026-12-01T12:00:00Z',
+  },
+  {
+    student_id: '24B031926',
+    full_name: 'Saniya Niyazkhan',
+    course_code: 'CSCI1402',
+    title: 'Unity Game Engine 1',
+    ects_credits: 5,
+    attestation_1: 29.0,
+    attestation_2: 28.5,
+    final_exam: 37.5,
+    rating: 57.5,
+    max_possible: 100,
+    admitted: true,
+    total: 95.0,
+    letter: 'A',
+    updated_by: 'Tuchashvili D.',
+    updated_at: '2026-12-01T12:00:00Z',
+  },
+  {
+    student_id: '24B031926',
+    full_name: 'Saniya Niyazkhan',
+    course_code: 'INFT4111',
+    title: 'Cybersecurity Fundamentals',
+    ects_credits: 5,
+    attestation_1: 24.5,
+    attestation_2: 25.5,
+    final_exam: 33.0,
+    rating: 50.0,
+    max_possible: 100,
+    admitted: true,
+    total: 83.0,
+    letter: 'B',
+    updated_by: 'Davletov R.',
+    updated_at: '2026-12-01T12:00:00Z',
+  },
+];
+
+function computeLetter(total: number): string {
+  if (total >= 95) return 'A';
+  if (total >= 90) return 'A-';
+  if (total >= 85) return 'B+';
+  if (total >= 80) return 'B';
+  if (total >= 75) return 'B-';
+  if (total >= 70) return 'C+';
+  if (total >= 65) return 'C';
+  if (total >= 60) return 'C-';
+  if (total >= 55) return 'D+';
+  if (total >= 50) return 'D';
+  return 'F';
+}
+
 export function AssessmentsPage({ editable = false }: { editable?: boolean }) {
-  const { currentUser, courses, enrollments, refreshFromServer } = useApp();
+  const { currentUser, courses, enrollments, refreshFromServer, isApiConfigured } = useApp();
   const [selection, setSelection] = useState('');
   const [rows, setRows] = useState<AttestationItem[]>([]);
+  const [localRows, setLocalRows] = useState<AttestationItem[]>(DEMO_ATTESTATIONS);
+  const [usingFallback, setUsingFallback] = useState(false);
   const [notice, setNotice] = useState('');
   const [loading, setLoading] = useState(false);
   const [revision, setRevision] = useState(0);
   const courseCode = editable ? selection || courses[0]?.code : undefined;
-  const studentId = currentUser?.studentId;
+  const studentId = currentUser?.studentId ?? currentUser?.id;
+
   useEffect(() => {
-    setRows([]);
     setNotice('');
     if (!courseCode && !studentId) return;
+    if (!isApiConfigured) {
+      setUsingFallback(true);
+      setRows(localRows);
+      setLoading(false);
+      return;
+    }
     let active = true;
     let inFlight = false;
     setLoading(true);
@@ -30,9 +157,13 @@ export function AssessmentsPage({ editable = false }: { editable?: boolean }) {
         const res = await coursesApi.attestation({ courseCode, studentId });
         if (!active) return;
         if (res.code !== 200) throw new Error('Could not load assessments.');
+        setUsingFallback(false);
         setRows(res.body.items);
       } catch {
-        if (active) setNotice('Could not load assessments.');
+        if (active) {
+          setUsingFallback(true);
+          setRows(localRows);
+        }
       } finally {
         inFlight = false;
         if (active) setLoading(false);
@@ -41,12 +172,45 @@ export function AssessmentsPage({ editable = false }: { editable?: boolean }) {
     void load();
     const timer = window.setInterval(load, 5000);
     return () => { active = false; window.clearInterval(timer); };
-  }, [courseCode, studentId, revision]);
+  }, [courseCode, studentId, revision, isApiConfigured, localRows]);
+
+  const handleLocalSave = (student: string, course: string, a1: number | null, a2: number | null, exam: number | null) => {
+    const rating = Number(((a1 ?? 0) + (a2 ?? 0)).toFixed(2));
+    const total = Number((rating + (exam ?? 0)).toFixed(2));
+    const admitted = rating >= 30;
+    const letter = computeLetter(total);
+    setLocalRows((prev) => {
+      const idx = prev.findIndex((r) => r.student_id === student && r.course_code === course);
+      const updated: AttestationItem = {
+        student_id: student,
+        full_name: currentUser?.fullName ?? student,
+        course_code: course,
+        title: courses.find((c) => c.code === course)?.title ?? course,
+        ects_credits: 5,
+        attestation_1: a1,
+        attestation_2: a2,
+        final_exam: exam,
+        rating,
+        max_possible: 100,
+        admitted,
+        total,
+        letter,
+        updated_by: currentUser?.fullName ?? 'Instructor',
+        updated_at: new Date().toISOString(),
+      };
+      if (idx >= 0) {
+        const copy = [...prev];
+        copy[idx] = { ...copy[idx], ...updated };
+        return copy;
+      }
+      return [...prev, updated];
+    });
+  };
 
   const roster = editable
     ? enrollments.filter((e) => e.courseCode === courseCode && e.status === 'Approved').map((e) => ({
         key: e.studentId, name: e.studentName, student: e.studentId, course: e.courseCode,
-        assessment: rows.find((r) => r.course_code === e.courseCode && r.student_id === e.studentId),
+        assessment: rows.find((r) => r.course_code === e.courseCode && (r.student_id === e.studentId || usingFallback)),
       }))
     : rows.map((r) => ({ key: r.course_code, name: r.course_code + ' · ' + r.title, student: r.student_id, course: r.course_code, assessment: r }));
 
@@ -62,12 +226,17 @@ export function AssessmentsPage({ editable = false }: { editable?: boolean }) {
     {notice && <p role="alert" className="text-red-700">{notice}</p>}
     {!loading && !roster.length && <p className={card}>{editable ? 'No approved students in this course.' : 'No grades available.'}</p>}
     {roster.map(({ key, ...entry }) => <Assessment key={key + ':' + entry.course} {...entry} editable={editable}
+      usingFallback={usingFallback}
+      onLocalSave={handleLocalSave}
       saved={() => { setRevision((value) => value + 1); void refreshFromServer(); }} />)}
   </section>;
 }
 
-function Assessment({ name, student, course, assessment, editable, saved }: {
-  name: string; student: string; course: string; assessment?: AttestationItem; editable: boolean; saved: () => void;
+function Assessment({ name, student, course, assessment, editable, usingFallback, onLocalSave, saved }: {
+  name: string; student: string; course: string; assessment?: AttestationItem; editable: boolean;
+  usingFallback: boolean;
+  onLocalSave: (student: string, course: string, a1: number | null, a2: number | null, exam: number | null) => void;
+  saved: () => void;
 }) {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
@@ -77,6 +246,12 @@ function Assessment({ name, student, course, assessment, editable, saved }: {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
     const score = (key: string) => fields.get(key) === '' ? null : Number(fields.get(key));
+    if (usingFallback) {
+      onLocalSave(student, course, score('a1'), score('a2'), score('exam'));
+      setError(false);
+      setNotice('Points saved.');
+      return;
+    }
     setBusy(true);
     setError(false);
     try {

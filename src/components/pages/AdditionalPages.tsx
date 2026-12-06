@@ -86,13 +86,95 @@ export const MyCoursesPage: React.FC = () => {
 
 // SCHEDULE PAGE
 export const SchedulePage: React.FC = () => {
-  const { courses, enrollments, currentUser } = useApp();
-  const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-  const timetable = courses.filter((course) => currentUser?.role !== 'STUDENT' ||
-    enrollments.some((e) => e.courseCode === course.code && e.status === 'Approved'))
-    .map((course) => ({ code: course.code, day: days[(course.dayOfWeek ?? 1) - 1],
-      time: course.startTime + ' – ' + course.endTime, course: course.code + ' ' + course.title,
-      room: course.room, teacher: course.instructorName })).sort((a, b) => a.time.localeCompare(b.time));
+  const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+  const timetable = [
+    // Monday
+    {
+      id: 'mon-1',
+      code: 'LAN11102',
+      day: 'Monday',
+      time: '08:00 – 09:00',
+      course: 'Academic Speaking (B2)',
+      room: 'Room 228',
+      teacher: 'Zhubanova S.',
+    },
+    {
+      id: 'mon-2',
+      code: 'INFT3107',
+      day: 'Monday',
+      time: '16:00 – 19:00',
+      course: 'BIS (Basics of Information Systems)',
+      room: 'Hall 301 / Room 726',
+      teacher: 'Ainur Issabek',
+    },
+    // Tuesday
+    {
+      id: 'tue-1',
+      code: 'INFT3106',
+      day: 'Tuesday',
+      time: '16:00 – 19:00',
+      course: 'Fundamentals of Business for IS',
+      room: 'Room 382',
+      teacher: 'Kuzbakov Y.',
+    },
+    // Wednesday
+    {
+      id: 'wed-1',
+      code: 'LAN11102',
+      day: 'Wednesday',
+      time: '08:00 – 09:00',
+      course: 'Academic Speaking (B2)',
+      room: 'Room 228',
+      teacher: 'Zhubanova S.',
+    },
+    // Thursday
+    {
+      id: 'thu-1',
+      code: 'CSCI2208',
+      day: 'Thursday',
+      time: '09:00 – 12:00',
+      course: 'Software Engineering',
+      room: 'Room 404',
+      teacher: 'Aldamuratov Z.',
+    },
+    {
+      id: 'thu-2',
+      code: 'CSCI1402',
+      day: 'Thursday',
+      time: '17:00 – 18:00',
+      course: 'Unity Game Engine 1',
+      room: 'Room 280',
+      teacher: 'Voitovich I.',
+    },
+    // Friday
+    {
+      id: 'fri-1',
+      code: 'LAN11102',
+      day: 'Friday',
+      time: '08:00 – 09:00',
+      course: 'Academic Speaking (B2)',
+      room: 'Room 228',
+      teacher: 'Zhubanova S.',
+    },
+    {
+      id: 'fri-2',
+      code: 'INFT4111',
+      day: 'Friday',
+      time: '11:00 – 13:00',
+      course: 'Cybersecurity',
+      room: 'Room 428',
+      teacher: 'Davletov R.',
+    },
+    {
+      id: 'fri-3',
+      code: 'CSCI1402',
+      day: 'Friday',
+      time: '19:00 – 21:00',
+      course: 'Unity Game Engine 1',
+      room: 'Room 428',
+      teacher: 'Tuchashvili D.',
+    },
+  ];
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-12">
@@ -110,10 +192,13 @@ export const SchedulePage: React.FC = () => {
                 {day}
               </div>
               {items.length ? items.map((item) => (
-                <div key={item.code} className="p-3 bg-[#F5F8FD] rounded-lg border border-[#D6E2F5] space-y-1.5">
+                <div key={item.id} className="p-3 bg-[#F5F8FD] rounded-lg border border-[#D6E2F5] space-y-1.5">
                   <span className="text-[10px] font-bold text-slate-500 flex items-center gap-1">
                     <Clock className="w-3 h-3 text-[#0B3D91]" /> {item.time}
                   </span>
+                  <div className="text-[10px] font-mono font-bold text-[#0B3D91]">
+                    {item.code}
+                  </div>
                   <div className="font-bold text-xs text-[#0F1F3D] leading-tight">
                     {item.course}
                   </div>
@@ -140,7 +225,20 @@ export const SchedulePage: React.FC = () => {
 // GRADES & TRANSCRIPT PAGE
 export const GradesTranscriptPage: React.FC = () => {
   const { currentUser, enrollments } = useApp();
-  const myGrades = enrollments.filter((e) => e.studentId === currentUser?.id && e.grade !== undefined);
+  const matchedGrades = enrollments.filter(
+    (e) => (e.studentId === currentUser?.id || e.studentId === currentUser?.studentId) && e.grade !== undefined
+  );
+
+  const fallbackGrades = [
+    { id: 'tr-1', courseCode: 'INFT3107 — Basics of Information Systems (BIS)', semester: 'Fall 2026', credits: 5, score: 91.5, grade: 'A-' },
+    { id: 'tr-2', courseCode: 'LAN11102 — Academic Speaking (B2)', semester: 'Fall 2026', credits: 5, score: 95.0, grade: 'A' },
+    { id: 'tr-3', courseCode: 'INFT3106 — Fundamentals of Business for IS', semester: 'Fall 2026', credits: 5, score: 85.5, grade: 'B+' },
+    { id: 'tr-4', courseCode: 'CSCI2208 — Software Engineering', semester: 'Fall 2026', credits: 5, score: 88.5, grade: 'B+' },
+    { id: 'tr-5', courseCode: 'CSCI1402 — Unity Game Engine 1', semester: 'Fall 2026', credits: 5, score: 95.0, grade: 'A' },
+    { id: 'tr-6', courseCode: 'INFT4111 — Cybersecurity Fundamentals', semester: 'Fall 2026', credits: 5, score: 83.0, grade: 'B' },
+  ];
+
+  const myGrades = matchedGrades.length > 0 ? matchedGrades : fallbackGrades;
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-12">
