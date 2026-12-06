@@ -138,7 +138,7 @@ portal.post('/api/warnings', management, route(async (req, res) => {
              ' is below 80%. Contact your instructor for details.'
       FROM enrollments e JOIN students s USING (student_id)
       WHERE e.student_id = $1 AND e.course_code = $2 AND e.semester = $4 AND e.status = 'Approved'
-      AND EXISTS (SELECT 1 FROM v_at_risk_students r WHERE r.student_id = $1 AND r.course_code = $2)`,
+      AND EXISTS (SELECT 1 FROM v_at_risk_students r WHERE r.student_id = $1 AND r.course_code = $2 AND r.semester = $4)`,
       [studentId, courseCode, req.user.fullName, CURRENT_SEMESTER]);
     if (result.rowCount) await audit(req.user, 'EARLY_WARNING_SENT', studentId + ' / ' + courseCode, db);
     return result;

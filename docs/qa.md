@@ -50,12 +50,13 @@ Yugai Elya's existing registrations total 14 approved and 6 pending internal cre
 | Physical phone and public HTTPS hosting | Pending an authorized hosting connection and a check-in from a phone in a configured classroom. |
 | Scheduled backup and recovery | Local restore drill passed on 06.12.2026 with `server/scripts/restore-drill.sh` (14 tables, row counts matched, API healthy on the copy). The hosted scheduled run still needs the repository secrets. |
 | Password links by email | 11 automated checks: admin only, token stored as a hash, one use, 30-minute expiry, a new link replaces the old one, password rules and history, account created without a password, no link in production without SMTP. Checked in the browser: rule errors, success, reused link rejected. |
+| Repeated courses across semesters | Reviewed on 06.12.2026. Two problems found and fixed in `10_repeated_courses.sql`: lesson numbers were unique per course for all time (Spring lesson 1 was refused), and a second enrollment in a later semester changed the earlier percentage (50% to 60% for 24B031901 in BIS201). 5 automated checks; they fail without the migration. The 37 SQL checks in `04_tests.sql` still pass. |
 
 Supabase role checks also confirmed that `anon` cannot select the students table and `authenticated` cannot select the assessment view.
 
 ## Remaining scope
 
-The weekly timetable and dated attendance sessions are separately managed records. The legacy schema still uses a course-level unique week number for dated sessions. A schema review is needed before keeping multiple terms of the same course's dated sessions in that table.
+The weekly timetable and dated attendance sessions are separately managed records. Since `10_repeated_courses.sql`, a lesson number is unique per course and semester, and attendance is counted per semester (`GET /api/attendance?semester=...`, the current semester by default). The catalog views `v_course_catalog` and `v_course_places` still count places over all semesters; the API counts places for the current semester itself, so only direct SQL reports are affected.
 
 Several auxiliary Uninet pages were inherited as templates. Finance, external requests, research, dormitory, mobility, syllabus files and similar pages do not have authoritative data sources in this Supabase project. Their navigation and existing UI remain. The main academic and management screens listed above use Supabase.
 

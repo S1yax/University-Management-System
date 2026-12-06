@@ -22,7 +22,7 @@ import { authenticate, auth, roles, ownStudent, assignedSession, audit } from '.
 import { admin } from './routes/admin.js';
 import { portal } from './routes/portal.js';
 import { passwordLinks } from './passwordLinks.js';
-import { campusDateSQL } from './http.js';
+import { campusDateSQL, CURRENT_SEMESTER } from './http.js';
 
 // Demo mode: the website can send a "time" so we can test lessons in the past
 // (the sample lesson ses-8 was on 02.11). In a real system this must be false:
@@ -279,14 +279,16 @@ app.get('/api/attendance', roles('STUDENT', 'MANAGER', 'ADMIN'), ownStudent, rou
     : req.query.studentId;
   if (!studentId) return reply(res, 400, 'BAD_REQUEST', 'studentId is required.');
   if (asOf && !/^\d{4}-\d{2}-\d{2}$/.test(asOf)) return reply(res, 400, 'BAD_REQUEST', 'asOf must be YYYY-MM-DD.');
+  // One semester at a time: a repeated course has its own percentage in every semester.
+  const semester = typeof req.query.semester === 'string' && req.query.semester.trim() ? req.query.semester.trim().slice(0, 20) : CURRENT_SEMESTER;
   const { rows } = await pool.query(
     `SELECT course_code, points_present, points_total, attendance_pct,
             attendance_pct < 80 AS at_risk
      FROM attendance_summary(COALESCE($2::date, (${campusDateSQL})::date))
-     WHERE student_id = $1 ORDER BY course_code`,
-    [studentId, asOf || null]
+     WHERE student_id = $1 AND semester = $3 ORDER BY course_code`,
+    [studentId, asOf || null, semester]
   );
-  res.json({ studentId, courses: rows });
+  res.json({ studentId, semester, courses: rows });
 }));
 
 // ---------------------------------------------------------------------
