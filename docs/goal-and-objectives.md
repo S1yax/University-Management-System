@@ -1,5 +1,5 @@
 # Project Goal and Objectives: KBTU University Management System (UMS)
-**Team:** Team 39  
+**Team:** Team 7  
 **Course:** BIS201 — Basics of Information Systems  
 **Institution:** Kazakh-British Technical University (KBTU)  
 **Faculty:** School of Information Technology and Engineering (SITE)  

@@ -1,6 +1,6 @@
 # Competitor Analysis: Academic Management & Attendance Systems
 **Project:** KBTU University Management System (UMS)  
-**Team:** Team 39  
+**Team:** Team 7  
 **Course:** BIS201 — Basics of Information Systems  
 **Date of Review:** November 2026  
 
@@ -61,7 +61,7 @@ To evaluate strengths, limitations, and technological gaps, a benchmark analysis
 
 ## 3. Comparative Benchmark Matrix
 
-| Feature / Criteria | Legacy KBTU WSP | AIS Platonus | Canvas / Moodle | Top Hat / iClicker | **KBTU UMS (Team 39)** |
+| Feature / Criteria | Legacy KBTU WSP | AIS Platonus | Canvas / Moodle | Top Hat / iClicker | **KBTU UMS (Team 7)** |
 |---|:---:|:---:|:---:|:---:|:---:|
 | **Real-time Geofencing (GPS 150m)** | ❌ No | ❌ No | ❌ No | ✅ Yes | **✅ Yes (Haversine)** |
 | **Hourly Slot Tracking (Slots 1, 2, 3)** | ❌ No | ❌ No | ⚠️ Partial | ❌ No | **✅ Yes (3-Hour Slots)** |
@@ -77,7 +77,7 @@ To evaluate strengths, limitations, and technological gaps, a benchmark analysis
 
 ---
 
-## 4. Key Competitive Advantages of KBTU UMS (Team 39)
+## 4. Key Competitive Advantages of KBTU UMS (Team 7)
 
 1. **Precision Geofencing without Proprietary Hardware:** Employs the spherical Haversine formula directly in the browser with sub-50ms execution, removing the need for costly external hardware, Bluetooth beacons, or paid third-party vendor licenses.
 2. **Elimination of Proxy Signing ("Buddy Punching"):** Enforces physical proximity within a 150-meter radius of the classroom centroid combined with single-device authentication, eliminating QR sharing and proxy RFID swiping.

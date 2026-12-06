@@ -1,6 +1,6 @@
 # SWOT Analysis: KBTU University Management System (UMS)
 **Project:** Geofenced Geolocation Attendance Verification & Academic Management Platform  
-**Team:** Team 39  
+**Team:** Team 7  
 **Course:** BIS201 — Basics of Information Systems  
 **Academic Term:** Fall Semester 2026–2027  
 

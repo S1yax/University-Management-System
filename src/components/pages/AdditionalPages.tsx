@@ -679,8 +679,8 @@ export const NewsPage: React.FC<NewsPageProps> = ({ initialTab = 'afisha' }) => 
     },
     {
       id: 'post-3',
-      title: 'Team 39 Database Architecture Check-up Presentation',
-      content: 'Team 39 (Monday group) successfully defended the UMS attendance tracking relational schema with GPS classroom centroid verification and 3NF normalization.',
+      title: 'Team 7 Database Architecture Check-up Presentation',
+      content: 'Team 7 (Monday group) successfully defended the UMS attendance tracking relational schema with GPS classroom centroid verification and 3NF normalization.',
       tag: 'Итоги',
       author: 'Ainur Issabek, BIS201 Instructor',
       date: '2026-10-26',
@@ -1709,7 +1709,7 @@ export const RolesPermissionsPage: React.FC = () => {
               { name: 'Send Early-Warning Alerts', s: false, t: false, m: true, a: true },
               { name: 'View Audit Log Trail', s: false, t: false, m: false, a: true },
               { name: 'Manage System Geofence Nodes', s: false, t: false, m: false, a: true },
-              { name: 'View Team 39 Project Docs', s: true, t: true, m: true, a: true },
+              { name: 'View Team 7 Project Docs', s: true, t: true, m: true, a: true },
             ].map((row, idx) => (
               <tr key={idx} className={idx % 2 === 0 ? 'bg-white' : 'bg-[#F5F8FD]'}>
                 <td className="py-3 px-4 font-bold text-[#0F1F3D]">{row.name}</td>

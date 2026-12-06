@@ -1,6 +1,6 @@
 # Use-Case Model & UML Specifications
 **Project:** KBTU University Management System (UMS)  
-**Team:** Team 39  
+**Team:** Team 7  
 **Course:** BIS201 — Basics of Information Systems  
 **Standards:** UML 2.5 / FURPS+  
 

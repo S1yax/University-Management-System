@@ -99,7 +99,7 @@ export const DatabaseErdPage: React.FC = () => {
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8F0FE] text-[#0B3D91] border border-[#D6E2F5] text-xs font-bold mb-2">
               <Database className="w-3.5 h-3.5" />
-              <span>TEAM 39 • RELATIONAL ARCHITECTURE</span>
+              <span>TEAM 7 • RELATIONAL ARCHITECTURE</span>
             </div>
             <h2 className="text-xl font-extrabold text-[#0F1F3D]">
               Database Schema & Entity Relationship Diagram (ERD)
@@ -307,7 +307,7 @@ export const DatabaseErdPage: React.FC = () => {
           <div className="bg-[#E8F0FE]/60 border border-[#D6E2F5] rounded-xl p-5 text-xs text-[#0F1F3D] space-y-2">
             <h4 className="font-bold text-sm text-[#0B3D91] flex items-center gap-2">
               <Sparkles className="w-4 h-4" />
-              Relational Integrity & Foreign Key Rules (Team 39)
+              Relational Integrity & Foreign Key Rules (Team 7)
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-slate-700 leading-relaxed">
               <div className="bg-white p-3 rounded-lg border border-[#D6E2F5]">
@@ -450,7 +450,7 @@ HAVING (COUNT(*) FILTER (WHERE verification_status = 'PRESENT')::DECIMAL / 15 * 
               <div className="flex items-center gap-2">
                 <Terminal className="w-4 h-4 text-[#0B3D91]" />
                 <h4 className="text-xs font-bold text-[#0F1F3D] uppercase tracking-wider">
-                  Interactive PostgreSQL Query Runner (Team 39 Live Engine)
+                  Interactive PostgreSQL Query Runner (Team 7 Live Engine)
                 </h4>
               </div>
               <span className="text-[11px] font-mono text-slate-500">

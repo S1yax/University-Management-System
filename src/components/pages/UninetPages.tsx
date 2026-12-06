@@ -124,7 +124,7 @@ export const SyllabusPage: React.FC = () => {
         { week: 11, topic: 'Load Testing & Concurrency Control', practice: 'Vitest 300 concurrent student simulation' },
         { week: 12, topic: 'System Integration & Deployment Automation', practice: 'Production CI/CD on Vercel with SSL' },
         { week: 13, topic: 'Project Final Polish & Usability Testing', practice: 'Cross-browser & mobile device testing' },
-        { week: 14, topic: 'Attestation 2 Final Defense', practice: 'Team 39 complete portal verification' },
+        { week: 14, topic: 'Attestation 2 Final Defense', practice: 'Team 7 complete portal verification' },
         { week: 15, topic: 'Final Exam Preparation & Course Wrap-up', practice: 'Sample exam review' },
       ],
     },

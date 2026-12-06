@@ -83,7 +83,7 @@ export const Team39Page: React.FC = () => {
               <span>BIS201 • MONDAY GROUP</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-extrabold text-[#0F1F3D]">
-              Team 39 — University Management System
+              Team 7 — University Management System
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 mt-1 max-w-2xl leading-relaxed">
               Course Registration and GPS Geofence Attendance System project for Basics of Information Systems (BIS201), School of Information Technology and Engineering, KBTU.
@@ -153,7 +153,7 @@ export const Team39Page: React.FC = () => {
         <div className="flex items-center gap-2">
           <Calendar className="w-5 h-5 text-[#0B3D91]" />
           <h3 className="font-bold text-sm text-[#0F1F3D]">
-            Team 39 Project Milestones & Deliverables
+            Team 7 Project Milestones & Deliverables
           </h3>
         </div>
 

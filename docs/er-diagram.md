@@ -1,7 +1,7 @@
 # ER Diagram and Data Model
 
 **Project:** KBTU University Management System (UMS)
-**Team:** Team 39
+**Team:** Team 7
 **Course:** BIS201 — Basics of Information Systems
 **Database:** PostgreSQL 16 / Supabase
 
