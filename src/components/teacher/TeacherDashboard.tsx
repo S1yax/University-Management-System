@@ -1,5 +1,6 @@
 import React from 'react';
 import { selectSession, useApp } from '../../context/AppContext';
+import { tr } from '../../utils/i18n';
 import {
   Users,
   Radio,
@@ -22,7 +23,8 @@ import {
 } from 'recharts';
 
 export const TeacherDashboard: React.FC = () => {
-  const { currentUser, classSessions, attendanceRecords, setActivePath, toggleSessionStatus, t, courses, enrollments, demoTime, getStudentAttendanceRate } = useApp();
+  const { currentUser, classSessions, attendanceRecords, setActivePath, toggleSessionStatus, t, language, courses, enrollments, demoTime, getStudentAttendanceRate } = useApp();
+  const L = (en: string, ru: string, kz: string) => tr(language, en, ru, kz);
 
   const activeSession = selectSession(classSessions, demoTime);
   const isSessionOpen = activeSession?.status === 'OPEN';
@@ -45,13 +47,13 @@ export const TeacherDashboard: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="text-xs font-bold uppercase tracking-wider text-[#0B3D91] mb-1">
-              Faculty Management Console
+              {L('Faculty Management Console', 'Панель преподавателя', 'Оқытушы панелі')}
             </div>
             <h2 className="text-2xl font-extrabold text-[#0F1F3D]">
               {currentUser?.fullName}
             </h2>
             <p className="text-xs text-slate-500 mt-1">
-              Department: {currentUser?.department} · {courses.length} assigned courses
+              {L('Department', 'Кафедра', 'Кафедра')}: {currentUser?.department} · {courses.length} {L('assigned courses', 'назначенных курсов', 'бекітілген пән')}
             </p>
           </div>
 
@@ -61,7 +63,7 @@ export const TeacherDashboard: React.FC = () => {
             className="px-4 py-2.5 bg-[#0B3D91] hover:bg-[#0A3278] text-white text-xs font-bold rounded-xl flex items-center gap-2 shadow-sm transition-all shrink-0"
           >
             <Radio className="w-4 h-4 animate-pulse text-emerald-400" />
-            <span>Open Live Attendance</span>
+            <span>{L('Open Live Attendance', 'Открыть журнал присутствия', 'Тікелей қатысу журналын ашу')}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -71,35 +73,35 @@ export const TeacherDashboard: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 shadow-sm space-y-1">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            Total Enrolled Students
+            {L('Total Enrolled Students', 'Всего студентов', 'Барлық студенттер')}
           </span>
           <div className="text-3xl sm:text-4xl font-extrabold text-[#0B3D91]">
             {totalStudents}
           </div>
-          <p className="text-[11px] text-slate-500">Across your assigned courses</p>
+          <p className="text-[11px] text-slate-500">{L('Across your assigned courses', 'По вашим дисциплинам', 'Сіздің пәндеріңіз бойынша')}</p>
         </div>
 
         <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 shadow-sm space-y-1">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            Current Session Checked In
+            {L('Current Session Checked In', 'Отметились на текущем занятии', 'Ағымдағы сабақта белгіленгендер')}
           </span>
           <div className="text-3xl sm:text-4xl font-extrabold text-[#0F1F3D]">
             {presentCount} <span className="text-xl font-normal text-slate-400">/ {groupSize}</span>
           </div>
           <p className="text-[11px] text-emerald-600 font-bold">
-            {groupSize ? Math.round(presentCount / groupSize * 100) + '% present' : 'No active group'}
+            {groupSize ? Math.round(presentCount / groupSize * 100) + '% ' + t('present').toLowerCase() : L('No active group', 'Нет активной группы', 'Белсенді топ жоқ')}
           </p>
         </div>
 
         <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 shadow-sm space-y-1">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            Students At-Risk (&lt;80%)
+            {L('Students At-Risk (<80%)', 'Студенты в зоне риска (<80%)', 'Қауіп тобындағы студенттер (<80%)')}
           </span>
           <div className="text-3xl sm:text-4xl font-extrabold text-red-600">
             {atRisk}
           </div>
           <p className="text-[11px] text-red-600 font-medium">
-            Across your assigned courses
+            {L('Across your assigned courses', 'По вашим дисциплинам', 'Сіздің пәндеріңіз бойынша')}
           </p>
         </div>
       </div>
@@ -110,21 +112,21 @@ export const TeacherDashboard: React.FC = () => {
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold px-2 py-0.5 rounded bg-[#E8F0FE] text-[#0B3D91]">
-                WEEK {activeSession?.sessionNumber}
+                {L('WEEK', 'НЕДЕЛЯ', 'АПТА')} {activeSession?.sessionNumber}
               </span>
               <span
                 className={`text-xs font-bold px-2 py-0.5 rounded ${
                   isSessionOpen ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'
                 }`}
               >
-                {isSessionOpen ? 'CHECK-IN OPEN' : 'CHECK-IN CLOSED'}
+                {isSessionOpen ? L('CHECK-IN OPEN', 'ОКНО ОТКРЫТО', 'ТЕРЕЗЕ АШЫҚ') : L('CHECK-IN CLOSED', 'ОКНО ЗАКРЫТО', 'ТЕРЕЗЕ ЖАБЫҚ')}
               </span>
             </div>
             <h3 className="font-bold text-base text-[#0F1F3D]">
-              {activeSession ? activeSession.courseCode + ': ' + activeSession.title : 'No sessions today'}
+              {activeSession ? activeSession.courseCode + ': ' + activeSession.title : L('No sessions today', 'Сегодня занятий нет', 'Бүгін сабақ жоқ')}
             </h3>
             <p className="text-xs text-slate-500">
-              {activeSession && activeSession.roomName + ' · Campus radius ' + activeSession.allowedCampusRadiusM + ' m'}
+              {activeSession && activeSession.roomName + ' · ' + L('Campus radius', 'Радиус кампуса', 'Кампус радиусы') + ' ' + activeSession.allowedCampusRadiusM + ' m'}
             </p>
           </div>
 
@@ -140,14 +142,14 @@ export const TeacherDashboard: React.FC = () => {
               }`}
             >
               <Power className="w-4 h-4" />
-              <span>{isSessionOpen ? 'Close Window' : 'Open Window'}</span>
+              <span>{isSessionOpen ? L('Close Window', 'Закрыть окно', 'Терезені жабу') : L('Open Window', 'Открыть окно', 'Терезені ашу')}</span>
             </button>
             <button
               type="button"
               onClick={() => setActivePath('live-attendance')}
               className="px-4 py-2.5 bg-[#0B3D91] hover:bg-[#0A3278] text-white font-bold text-xs rounded-xl transition-colors shadow-xs"
             >
-              Live Student Roster
+              {L('Live Student Roster', 'Список группы', 'Топ тізімі')}
             </button>
           </div>
         </div>
@@ -157,9 +159,9 @@ export const TeacherDashboard: React.FC = () => {
       <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 shadow-sm space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-bold uppercase tracking-wider text-[#0F1F3D]">
-            Weekly Student Attendance Distribution (BIS201)
+            {L('Weekly Student Attendance Distribution (BIS201)', 'Еженедельная посещаемость студентов (BIS201)', 'Апталық студенттер қатысуы (BIS201)')}
           </h3>
-          <span className="text-[11px] font-bold text-[#0B3D91]">Target &gt; 80%</span>
+          <span className="text-[11px] font-bold text-[#0B3D91]">{L('Target > 80%', 'Цель > 80%', 'Мақсат > 80%')}</span>
         </div>
         <div className="h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">

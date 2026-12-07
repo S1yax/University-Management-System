@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { selectSession, useApp } from '../../context/AppContext';
 import { coursesApi, type AttestationItem } from '../../api/coursesApi';
+import { tr } from '../../utils/i18n';
 import {
   GraduationCap,
   BookOpen,
@@ -31,7 +32,8 @@ export const StudentDashboard: React.FC = () => {
   const [dataLoading, setDataLoading] = useState(false);
   const [dataError, setDataError] = useState('');
 
-  const { currentUser, classSessions, attendanceRecords, setActivePath, getStudentAttendanceRate, courses, enrollments, t, demoTime, isApiConfigured } = useApp();
+  const { currentUser, classSessions, attendanceRecords, setActivePath, getStudentAttendanceRate, courses, enrollments, t, language, demoTime, isApiConfigured } = useApp();
+  const L = (en: string, ru: string, kz: string) => tr(language, en, ru, kz);
   const studentId = currentUser?.studentId;
 
   useEffect(() => {
@@ -111,13 +113,13 @@ const gradeData = attestationItems.map((item) => ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="text-xs font-bold uppercase tracking-wider text-[#0B3D91] mb-1">
-              Welcome back to WSP KBTU
+              {L('Welcome back to WSP KBTU', 'Добро пожаловать в WSP КБТУ', 'WSP ҚБТУ порталына қош келдіңіз')}
             </div>
             <h2 className="text-2xl font-extrabold text-[#0F1F3D] tracking-tight">
               {currentUser?.fullName}
             </h2>
             <p className="text-xs text-slate-500 mt-1">
-              Student ID: <span className="font-mono font-semibold text-[#0B3D91]">{currentUser?.studentId}</span> • {currentUser?.major} (Year {currentUser?.year})
+              {L('Student ID', 'ID студента', 'Студент ID')}: <span className="font-mono font-semibold text-[#0B3D91]">{currentUser?.studentId}</span> • {currentUser?.major} ({L(`Year ${currentUser?.year}`, `${currentUser?.year} курс`, `${currentUser?.year}-курс`)})
             </p>
           </div>
 
@@ -127,7 +129,7 @@ const gradeData = attestationItems.map((item) => ({
             className="px-4 py-2.5 bg-[#0B3D91] hover:bg-[#0A3278] text-white text-xs font-bold rounded-xl flex items-center gap-2 shadow-sm transition-all shrink-0"
           >
             <MapPin className="w-4 h-4" />
-            <span>Open GPS Check-in</span>
+            <span>{L('Open GPS Check-in', 'Открыть GPS-отметку', 'GPS белгілеуді ашу')}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -139,7 +141,7 @@ const gradeData = attestationItems.map((item) => ({
         <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 shadow-sm space-y-1">
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Cumulative GPA
+              {L('Cumulative GPA', 'Средний балл (GPA)', 'Орташа балл (GPA)')}
             </span>
             <Award className="w-5 h-5 text-[#0B3D91]" />
           </div>
@@ -147,7 +149,7 @@ const gradeData = attestationItems.map((item) => ({
             {currentUser?.gpa?.toFixed(2) ?? '—'}
           </div>
           <p className="text-[11px] text-slate-500">
-            {currentUser?.gpa == null ? 'GPA not available' : 'Grading scale: 4.00'}
+            {currentUser?.gpa == null ? L('GPA not available', 'GPA недоступен', 'GPA қолжетімсіз') : L('Grading scale: 4.00', 'Шкала оценки: 4.00', 'Бағалау шкаласы: 4.00')}
           </p>
         </div>
 
@@ -155,15 +157,15 @@ const gradeData = attestationItems.map((item) => ({
         <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 shadow-sm space-y-1">
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Enrolled Credits
+              {L('Enrolled Credits', 'Записанные кредиты', 'Тіркелген кредиттер')}
             </span>
             <BookOpen className="w-5 h-5 text-[#0B3D91]" />
           </div>
           <div className="text-3xl sm:text-4xl font-extrabold text-[#0F1F3D]">
-            {totalCredits} <span className="text-xl font-normal text-slate-400">credits</span>
+            {totalCredits} <span className="text-xl font-normal text-slate-400">{L('credits', 'кредитов', 'кредит')}</span>
           </div>
           <p className="text-[11px] text-slate-500">
-            {approvedEcts} approved ECTS · 21 ECTS registration limit
+            {L(`${approvedEcts} approved ECTS · 21 ECTS registration limit`, `${approvedEcts} одобрено ECTS · лимит 21 ECTS`, `${approvedEcts} бекітілген ECTS · шегі 21 ECTS`)}
           </p>
         </div>
 
@@ -171,7 +173,7 @@ const gradeData = attestationItems.map((item) => ({
         <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 shadow-sm space-y-1">
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Attendance
+              {L('Attendance', 'Посещаемость', 'Сабаққа қатысу')}
             </span>
             <MapPin className="w-5 h-5 text-[#0B3D91]" />
           </div>
@@ -179,13 +181,13 @@ const gradeData = attestationItems.map((item) => ({
             {percentage === null ? '—' : percentage + '%'}
           </div>
           <div className="text-[11px]">
-            {percentage === null ? 'No completed classes' : bisRate.isAtRisk ? (
+            {percentage === null ? L('No completed classes', 'Нет завершенных занятий', 'Аяқталған сабақтар жоқ') : bisRate.isAtRisk ? (
               <span className="text-red-600 font-bold flex items-center gap-1">
-                <AlertTriangle className="w-3 h-3" /> Below 80% (Disqualification Risk)
+                <AlertTriangle className="w-3 h-3" /> {L('Below 80% (Disqualification Risk)', 'Ниже 80% (риск недопуска)', '80%-дан төмен (жіберілмеу қаупі)')}
               </span>
             ) : (
               <span className="text-emerald-700 font-bold flex items-center gap-1">
-                <CheckCircle2 className="w-3 h-3" /> Meets the 80% attendance threshold
+                <CheckCircle2 className="w-3 h-3" /> {L('Meets the 80% attendance threshold', 'Соответствует порогу 80%', '80% талабына сәйкес келеді')}
               </span>
             )}
           </div>
@@ -197,10 +199,10 @@ const gradeData = attestationItems.map((item) => ({
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-bold">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>TODAY'S LECTURE SESSION</span>
+            <span>{L("TODAY'S LECTURE SESSION", 'СЕГОДНЯШНЕЕ ЗАНЯТИЕ', 'БҮГІНГІ САБАҚ')}</span>
           </div>
           <h3 className="text-xl font-extrabold">
-            {activeSession ? activeSession.courseCode + ': ' + activeSession.title : 'No lessons today'}
+            {activeSession ? activeSession.courseCode + ': ' + activeSession.title : L('No lessons today', 'Сегодня занятий нет', 'Бүгін сабақ жоқ')}
           </h3>
           <p className="text-xs text-blue-100 flex items-center gap-3">
             {activeSession && <span>{activeSession.roomName} · {activeSession.startTime}–{activeSession.endTime} · {activeSession.instructorName}</span>}
@@ -219,12 +221,12 @@ const gradeData = attestationItems.map((item) => ({
           {isCheckedIn ? (
             <>
               <CheckCircle2 className="w-4 h-4" />
-              <span>Checked in (Present)</span>
+              <span>{L('Checked in (Present)', 'Отмечен (Присутствует)', 'Белгіленді (Қатысты)')}</span>
             </>
           ) : (
             <>
               <MapPin className="w-4 h-4" />
-              <span>Check in with GPS</span>
+              <span>{t('checkInNow')}</span>
             </>
           )}
         </button>
@@ -236,11 +238,11 @@ const gradeData = attestationItems.map((item) => ({
         <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 shadow-sm space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#0F1F3D]">
-              Attendance Consistency Trend
+              {L('Attendance Consistency Trend', 'Динамика посещаемости', 'Қатысу динамикасы')}
             </h3>
-            <span className="text-[11px] font-bold text-[#0B3D91]">{attendanceTrendData.length} weeks</span>
+            <span className="text-[11px] font-bold text-[#0B3D91]">{attendanceTrendData.length} {L('weeks', 'недель', 'апта')}</span>
           </div>
-          {!attendanceTrendData.length ? <p className="py-6 text-sm text-slate-500">No completed lessons.</p> : <div className="h-56 w-full">
+          {!attendanceTrendData.length ? <p className="py-6 text-sm text-slate-500">{L('No completed lessons.', 'Нет завершенных занятий.', 'Аяқталған сабақтар жоқ.')}</p> : <div className="h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={attendanceTrendData}>
                 <defs>
@@ -277,11 +279,11 @@ const gradeData = attestationItems.map((item) => ({
         <div className="bg-white rounded-2xl border border-[#D6E2F5] p-5 shadow-sm space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#0F1F3D]">
-              Course Performance Assessment
+              {L('Course Performance Assessment', 'Успеваемость по дисциплинам', 'Пәндер бойынша үлгерім')}
             </h3>
-            <span className="text-[11px] font-bold text-[#0B3D91]">Current Scores (100)</span>
+            <span className="text-[11px] font-bold text-[#0B3D91]">{L('Current Scores (100)', 'Текущие баллы (100)', 'Ағымдағы балл (100)')}</span>
           </div>
-          {dataLoading ? <p role="status" className="py-6 text-sm">Loading assessments…</p> : dataError ? <p role="alert" className="py-6 text-sm text-red-700">{dataError}</p> : !gradeData.length ? <p className="py-6 text-sm text-slate-500">No grades available.</p> : <div className="h-56 w-full">
+          {dataLoading ? <p role="status" className="py-6 text-sm">{L('Loading assessments…', 'Загрузка оценок…', 'Бағалар жүктелуде…')}</p> : dataError ? <p role="alert" className="py-6 text-sm text-red-700">{dataError}</p> : !gradeData.length ? <p className="py-6 text-sm text-slate-500">{L('No grades available.', 'Нет доступных оценок.', 'Бағалар қолжетімсіз.')}</p> : <div className="h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={gradeData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E8F0FE" />
