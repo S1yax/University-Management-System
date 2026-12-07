@@ -41,7 +41,7 @@ The portal uses React, TypeScript and Vite for the frontend, Express for the API
 1. Use Node.js 22.12 or newer. Run `npm ci` in the repository root and again in `server/`.
 2. Copy `server/.env.example` to `server/.env`, configure PostgreSQL, and supply the Supabase CA certificate when using Supabase.
 3. For a fresh development database only, run `database/01_schema.sql`, `database/02_seed.sql`, and `database/03_dashboards.sql` in order. Then run `npm run migrate` from `server/`. On an existing database, use only the migrations.
-4. If the database is fresh, provision credentials with `scripts/bootstrap.ps1` on Windows or `npm run provision -- <username>` from `server/`, with the password supplied privately over standard input.
+4. If the database is fresh, provision credentials with `scripts/bootstrap.ps1` on Windows or `npm run provision -- <username>` from `server/`, with the password supplied privately over standard input. An administrator can also send a one-time email link so the person chooses the password ([details](docs/deployment.md#password-links-by-email)).
 5. Copy `.env.example` to `.env.local` in the repository root. `VITE_API_URL=auto` uses the local backend on port 4000.
 6. Start the backend with `npm start` in `server/` and the frontend with `npm run dev` in the repository root.
 

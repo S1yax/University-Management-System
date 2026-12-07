@@ -33,6 +33,7 @@ export function ManagementPage({ initial = 'students' }: { initial?: Resource })
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [byLink, setByLink] = useState(true);
   const [filterText, setFilterText] = useState('');
 
   const [titleKey, key, ...fields] = definitions[resource];
@@ -171,7 +172,8 @@ export function ManagementPage({ initial = 'students' }: { initial?: Resource })
             ? new Date(value).toISOString()
             : value;
     }
-    if (data.get('password')) body.password = String(data.get('password'));
+    if (account && id === undefined && byLink && !usingFallback) body.sendSetupLink = true;
+    else if (data.get('password')) body.password = String(data.get('password'));
 
     if (usingFallback) {
       let updated: Row[];
@@ -202,6 +204,20 @@ export function ManagementPage({ initial = 'students' }: { initial?: Resource })
       void refreshFromServer();
     } catch (error) {
       setNotice(error instanceof Error ? error.message : 'Could not save record.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // Email a one-time link: the person chooses the password themselves (works once, 30 minutes)
+  const sendLink = async (row: Row) => {
+    if (!window.confirm(`${t('adminConfirmSendLink')} ${row.username}?`)) return;
+    setBusy(true);
+    try {
+      const result = await api<{ message: string }>('/admin/password-links', 'POST', { username: row.username });
+      setNotice(result.message);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'Could not send the link.');
     } finally {
       setBusy(false);
     }
@@ -334,7 +350,13 @@ export function ManagementPage({ initial = 'students' }: { initial?: Resource })
                 </label>
               );
             })}
-            {account && !usingFallback && (
+            {account && !usingFallback && editing[key] === undefined && (
+              <label className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                <input type="checkbox" checked={byLink} onChange={(event) => setByLink(event.target.checked)} />
+                {t('adminSendLinkOnCreate')}
+              </label>
+            )}
+            {account && !usingFallback && !(editing[key] === undefined && byLink) && (
               <label className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
                 {editing[key] === undefined ? t('adminInitialPassword') : t('adminResetPassword')}
                 <input
@@ -395,6 +417,11 @@ export function ManagementPage({ initial = 'students' }: { initial?: Resource })
                       <button className="mr-3 font-semibold text-[#0B3D91] hover:underline" disabled={busy} onClick={() => setEditing(row)}>
                         {t('adminEditRecord')}
                       </button>
+                      {account && !usingFallback && (
+                        <button className="mr-3 font-semibold text-[#0B3D91] hover:underline" disabled={busy} onClick={() => void sendLink(row)}>
+                          {t('adminSendPasswordLink')}
+                        </button>
+                      )}
                       <button className="font-semibold text-red-700 hover:underline" disabled={busy} onClick={() => void remove(row)}>
                         {t('adminDeleteRecord')}
                       </button>

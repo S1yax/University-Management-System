@@ -22,6 +22,8 @@ import { KbtuMapPage } from './components/pages/KbtuMapPage';
 import { AcademicCalendarPage } from './components/pages/AcademicCalendarPage';
 import { ManagementPage } from './components/admin/ManagementPage';
 import { ChangePasswordPage } from './components/auth/ChangePasswordPage';
+import { SetPasswordPage } from './components/auth/SetPasswordPage';
+import { setPasswordToken } from './utils/passwordLink';
 import {
   MyCoursesPage,
   SchedulePage,
@@ -56,11 +58,15 @@ import {
 export const App: React.FC = () => {
   const { currentUser, activePath, setActivePath, t, authReady, workspaceError, actionError, setActionError } = useApp();
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  // Opened from a password email: https://portal/#set-password=<token>
+  const [linkToken, setLinkToken] = useState(setPasswordToken);
 
   // A remembered device is being checked: show nothing instead of flashing the login page
   if (!authReady) {
     return <div role="status" className="p-6 text-[#0B3D91]">Loading portal…</div>;
   }
+
+  if (linkToken) return <SetPasswordPage token={linkToken} onDone={() => setLinkToken(null)} />;
 
   // If not logged in, show University Portal Login
   if (!currentUser) {
