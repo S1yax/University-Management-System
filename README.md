@@ -4,14 +4,14 @@
 |---|---|
 | Lecture day and time | Monday, 16:00–19:00 (Almaty time) |
 | Group | BIS201, Basics of Information Systems, Monday group |
-| Team number | 39 |
+| Team number | 7 |
 | Project name | KBTU University Management System |
 
 ## Team and contributions
 
 | Student ID | GitHub username | My contribution |
 |---|---|---|
-| 24B031926 | S1yax | Systems analysis and requirements; Uninet-style portal interface, GPS attendance pages, system analysis document. |
+| 24B031926 | S1yax | Systems analysis & requirements; Uninet-style portal UI, GPS attendance check-in UI, Global multi-entity search (API + TopBar), full EN/RU/KZ i18n, interactive KBTU Floor Map (0–4), Academic Calendar & Final Exams, Campus Events (Afisha), Admin standalone CRUD fallback, RBAC sidebar filtering, project docs. |
 | 24B031901 | Nurlybay-Mubarak | Data and database: PostgreSQL schema, seed data, dashboard views, Express API for the hourly tracker, course registration and attestation, login account and password tables (history of 3, lockout after 5 mistakes), database tests. |
 | 25B032145 | yuelrv | Application and development: shared Supabase data for the four role dashboards and portal authorization. |
 | 24B031666 | aluabagdat | Architecture and security: server-side authentication, password policy, roles (RBAC), account blocking and inactivity limit, profile and security pages. |
@@ -25,10 +25,10 @@ A role-based portal for students, teachers, managers and administrators. Student
 
 | Component | Status | Code |
 |---|---|---|
-| 5 or more functions | Works: sign-in, course registration, GPS check-in, gradebook, timetable, surveys | [src/components](src/components), [server/src](server/src) |
-| Multi-language | Partly: EN, RU and KZ for shared controls; some pages still use English labels | [src/utils/i18n.ts](src/utils/i18n.ts) |
-| Search | Works: search in teacher attendance and audit pages | [LiveAttendancePage.tsx](src/components/teacher/LiveAttendancePage.tsx), [AuditLogPage.tsx](src/components/admin/AuditLogPage.tsx) |
-| Admin panel | Works: manage users, courses, rooms, schedules and other records | [ManagementPage.tsx](src/components/admin/ManagementPage.tsx) |
+| 5 or more functions | Works: sign-in, GPS check-in (Haversine 150m, 3 slots), KBTU Map (floors 0–4), Academic Calendar & Final Exams, weekly timetable, Attestation & Transcript, Campus Events (Afisha), Dormitory & Requests, Notifications, Teacher Live Roster | [src/components](src/components), [server/src](server/src) |
+| Multi-language | Works: full and consistent EN, RU, and KZ switching across Sidebar, TopBar, Search, Attendance Check-in, Live Roster, KBTU Map, Academic Calendar, Exam Schedule, and Admin Panel | [src/utils/i18n.ts](src/utils/i18n.ts) |
+| Search | Works: Global Search in TopBar + `GET /api/search` parameterized SQL `ILIKE` across 4 data types (Courses, Users, Events & News, Classrooms) with category filters, plus in-table search in Attendance, Audit Log, and Admin Panel | [TopBar.tsx](src/components/layout/TopBar.tsx), [portal.js](server/src/routes/portal.js) |
+| Admin panel | Works: full CRUD (Create, Read, Update, Delete) for students, teachers, staff, rooms, courses, sessions, and events with strict RBAC role protection and NIST Audit Log | [ManagementPage.tsx](src/components/admin/ManagementPage.tsx), [rbac.ts](src/utils/rbac.ts) |
 
 How to run the system: see **Run locally** below. Demo data is in [seed/](seed/) ([seed/02_seed.sql](seed/02_seed.sql)); documents (aim, competitors, SWOT, use-case and ER diagrams) are in [docs/](docs/). AI use is described in [AI_USAGE.md](AI_USAGE.md).
 
